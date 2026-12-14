@@ -1,0 +1,29 @@
+{
+ "q_hat": {
+  "entel_fm": 0.6694124448096398,
+  "fm_broadcast": 0.0005319186542327436,
+  "fm_voice": 0.9866386178469996,
+  "gsm": 0.00022708950427086094,
+  "noise": 0.0003576852744929804,
+  "qpsk_wide": 0.001209175873080004,
+  "starlink": 0.0020180906143931754,
+  "tone": 0.007801589374975548,
+  "wifi": 0.0002953874812214874
+ },
+ "t_unknown": 0.5,
+ "classes": [
+  "entel_fm",
+  "fm_broadcast",
+  "fm_voice",
+  "gsm",
+  "noise",
+  "qpsk_wide",
+  "starlink",
+  "tone",
+  "wifi"
+ ],
+ "q_floor": 0.01,
+ "fusion": false,
+ "openset_alpha": null,
+ "version": "v2"
+}

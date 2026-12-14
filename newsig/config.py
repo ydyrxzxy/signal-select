@@ -1,0 +1,71 @@
+"""工程配置：路径常量与默认超参数（全部相对本仓库根目录，不写死用户路径）。"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+ARTIFACTS = ROOT / "artifacts"
+REPORTS = ROOT / "reports"
+
+# 只读外部数据（默认位置，可用 CLI 参数覆盖）
+MENSAD_DATA = Path(r"D:\MenSAD\_data\civil\MenSAD\数据")
+MENSAD_DEV = MENSAD_DATA / "开发与测试"
+MENSAD_UNSEEN = MENSAD_DATA / "仅开集测试"
+
+
+@dataclass
+class TrainConfig:
+    """合成特征训练集与族模型训练默认值。"""
+
+    data_path: Path = ARTIFACTS / "train_v1.npz"
+    out_dir: Path = ARTIFACTS
+    n_per_scale: float = 1.0
+    snrs: tuple[float, ...] = (0.0, -5.0, -10.0, -15.0)
+    seed: int = 20261214
+    workers: int = 12
+
+
+@dataclass
+class NeuralConfig:
+    """双路神经主干（设计 §5.1/§5.3）的默认训练超参。"""
+
+    epochs: int = 8
+    batch_size: int = 64
+    lr: float = 1e-3
+    weight_decay: float = 1e-4
+    supcon_weight: float = 0.3
+    reg_weight: float = 0.2
+    label_smoothing: float = 0.05
+    temperature: float = 0.1
+    arcface_margin: float = 0.0
+    seed: int = 7
+    spec_shape: tuple[int, int] = (96, 96)
+    lag_bins: int = 64
+
+
+@dataclass
+class DetectorConfig:
+    """学习式时空频检测器（设计 §4）的默认超参。"""
+
+    epochs: int = 16
+    batch_size: int = 16
+    lr: float = 1.5e-3
+    n_train: int = 360
+    n_val: int = 80
+    workers: int = 12
+    seed: int = 11
+    img_size: int = 96
+    stride: int = 4
+    score_thr: float = 0.3
+    iou_thr: float = 0.5
+
+
+@dataclass
+class EvalConfig:
+    """评测/校准默认值。"""
+
+    workers: int = 12
+    alpha: float = 0.05
+    z: float = 1.96
+    extra: dict = field(default_factory=dict)

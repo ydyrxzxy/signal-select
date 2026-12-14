@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+.venv/
+
+# 生成的模型与数据集（体积大，可由 README 命令重建）
+newsig/artifacts/*.npz
+newsig/artifacts/*.pt
+newsig/artifacts/*.pkl
+newsig/artifacts/*.onnx
+
+# 逐文件评测原始输出（体积大；同名 .md 摘要保留）
+reports/dev_v2.json
+reports/eval_dev.json

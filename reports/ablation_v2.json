@@ -1,0 +1,82 @@
+{
+ "data": [
+  "newsig/artifacts/train_v2.npz"
+ ],
+ "rows": {
+  "full": {
+   "n_features": 39,
+   "t_unknown_calib": 0.9515,
+   "t=0.5:acc": 0.9789,
+   "t=0.5:macro_recall": 0.9819,
+   "t=0.5:known_keep": 0.9984,
+   "t=0.5:unseen_reject": 0.9333,
+   "t_cal:acc": 0.9789,
+   "t_cal:macro_recall": 0.9819,
+   "t_cal:known_keep": 0.9448,
+   "t_cal:unseen_reject": 1.0
+  },
+  "no_comb": {
+   "n_features": 25,
+   "t_unknown_calib": 0.9522,
+   "t=0.5:acc": 0.9805,
+   "t=0.5:macro_recall": 0.9833,
+   "t=0.5:known_keep": 1.0,
+   "t=0.5:unseen_reject": 0.6833,
+   "t_cal:acc": 0.9805,
+   "t_cal:macro_recall": 0.9833,
+   "t_cal:known_keep": 0.9416,
+   "t_cal:unseen_reject": 0.9958
+  },
+  "no_spectrum": {
+   "n_features": 21,
+   "t_unknown_calib": 0.8953,
+   "t=0.5:acc": 0.9562,
+   "t=0.5:macro_recall": 0.9616,
+   "t=0.5:known_keep": 0.9984,
+   "t=0.5:unseen_reject": 0.0,
+   "t_cal:acc": 0.9562,
+   "t_cal:macro_recall": 0.9616,
+   "t_cal:known_keep": 0.9205,
+   "t_cal:unseen_reject": 0.4667
+  },
+  "no_derived": {
+   "n_features": 32,
+   "t_unknown_calib": 0.9541,
+   "t=0.5:acc": 0.9773,
+   "t=0.5:macro_recall": 0.9806,
+   "t=0.5:known_keep": 0.9976,
+   "t=0.5:unseen_reject": 0.9333,
+   "t_cal:acc": 0.9773,
+   "t_cal:macro_recall": 0.9806,
+   "t_cal:known_keep": 0.9399,
+   "t_cal:unseen_reject": 1.0
+  },
+  "spectrum_only": {
+   "n_features": 18,
+   "t_unknown_calib": 0.9523,
+   "t=0.5:acc": 0.9781,
+   "t=0.5:macro_recall": 0.9813,
+   "t=0.5:known_keep": 0.9992,
+   "t=0.5:unseen_reject": 0.5542,
+   "t_cal:acc": 0.9781,
+   "t_cal:macro_recall": 0.9813,
+   "t_cal:known_keep": 0.9391,
+   "t_cal:unseen_reject": 0.9958
+  },
+  "comb_only": {
+   "n_features": 14,
+   "t_unknown_calib": 0.7777,
+   "t=0.5:acc": 0.9131,
+   "t=0.5:macro_recall": 0.9192,
+   "t=0.5:known_keep": 0.9984,
+   "t=0.5:unseen_reject": 0.3875,
+   "t_cal:acc": 0.9131,
+   "t_cal:macro_recall": 0.9192,
+   "t_cal:known_keep": 0.9205,
+   "t_cal:unseen_reject": 0.5208
+  }
+ },
+ "t_unknown": 0.5,
+ "max_iter": 120,
+ "calib_frac": 0.4
+}
