@@ -89,9 +89,20 @@ def fit_mondrian_stratified(probs: np.ndarray, y: np.ndarray, classes: list[str]
 def prediction_set_stratified(probs: dict[str, float], q_table: dict, classes: list[str],
                               stratum: str | None = None, q_floor: float = 0.0,
                               q_multiplier: float = 1.0) -> list[str]:
+    """按层取 q_hat。q_table 支持两种形态：
+      - 完整表 {"global": {c: q}, "strata": {stratum: {c: q}}}；
+      - 仅分层表 {stratum: {c: q}}（历史 policy_v2.json 的写法，回退缺省为空表）。
+    取不到层/类的 q 时回退 1.0（保守：不排除该类），避免把表当成 {类: q} 误读成全部入集。
+    """
     q_hat = None
-    if stratum is not None and q_table.get("strata", {}).get(stratum):
-        q_hat = q_table["strata"][stratum]
-    if q_hat is None:
-        q_hat = q_table.get("global", q_table)
+    if isinstance(q_table, dict):
+        if "strata" in q_table or "global" in q_table:
+            if stratum is not None:
+                q_hat = (q_table.get("strata") or {}).get(stratum)
+            if q_hat is None:
+                q_hat = q_table.get("global")
+        elif stratum is not None:
+            q_hat = q_table.get(stratum)
+    if not isinstance(q_hat, dict):
+        q_hat = {}
     return prediction_set(probs, q_hat, classes, q_floor, q_multiplier=q_multiplier)

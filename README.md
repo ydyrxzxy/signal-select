@@ -1,4 +1,4 @@
-# 新信号筛选算法（newsig v0.2.4）
+# 新信号筛选算法（newsig v0.2.5）
 
 按 `D:\MenSAD\docs\设计方案_v3.1_开集识别.md`（v3.1）落地的一套**独立、可运行**的开集高价值信号识别实现。
 不修改 MenSAD 与信号清洗项目任何代码，只只读使用它们的评测数据。
@@ -18,10 +18,10 @@ cd 'D:\新信号筛选算法'
 & $py -m newsig detect <文件> --aci-state newsig\artifacts\aci_state.json --truth entel_fm
 
 # 1) 生成合成训练集（3560 条，9 类已知 + 3 类未见，4 档 SNR）
-& $py -m newsig.data.build --out newsig\artifacts\train_v2.npz --workers 12
+& $py -m newsig.data.build --out newsig\artifacts\train_v3.npz --workers 12
 
 # 2) 训练族模型 + 分层共形校准 + 开集打分器 + 策略 v2（约 10 s）
-& $py -m newsig.scripts.train --data newsig\artifacts\train_v2.npz --t-unknown 0.5 --q-floor 0.01
+& $py -m newsig.scripts.train --data newsig\artifacts\train_v3.npz --t-unknown 0.5 --q-floor 0.01
 
 # 3) 在 MenSAD 民用物理层开发集 + 仅开集测试集上评测（516 条，约 55 s）
 & $py -m newsig.scripts.eval_mensad `
@@ -48,36 +48,52 @@ cd 'D:\新信号筛选算法'
 & $py -m pytest tests -q
 ```
 
-## 当前开发集结果（2026-12-14 v0.2.4，516 条：420 开发 + 96 仅开集）
+## 当前开发集结果（2026-12-14 v0.2.5，516 条：420 开发 + 96 仅开集）
 
 | 指标 | 结果 | Wilson 95% CI |
 |---|---|---|
-| 高价值召回（族精确命中） | 104/120 = **86.7%**（entel_fm 75/80，starlink 29/40） | [0.7944, 0.9162] |
-| 普通信号误报率 | 2/300 = **0.67%** | [0.0018, 0.0240] |
+| 高价值召回（族精确命中） | 118/120 = **98.3%**（entel_fm 78/80，starlink 40/40） | [0.9413, 0.9954] |
+| 普通信号误报率 | 1/300 = **0.33%**（ordinary_fm/0042） | [0.0006, 0.0186] |
 | 未见类拒识率 | 96/96 = **100%** | [0.9615, 1.0] |
-| 各 SNR 命中（−15/−10/−5/0 dB） | 21/30 · 26/30 · 29/30 · 28/30 | — |
-| 证据不足/不确定 | 43 | — |
-| 评测耗时 | 59.6 s（10 进程） | — |
+| 各 SNR 命中（−15/−10/−5/0 dB） | 30/30 · 30/30 · 30/30 · 28/30 | — |
+| 各 SNR 误报（−15/−10/−5/0 dB） | 0/75 · 0/75 · 1/75 · 0/75 | — |
+| 证据不足/不确定 | 6 | — |
+| 评测耗时 | 34.7 s（10 进程） | — |
 
 > 这是**开发集数字**（设计 §11.1 允许用开发集调参），不是认证结论。
 > 认证需使用未参与调参的 validation（Java-Starlink 103 块）、独立合成分层与真实录制数据。
+
+v0.2.5 变更（域对齐 + 守卫软化，提交见 git log）：
+1. `newsig/data/synth.py` 按 MenSAD 生成器口径重写：Starlink `fs=(125/187.5/240/250 MHz)`、
+   `bw 100–255 MHz`、CP 比例 {0.07,0.125,0.25}、Wiener 相位噪声/CFO/±5 ppm 重采样；
+   wifi 50 MHz/20–46 MHz、gsm 270833.33 baud/BT 0.3、tone/noise 88–108 MHz、
+   qpsk_wide 256 MHz/101–120 MHz baud 等。重训 `artifacts/train_v3.npz` 后
+   dev 高价值 110/120 → 118/120（starlink 32→40/40、entel 78/80），漏检只剩 2 条 0 dB entel
+   （pred fm_voice / tone）。
+2. `decision/consistency.py`：`comb_sig1<8σ` 由硬否决改为软降级（`SOFT_FAIL_PREFIXES`）——
+   低 SNR 下 p_starlink≥0.98 的 8 条被救回，置信度 ×0.75、fusion 减权；b95/fc 硬约束不变。
+3. dev 误报 1/300（v0.2.4 的 2 条中 ordinary_fm/0042 仍在，另 1 条被域对齐消除）。
+4. Java-Starlink（validation/test）仍为 34/103、45/122，与 v0.2.4 相同：未命中不再是守卫阻挡，
+   而是模型对 1.333 ms 短块的低 comb 样本判 `no_signal`（69/77 条）——短驻留域漂移仍未解决，
+   且不得用 validation/test 调参。
 
 v0.2.4 变更：Starlink 一致性守卫从多谐波平均 `comb_sig ≥ 8.0` 改为 CP 主峰单谐波
 `comb_sig1 ≥ 8.0`（`newsig/decision/consistency.py` 的 `GUARDS["starlink"]`/`TYPE_RULES`）。
 多谐波平均在短块/低 SNR 下会被稀释；改用主峰后开发集 starlink 25→29/40，Java 短块
 不再被守卫全部误杀（见下）。
 
-外部验证集结果（v0.2.4 重放，角色 validation，一次性口径——此前 v0.2.3 已首跑公开结果，
-本次为守卫修复后的复测，test 集亦已解锁复测）：
+外部验证集结果（v0.2.5 重放，角色 validation，一次性口径——此前 v0.2.3 已首跑公开结果，
+v0.2.4 守卫修复后复测，test 集亦已解锁复测）：
 - Java-Starlink validation 103 块（1.333 ms，320000 点 @240 MHz，SNR −16/−8/0/+8 dB）：
   高价值命中 **34/103 = 33.0%**（+8 dB 22/22，0 dB 12/26，−8/−16 dB 0）；
-  未命中全部 `evidence_insufficient:comb_sig1<8.0`；模型族分类仍为 starlink 103/103。
+  未命中 69 条为 `no_signal`（模型判 noise，p_noise≈0.9，comb_sig1≈4.5–5.2）；
+  报告 `reports/java_validation_v027.{json,md}`。
 - Java-Starlink test 122 块：高价值命中 **45/122 = 36.9%**（+8 dB 24/24，0 dB 21/44，
-  −8/−16 dB 0）；未命中全部 `evidence_insufficient:comb_sig1<8.0`。
-- 仍低于 MenSAD（validation 45/103、test 59/122），差距主要在 0 dB 档（MenSAD 约 88%/80%，
-  newsig 46%/48%）：短块 0 dB 下 `comb_sig1` 仅 4.5–17.6，一部分落在 8σ 以下；需
-  v0.2.5 引入短块更稳健的 CP 统计量或门限按驻留分档（且不得用 validation/test 调参，
-  应以同驻留合成/开发数据标定）。
+  −8/−16 dB 0）；未命中 77 条 `no_signal`；报告 `reports/java_test_v027.{json,md}`。
+- 仍低于 MenSAD（validation 45/103、test 59/122），差距集中在 0 dB 档短块（MenSAD 约 88%/80%，
+  newsig 46%/48%）：1.333 ms 短块的 comb 统计量分布与 20 ms 训练域不同，模型将其判为 noise；
+  需按驻留/时长做数据增广或按驻留分档标定（应以同驻留合成/开发数据标定，不得用
+  validation/test 调参）。
 
 其他报告：
 - 合成开集新种子评测 `reports/synthetic_eval.md`（seed=20261215，384 条）：高价值召回 61/64 = 0.9531，
@@ -134,8 +150,9 @@ newsig/
                        eval_dualpath / analyze_one / bench / drift_weekly / mine_hardneg / export_onnx
 tests/                 41 条单元测试（core / extended / neural / engineering / taxonomy / online / adversarial）
 docs/                  实施方案_v1.md、实施方案_v2.md
-reports/               dev_v2、eval_dev、ablation_v2、dualpath_eval、detector_v1（json+md）
-artifacts/             合成/训练集、family_v1.pkl、policy_v1/v2.json、openset_v1.npz、
+reports/               dev_v2、dev_v027、eval_dev、ablation_v2、dualpath_eval、detector_v1、
+                       java_validation_v027、java_test_v027（json+md）
+artifacts/             合成/训练集（train_v1/v2/v3）、family_v1.pkl、policy_v1/v2.json、openset_v1.npz、
                        repr_v1.npz、detector_v1.npz、dualpath_v1.pt、detector_v1.pt 等
 ```
 
@@ -147,8 +164,8 @@ artifacts/             合成/训练集、family_v1.pkl、policy_v1/v2.json、op
 - 已补齐：ONNX 导出与数值对齐、对抗/鲁棒性测试、在线 ACI 漂移闭环（`decision/online.py` +
   `pipeline` `aci/truth` 反馈 + `cli aci`）、未参与调参的 validation 评测入口与首跑。
 - 尚未完成：真实录制数据与真实未知类开集评测（当前 Java-Starlink 也是仿真波形）、多站、
-  短驻留（1.333 ms）场景的 CP 门限独立标定、检测器继续扩训、CI 托管平台实跑。
+  短驻留（1.333 ms）场景的数据增广/门限独立标定、检测器继续扩训、CI 托管平台实跑。
 - 开发集已用于决策层参数调参，因此上述数字不能当作认证结论。
 - 合成 → 实测域漂移仍是最大差距来源（保形阈值在小概率类上过紧、entel/voice 在 14 kHz
-  附近重叠、−15 dB starlink 的 CP 信噪比不够），对应 v3.1 §3 数据引擎与 §5.2 CP 检测器主线。
+  附近重叠、1.333 ms 短驻留块的低 comb 被判 noise），对应 v3.1 §3 数据引擎与 §5.2 CP 检测器主线。
 - `docs/实施方案_v2.md` §5 列出了完整的已知边界与未完成项；`reports/` 为最近一次评测输出。

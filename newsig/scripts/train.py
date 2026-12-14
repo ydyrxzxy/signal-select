@@ -76,6 +76,7 @@ def train(data_path, out_dir: str | None = None, *, calib_frac: float = 0.4,
     else:
         q_hat = conformal.fit_mondrian(p_cal, cal_y, cls, alpha)
         q_strata = None
+        q_table = None
 
     # ---- 四合一开集打分器（用特征向量当嵌入，GBDT 无 logits → energy 退化为归一化熵）
     scorer = openset.OpenSetScorer(cls, alpha=alpha).fit(
@@ -83,7 +84,7 @@ def train(data_path, out_dir: str | None = None, *, calib_frac: float = 0.4,
     scorer.save(Path(out_dir or ARTIFACTS) / "openset_v1.npz")
 
     policy_v2 = Policy(q_hat=q_hat, t_unknown=t_unknown, classes=cls, q_floor=q_floor,
-                       q_strata=q_strata, fusion=fusion, openset_alpha=alpha)
+                       q_strata=q_table, fusion=fusion, openset_alpha=alpha)
     policy_v1 = Policy(q_hat=q_hat, t_unknown=t_unknown, classes=cls, q_floor=q_floor)
     out = Path(out_dir) if out_dir else ARTIFACTS
     out.mkdir(parents=True, exist_ok=True)

@@ -21,7 +21,7 @@ def test_make_record_shapes():
     assert r["iq"].ndim == 1 and len(r["iq"]) == int(round(0.02 * 500e3))
     assert r["family"] == "entel_fm" and r["label"] == "high_value"
     r2 = synth.make_record("starlink", 0.0, rng)
-    assert r2["fs_hz"] in (187.5e6, 240e6)
+    assert r2["fs_hz"] in (125e6, 187.5e6, 240e6, 250e6)
     assert len(r2["iq"]) == int(round(0.02 * r2["fs_hz"]))
 
 

@@ -33,6 +33,7 @@ def _compat_fields(res: dict, probs: dict, policy: Policy) -> None:
     fam = res.get("family")
     res["type_zh"] = FAMILY_ZH.get(fam, fam) if fam else "未匹配"
     res["features"] = res["feats"]
+    os_ev = (res.get("evidence") or {}).get("openset") or {}
     res["open_set"] = {
         "max_prob": round(openset.max_prob(probs), 4),
         "margin": round(openset.margin(probs), 4),
@@ -40,6 +41,10 @@ def _compat_fields(res: dict, probs: dict, policy: Policy) -> None:
         "t_unknown": policy.t_unknown,
         "q_floor": policy.q_floor,
         "openset_alpha": policy.openset_alpha,
+        "p_combined": os_ev.get("p_combined"),
+        "is_unknown": os_ev.get("is_unknown"),
+        "p_maxprob": os_ev.get("p_maxprob"),
+        "score_maxprob": os_ev.get("score_maxprob"),
     }
     res["top3"] = [[k, round(float(v), 4)] for k, v in sorted(probs.items(), key=lambda kv: -kv[1])[:3]]
     if res["is_high_value"]:

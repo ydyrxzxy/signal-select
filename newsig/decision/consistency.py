@@ -35,7 +35,11 @@ COMB_GUARD_KEYS = {
 }
 
 # 软约束（失败只降为 0.5，不直接否决）
+# comb_sig1 主峰证据在短块/极低 SNR 下会被稀释（开发集 8 条 −15/−10 dB Starlink
+# 的 p_starlink≥0.98，但 sig1 4.2–7.9σ），因此由硬否决改为软降级：置信度×0.75、
+# fusion 中减权；b95/fc 等硬约束保持不变。
 SOFT_FAILS = {"snr_low"}
+SOFT_FAIL_PREFIXES = ("comb_kflat<", "comb_sig1<")
 
 # 类型交叉校验：给定期望特征的宽松区间（设计 §7.5）
 TYPE_RULES = {
@@ -82,7 +86,7 @@ def check(family: str, feats: dict, fc_hz: float | None = None) -> tuple[bool, l
 
 
 def _soft(fail: str) -> bool:
-    return fail in SOFT_FAILS or fail.startswith("comb_kflat<")
+    return fail in SOFT_FAILS or fail.startswith(SOFT_FAIL_PREFIXES)
 
 
 def score(family: str, feats: dict, fc_hz: float | None = None) -> dict:

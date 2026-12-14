@@ -38,11 +38,17 @@ def test_starlink_without_cp_evidence_rejected():
     pol = _pol()
     p = {c: 0.01 for c in CLASSES}
     p["starlink"] = 0.95
-    # 无 CP 主峰证据（sig1<8σ）：即使多谐波平均 comb_sig 较高也拒绝
+    # 无 CP 主峰证据（sig1<8σ）：由硬否决改为软降级，置信度×0.75 但保留判定
     feats = {"b95_hz": 120e6, "snr_est_db": 2.0, "comb_sig": 12.0, "comb_sig1": 5.0}
     out = pol.decide(p, feats, fc_hz=11.7e9)
-    assert out["is_high_value"] is False
-    assert out["reason"].startswith("evidence_insufficient") and "comb_sig1<" in out["reason"]
+    assert out["is_high_value"] is True
+    assert out["confidence"] <= 0.95 * 0.75 + 1e-6
+    assert any(f.startswith("comb_sig1<") for f in out["evidence"]["consistency_fails"])
+    # 硬约束（带宽不足）仍然否决
+    feats_bad = {"b95_hz": 20e6, "snr_est_db": 2.0, "comb_sig": 12.0, "comb_sig1": 20.0}
+    out_bad = pol.decide(p, feats_bad, fc_hz=11.7e9)
+    assert out_bad["is_high_value"] is False
+    assert out_bad["reason"].startswith("evidence_insufficient") and "b95<" in out_bad["reason"]
 
 
 def test_unseen_like_low_confidence_rejected():

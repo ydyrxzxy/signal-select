@@ -28,6 +28,10 @@ class Policy:
             self.q_hat.setdefault(c, 1.0)
         self.t_unknown = float(t_unknown)
         self.q_floor = float(q_floor)
+        # q_strata 统一成 {"global": {...}, "strata": {stratum: {...}}}；
+        # 兼容历史 policy_v2.json 里只存了 {stratum: {...}} 的形态。
+        if q_strata and not ("strata" in q_strata or "global" in q_strata):
+            q_strata = {"global": self.q_hat, "strata": q_strata}
         self.q_strata = q_strata
         self.fusion = bool(fusion)
         self.openset_alpha = None if openset_alpha is None else float(openset_alpha)
@@ -37,7 +41,7 @@ class Policy:
     def decide(self, probs: dict[str, float], feats: dict, fc_hz: float | None = None,
                *, openset: dict | None = None, stratum: str | None = None,
                dur_s: float | None = None, q_multiplier: float = 1.0) -> dict:
-        p = {c: float(probs.get(c, 0.0)) for c in self.classes}
+        p_raw = {c: float(probs.get(c, 0.0)) for c in self.classes}
         ev = {
             "b95_khz": round(float(feats.get("b95_hz", 0.0)) / 1e3, 1),
             "snr_est_db": round(float(feats.get("snr_est_db", 0.0)), 2),
@@ -48,6 +52,15 @@ class Policy:
         }
         if stratum is not None:
             ev["stratum"] = stratum
+        # 共形集必须用原始模型概率（q_hat 是在原始概率上标定的）；
+        # 融合后的概率只用于判定/置信度，不能反过来喂给共形集。
+        if self.q_strata:
+            pset = conformal.prediction_set_stratified(p_raw, self.q_strata, self.classes, stratum,
+                                                       self.q_floor, q_multiplier=q_multiplier)
+        else:
+            pset = conformal.prediction_set(p_raw, self.q_hat, self.classes, self.q_floor,
+                                            q_multiplier=q_multiplier)
+        p = dict(p_raw)
         fusion_detail = None
         if self.fusion:
             fused = consistency.fuse_probs(p, feats, fc_hz)
@@ -57,12 +70,6 @@ class Policy:
             ev["fusion"] = fusion_detail
         pred = max(p, key=p.get)
         maxp = p[pred]
-        if self.q_strata:
-            pset = conformal.prediction_set_stratified(p, self.q_strata, self.classes, stratum,
-                                                      self.q_floor, q_multiplier=q_multiplier)
-        else:
-            pset = conformal.prediction_set(p, self.q_hat, self.classes, self.q_floor,
-                                            q_multiplier=q_multiplier)
         pset = sorted(pset, key=lambda c: -p[c])
         if openset is not None:
             ev["openset"] = {k: (round(v, 6) if isinstance(v, float) else v)

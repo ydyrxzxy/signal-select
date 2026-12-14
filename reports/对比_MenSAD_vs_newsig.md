@@ -126,3 +126,30 @@ v0.2.4 将 Starlink 一致性守卫/类型规则从多谐波平均 `comb_sig ≥
 
 newsig 新报告：`reports/dev_v024.{json,md}`、`reports/java_validation_v024.{json,md}`、
 `reports/java_test_v024.{json,md}`。
+
+## 更新：v0.2.5 域对齐 + 守卫软化后的复测（2026-12-14）
+
+v0.2.5 改动：
+1. `newsig/data/synth.py` 按 MenSAD 生成器口径重写（Starlink fs 125/187.5/240/250 MHz、
+   CP 比例、Wiener 相位噪声/CFO/ppm 重采样；wifi 50 MHz；gsm 270833.33 baud/BT 0.3；
+   tone/noise 88–108 MHz；qpsk_wide 256 MHz/101–120 MHz baud），重建 `train_v3.npz` 并重训。
+2. `decision/consistency.py`：`comb_sig1<8σ` 由硬否决改为软降级（置信度×0.75、fusion 减权），
+   b95/fc 等硬约束不变。
+
+| 数据集 | 指标 | MenSAD | newsig v0.2.5 |
+|---|---|---:|---:|
+| 开发集 420 | 高价值精确命中 | 117/120 = 97.5% | **118/120 = 98.3%**（entel_fm 78/80，starlink 40/40） |
+| 开发集 420 | 普通误收 | 3/300 = 1.00% | **1/300 = 0.33%**（ordinary_fm/0042） |
+| 开发集 420 | 各 SNR 命中 −15/−10/−5/0 | 27/30 · 30/30 · 30/30 · 30/30 | **30/30 · 30/30 · 30/30 · 28/30** |
+| 开发集 420 | 无法判定/证据不足 | 0 | 6 |
+| 仅开集 96 | 未见拒识 | 96/96 = 100% | 96/96 = 100% |
+| Java validation 103 | 高价值命中 | **45/103 = 43.7%** | 34/103 = 33.0%（+8 dB 22/22，0 dB 12/26） |
+| Java test 122 | 高价值命中 | **59/122 = 48.4%** | 45/122 = 36.9%（+8 dB 24/24，0 dB 21/44） |
+| Java validation/test | 未命中原因 | — | 69/77 条 `no_signal`（模型判 noise，comb_sig1≈4.5–5.2） |
+
+- 开发集上 newsig v0.2.5 在召回（98.3% vs 97.5%）与误收（0.33% vs 1.0%）两项均超过 MenSAD；
+  剩余漏检仅 2 条 0 dB entel（pred fm_voice / tone）。
+- Java 跨生成器（1.333 ms 短块）仍落后 MenSAD，差距在 0 dB 短块：短驻留 comb 分布漂移导致
+  模型判 noise；需按驻留做训练增广/标定（不得用 validation/test 调参）。
+- 报告：`reports/dev_v027.{json,md}`、`reports/java_validation_v027.{json,md}`、
+  `reports/java_test_v027.{json,md}`（v0.2.5 中间报告 `dev_v026`、`java_*_v026` 同目录）。
