@@ -11,28 +11,9 @@ import time
 from pathlib import Path
 
 from ..decision import audit
+from ..decision.online import AdaptiveConformal, is_covered  # 单一真源（online.py）；此处 re-export
 
-
-class AdaptiveConformal:
-    """ACI：gamma_{t+1} = gamma_t + eta * (err_t - alpha)，裁剪到 [0, gamma_max]。"""
-
-    def __init__(self, alpha: float = 0.05, eta: float = 0.02, gamma_max: float = 0.5):
-        self.alpha = float(alpha)
-        self.eta = float(eta)
-        self.gamma_max = float(gamma_max)
-        self.gamma = 0.0
-        self.history: list[dict] = []
-
-    def update(self, covered: bool) -> float:
-        err = 0.0 if covered else 1.0
-        self.gamma = float(min(self.gamma_max, max(0.0, self.gamma + self.eta * (err - self.alpha))))
-        self.history.append({"covered": bool(covered), "gamma": self.gamma})
-        return self.gamma
-
-    @property
-    def q_multiplier(self) -> float:
-        """把 gamma 映射成 q_hat 的乘性放宽系数（>1 更保守）。"""
-        return 1.0 + self.gamma
+__all__ = ["AdaptiveConformal", "is_covered", "weekly_report"]
 
 
 def weekly_report(rows: list[dict], *, alpha: float = 0.05, path: str | Path | None = None) -> dict:
@@ -43,11 +24,7 @@ def weekly_report(rows: list[dict], *, alpha: float = 0.05, path: str | Path | N
     covs = []
     # 用 truth 是否落在 prediction_set（有 prediction_set 时）；否则用"未判证据不足"作为覆盖代理
     for r in rows:
-        pset = r.get("prediction_set")
-        if pset is not None and r.get("truth") is not None:
-            covered = r["truth"] in pset or (r.get("truth") in ("unseen", "chirp", "ppm_burst", "gfsk_hop") and not r.get("is_high_value"))
-        else:
-            covered = not str(r.get("reason", "")).startswith(("undetermined", "evidence_insufficient"))
+        covered = is_covered(r, r.get("truth"))
         aci.update(bool(covered))
         covs.append(bool(covered))
     batches = []

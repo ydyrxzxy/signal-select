@@ -51,7 +51,7 @@ def evaluate(model_path: str, data_path: str, out_prefix: str | None = None, *,
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default=str(ARTIFACTS / "detector_v1.pt"))
-    ap.add_argument("--data", default=str(ARTIFACTS / "detector_v1.npz"))
-    ap.add_argument("--out", default=str(REPORTS / "detector_eval"))
+    ap.add_argument("--data", default=str(ARTIFACTS / "detector_v2.npz"))
+    ap.add_argument("--out", default=str(REPORTS / "detector_v1"))
     a = ap.parse_args()
     print(json.dumps(evaluate(a.model, a.data, a.out), ensure_ascii=False, indent=1))

@@ -6,6 +6,7 @@
   bench         短基准：各典型族单条延迟
   eval          对 MenSAD 数据集跑评测（带 CI 与角色）
   train         训练族模型 + 策略 v2 + 开集打分器
+  aci           在线 ACI 漂移状态查看/反馈更新
   version       打印版本与默认 artifact 信息
 """
 from __future__ import annotations
@@ -30,24 +31,32 @@ def _load_iq(path: str, fs: float | None = None, fc: float | None = None):
 
 
 def cmd_detect(args) -> int:
+    from .decision.online import load_online
     from .pipeline import analyze
 
     iq, fs, fc = _load_iq(args.file, args.fs, args.fc)
-    res = analyze(iq, fs, fc, policy_path=args.policy, model_path=args.model)
+    aci = load_online(args.aci_state) if args.aci_state else None
+    res = analyze(iq, fs, fc, policy_path=args.policy, model_path=args.model,
+                  aci=aci, truth=args.truth)
     keep = {k: res.get(k) for k in ("is_high_value", "family", "type_zh", "confidence", "reason",
                                     "pred_class", "prediction_set", "verdict", "top3")}
     keep["evidence"] = res.get("evidence")
+    if aci is not None:
+        keep["aci"] = aci.to_dict()
     print(json.dumps(keep, ensure_ascii=False, indent=1))
     return 0
 
 
 def cmd_multi(args) -> int:
+    from .decision.online import load_online
     from .pipeline import analyze_multi
 
     iq, fs, fc = _load_iq(args.file, args.fs, args.fc)
+    aci = load_online(args.aci_state) if args.aci_state else None
     res = analyze_multi(iq, fs, fc,
                         detector=(False if args.no_detector else None),
-                        thr=args.thr, policy_path=args.policy, model_path=args.model)
+                        thr=args.thr, policy_path=args.policy, model_path=args.model,
+                        aci=aci)
     keep = [{k: r.get(k) for k in ("t0", "t1", "f0", "f1", "det_score", "is_high_value",
                                     "family", "type_zh", "confidence", "reason", "verdict")}
             for r in res]
@@ -91,6 +100,31 @@ def cmd_version(_args) -> int:
     return 0
 
 
+def cmd_aci(args) -> int:
+    """在线 ACI 状态查看/反馈更新（漂移闭环）。"""
+    from pathlib import Path
+
+    from .config import ARTIFACTS
+    from .decision.online import OnlineACI, load_online
+
+    state = Path(args.state) if args.state else ARTIFACTS / "aci_state.json"
+    if args.reset and state.exists():
+        state.unlink()
+    if state.exists():
+        aci = load_online(state)
+    else:
+        aci = OnlineACI(state, alpha=args.alpha, eta=args.eta, gamma_max=args.gamma_max)
+    if args.covered is not None:
+        aci.update(args.covered.lower() == "true")
+    if args.report:
+        d = json.loads(Path(args.report).read_text(encoding="utf-8"))
+        rows = d.get("rows") or []
+        aci.observe_report(rows)
+    out = aci.to_dict()
+    print(json.dumps(out, ensure_ascii=False, indent=1))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m newsig")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -101,6 +135,8 @@ def main(argv: list[str] | None = None) -> int:
     p_d.add_argument("--fc", type=float, default=None)
     p_d.add_argument("--policy", default=None)
     p_d.add_argument("--model", default=None)
+    p_d.add_argument("--aci-state", default=None, help="在线 ACI 状态文件（存在则按 gamma 放宽共形阈值并更新）")
+    p_d.add_argument("--truth", default=None, help="已知真值族（仅用于 ACI 反馈）")
     p_d.set_defaults(func=cmd_detect)
 
     p_m = sub.add_parser("multi", help="多信号识别（单文件）")
@@ -111,6 +147,7 @@ def main(argv: list[str] | None = None) -> int:
     p_m.add_argument("--no-detector", action="store_true", help="禁用学习式检测器，仅能量分割")
     p_m.add_argument("--policy", default=None)
     p_m.add_argument("--model", default=None)
+    p_m.add_argument("--aci-state", default=None, help="在线 ACI 状态文件（只读使用 gamma）")
     p_m.set_defaults(func=cmd_multi)
 
     p_b = sub.add_parser("bench", help="延迟基准")
@@ -139,6 +176,17 @@ def main(argv: list[str] | None = None) -> int:
 
     p_v = sub.add_parser("version", help="版本信息")
     p_v.set_defaults(func=cmd_version)
+
+    p_a = sub.add_parser("aci", help="在线 ACI 漂移状态查看/反馈更新")
+    p_a.add_argument("--state", default=None, help="状态文件（默认 artifacts/aci_state.json）")
+    p_a.add_argument("--alpha", type=float, default=0.05)
+    p_a.add_argument("--eta", type=float, default=0.02)
+    p_a.add_argument("--gamma-max", dest="gamma_max", type=float, default=0.5)
+    p_a.add_argument("--covered", default=None, choices=["true", "false", "True", "False"],
+                     help="单条反馈：是否覆盖")
+    p_a.add_argument("--report", default=None, help="评测 json 报告（按行内 truth 回放反馈）")
+    p_a.add_argument("--reset", action="store_true", help="重置状态文件后再应用反馈")
+    p_a.set_defaults(func=cmd_aci)
 
     a = ap.parse_args(argv)
     return int(a.func(a))

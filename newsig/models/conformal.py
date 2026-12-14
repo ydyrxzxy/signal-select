@@ -30,11 +30,17 @@ def fit_mondrian(probs: np.ndarray, y: np.ndarray, classes: list[str], alpha: fl
 
 
 def prediction_set(probs: dict[str, float], q_hat: dict[str, float], classes: list[str],
-                   q_floor: float = 0.0) -> list[str]:
+                   q_floor: float = 0.0, q_multiplier: float = 1.0) -> list[str]:
     """按类保形预测集。q_floor 为漂移保底（设计 §11.4 的简化占位）：
-    合成→实测分布漂移时 q_hat 可能极小导致预测集恒空，用 max(q_hat, q_floor) 兜底。"""
+    合成→实测分布漂移时 q_hat 可能极小导致预测集恒空，用 max(q_hat, q_floor) 兜底。
+
+    q_multiplier 为在线 ACI 的放宽系数（>=1，来自 gamma）：阈值 = max(q_hat * mult, q_floor)，
+    上限收敛到 1.0（此时全部类别都进入预测集，不再排除）。
+    """
+    mult = max(1.0, float(q_multiplier))
     return [c for c in classes
-            if (1.0 - float(probs.get(c, 0.0))) <= max(float(q_hat.get(c, 1.0)), q_floor) + 1e-12]
+            if (1.0 - float(probs.get(c, 0.0)))
+            <= max(min(1.0, float(q_hat.get(c, 1.0)) * mult), q_floor) + 1e-12]
 
 
 # ---------------------------------------------------------------- 分层 Mondrian（设计 §7.1）
@@ -81,10 +87,11 @@ def fit_mondrian_stratified(probs: np.ndarray, y: np.ndarray, classes: list[str]
 
 
 def prediction_set_stratified(probs: dict[str, float], q_table: dict, classes: list[str],
-                              stratum: str | None = None, q_floor: float = 0.0) -> list[str]:
+                              stratum: str | None = None, q_floor: float = 0.0,
+                              q_multiplier: float = 1.0) -> list[str]:
     q_hat = None
     if stratum is not None and q_table.get("strata", {}).get(stratum):
         q_hat = q_table["strata"][stratum]
     if q_hat is None:
         q_hat = q_table.get("global", q_table)
-    return prediction_set(probs, q_hat, classes, q_floor)
+    return prediction_set(probs, q_hat, classes, q_floor, q_multiplier=q_multiplier)

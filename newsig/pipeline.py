@@ -110,9 +110,15 @@ def _resolve_detector(detector=None, detector_path=None):
 def analyze(iq, fs_hz: float, fc_hz: float | None = None, *,
             model=None, policy=None, model_path=None, policy_path=None,
             openset_path=None, openset_model=None, looks=None,
-            use_openset: bool | None = None) -> dict:
+            use_openset: bool | None = None, aci=None, truth: str | None = None,
+            q_multiplier: float = 1.0) -> dict:
     """单信号分析入口。返回 {is_high_value, family, confidence, reason, pred_class,
-    prediction_set, probs, evidence, feats, meta}。"""
+    prediction_set, probs, evidence, feats, meta}。
+
+    aci: OnlineACI（decision.online）实例。提供时用其 gamma 放宽共形阈值
+    （q_multiplier = 1 + gamma）；若同时给出 truth，则把这行判定作为 ACI 反馈更新状态。
+    truth: 已知真值族名（仅用于 ACI 反馈，不参与判定）。
+    """
     if model is None or policy is None:
         m, pol = load_defaults(model_path, policy_path)
         model = model or m
@@ -136,16 +142,25 @@ def analyze(iq, fs_hz: float, fc_hz: float | None = None, *,
                       "p_maxprob": sc["tail_probs"].get("maxprob"),
                       "score_maxprob": sc["scores"].get("maxprob")}
 
-    res = policy.decide(probs, ex["feats"], fc_hz, openset=openset_ev, stratum=stratum, dur_s=dur_s)
+    qm = float(q_multiplier)
+    if aci is not None:
+        qm *= float(getattr(aci, "q_multiplier", 1.0))
+    res = policy.decide(probs, ex["feats"], fc_hz, openset=openset_ev, stratum=stratum,
+                        dur_s=dur_s, q_multiplier=qm)
     res["meta"] = {"n": int(len(x)), "fs_hz": float(fs_hz), "fc_hz": fc_hz,
                    "dur_s": round(dur_s, 6), "stratum": stratum,
                    "feature_version": ex["diag"].get("feature_version"),
-                   "n_looks": ex["diag"].get("n_looks")}
+                   "n_looks": ex["diag"].get("n_looks"),
+                   "q_multiplier": round(qm, 6)}
+    if aci is not None:
+        res["meta"]["aci_gamma"] = round(float(getattr(getattr(aci, "aci", None), "gamma", 0.0)), 6)
     res["feats"] = {k: float(v) for k, v in ex["feats"].items()}
     _compat_fields(res, probs, policy)
     res["signals"] = [{"t0": 0.0, "t1": round(dur_s, 6),
                        "is_high_value": res["is_high_value"], "family": res["family"],
                        "confidence": res["confidence"], "reason": res["reason"]}]
+    if aci is not None and truth is not None:
+        aci.observe(res, truth)
     return res
 
 

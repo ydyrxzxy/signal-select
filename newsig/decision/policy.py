@@ -36,7 +36,7 @@ class Policy:
     # ------------------------------------------------------------------ 判定
     def decide(self, probs: dict[str, float], feats: dict, fc_hz: float | None = None,
                *, openset: dict | None = None, stratum: str | None = None,
-               dur_s: float | None = None) -> dict:
+               dur_s: float | None = None, q_multiplier: float = 1.0) -> dict:
         p = {c: float(probs.get(c, 0.0)) for c in self.classes}
         ev = {
             "b95_khz": round(float(feats.get("b95_hz", 0.0)) / 1e3, 1),
@@ -56,9 +56,11 @@ class Policy:
         pred = max(p, key=p.get)
         maxp = p[pred]
         if self.q_strata:
-            pset = conformal.prediction_set_stratified(p, self.q_strata, self.classes, stratum, self.q_floor)
+            pset = conformal.prediction_set_stratified(p, self.q_strata, self.classes, stratum,
+                                                      self.q_floor, q_multiplier=q_multiplier)
         else:
-            pset = conformal.prediction_set(p, self.q_hat, self.classes, self.q_floor)
+            pset = conformal.prediction_set(p, self.q_hat, self.classes, self.q_floor,
+                                            q_multiplier=q_multiplier)
         pset = sorted(pset, key=lambda c: -p[c])
         if openset is not None:
             ev["openset"] = {k: (round(v, 6) if isinstance(v, float) else v)

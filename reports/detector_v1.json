@@ -1,8 +1,8 @@
 {
- "n_val": 60,
+ "n_val": 180,
  "thr": 0.3,
- "mAP@0.50": 0.0861,
- "mAP@0.75": 0.0042,
- "avg_pred_boxes": 3.0,
- "avg_gt_boxes": 2.05
+ "mAP@0.50": 0.1493,
+ "mAP@0.75": 0.0049,
+ "avg_pred_boxes": 3.817,
+ "avg_gt_boxes": 1.956
 }

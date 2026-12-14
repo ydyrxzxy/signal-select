@@ -12,6 +12,7 @@ newsig/artifacts/*.npz
 newsig/artifacts/*.pt
 newsig/artifacts/*.pkl
 newsig/artifacts/*.onnx
+newsig/artifacts/*.onnx.data
 
 # 逐文件评测原始输出（体积大；同名 .md 摘要保留）
 reports/dev_v2.json

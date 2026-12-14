@@ -1,4 +1,4 @@
-# 新信号筛选算法（newsig v0.2）
+# 新信号筛选算法（newsig v0.2.2）
 
 按 `D:\MenSAD\docs\设计方案_v3.1_开集识别.md`（v3.1）落地的一套**独立、可运行**的开集高价值信号识别实现。
 不修改 MenSAD 与信号清洗项目任何代码，只只读使用它们的评测数据。
@@ -14,6 +14,8 @@ cd 'D:\新信号筛选算法'
 & $py -m newsig detect 'D:\MenSAD\_data\civil\MenSAD\数据\开发与测试\entel_fm\high_value\0001.mat'
 & $py -m newsig multi  <某IQ文件> --thr 0.3            # 默认学习式检测器；加 --no-detector 用能量分割
 & $py -m newsig bench  --n 4 --snr -5
+& $py -m newsig aci --state newsig\artifacts\aci_state.json --report reports\dev_v2.json
+& $py -m newsig detect <文件> --aci-state newsig\artifacts\aci_state.json --truth entel_fm
 
 # 1) 生成合成训练集（3560 条，9 类已知 + 3 类未见，4 档 SNR）
 & $py -m newsig.data.build --out newsig\artifacts\train_v2.npz --workers 12
@@ -30,7 +32,16 @@ cd 'D:\新信号筛选算法'
 # 4) 单文件推理（脚本入口）
 & $py -m newsig.scripts.analyze_one 'D:\MenSAD\_data\civil\MenSAD\数据\开发与测试\entel_fm\high_value\0001.mat'
 
-# 5) 单元测试（31 条）
+# 5) ONNX 导出（onnx 1.23.2 / onnxscript 0.7.2 / onnxruntime 1.32.0，含 torch 数值对齐）
+& $py -m newsig.scripts.export_onnx --out newsig\artifacts\dualpath_v1.onnx
+
+# 6) 外部验证集一次性评测（Java-Starlink validation 103 块，1.333 ms 短块）
+& $py -m newsig.scripts.eval_external `
+  --csv 'D:\信号清洗\用于筛选\Java-Starlink\validation.csv' `
+  --roots 'D:\MenSAD\_data\real\validation-01' 'D:\MenSAD\_data\real\validation-02' 'D:\MenSAD\_data\real\validation-03' `
+  --out reports/java_validation_v021 --role validation --fc-hz 11.7e9 --workers 12
+
+# 7) 单元测试（41 条，含在线 ACI 与对抗/鲁棒性）
 & $py -m pytest tests -q
 ```
 
@@ -48,10 +59,20 @@ cd 'D:\新信号筛选算法'
 > 这是**开发集数字**（设计 §11.1 允许用开发集调参），不是认证结论。
 > 认证需使用未参与调参的 validation（Java-Starlink 103 块）、独立合成分层与真实录制数据。
 
+外部验证集一次性结果（`reports/java_validation_v021.md`，角色 validation，不参与调参）：
+- Java-Starlink validation 103 块（1.333 ms，320000 点 @240 MHz，SNR −16/−8/0/+8 dB）：
+  高价值命中 **0/103**，全部 `evidence_insufficient:comb_sig<8.0`；模型族分类仍为 starlink 103/103
+  （conf≈0.969），`comb_sig` 3.88–6.49，`b95` 227.8–228.2 MHz。
+- 原因：梳状 CP 门限 8.0 来自 20 ms 开发集；1.333 ms 短块上 z 分数天然达不到。按一次性协议
+  未据此调参；test-01/02/03（122 块）保持锁定。
+
 其他报告：
 - 特征组消融 `reports/ablation_v2.md`（full 准确率 0.9789 / 未见拒识 0.9333；去掉 comb 后未见拒识 0.6833）。
 - 双路神经模型 `reports/dualpath_eval.md`（val 300：族准确率 0.9318，未知拒识 0.0278）。
-- 学习式检测器 `reports/detector_v1.md`（val 60：mAP@0.50 0.0861，当前偏弱，多信号默认路径仍有赖能量分割兜底）。
+- 学习式检测器 `reports/detector_v1.md`（val 180：mAP@0.50 0.1493，mAP@0.75 0.0049；
+  平均预测框 3.817 / 真值 1.956，仍偏弱，多信号默认路径有赖能量分割兜底）。
+- ONNX：`newsig/artifacts/dualpath_v1.onnx`（logits/embed/params 三段，torch 对齐最大差
+  1.3e-6 / 8.9e-8 / 6.1e-5；产物被 .gitignore 忽略，可用命令重建）。
 
 完整设计对照、接口、数据/训练流程与边界见 [docs/实施方案_v2.md](docs/实施方案_v2.md)；v1 历史记录见 [docs/实施方案_v1.md](docs/实施方案_v1.md)。
 
@@ -60,7 +81,7 @@ cd 'D:\新信号筛选算法'
 ```
 newsig/
   pipeline.py          analyze() / analyze_dwells()（多 look 累积）/ analyze_multi() 统一入口
-  cli.py               统一 CLI：detect / multi / bench / eval / train / version
+  cli.py               统一 CLI：detect / multi / bench / eval / train / aci / version
   io.py                .mat/.npz/.npy 读取（iq/data/x，fs_hz，fc_hz）
   taxonomy.py          族口径单一真源：族名/中文名/标签/高价值与未见集合/默认采样数
   config.py            仓库路径与默认超参数（NEWSIG_ARTIFACTS / NEWSIG_REPORTS / NEWSIG_MENSAD_DATA 可覆盖）
@@ -85,6 +106,7 @@ newsig/
   decision/consistency.py  频段/带宽/SNR/CP 物理一致性（只降级 + 打分 + 概率融合）
   decision/policy.py   决策 v2：高价值 / 普通 / 未知 / 证据不足 / 不确定
   decision/audit.py    决策码统计、无法判定率、漂移 z 告警、审计 JSONL
+  decision/online.py   在线 ACI（AdaptiveConformal / OnlineACI 持久化 / 覆盖判定 is_covered）
   detect/multi.py      能量滑窗多信号分割
   detect/tracker.py    Hungarian 航迹跟踪
   detect/stream.py     滑窗流式检测 + 多帧复核
@@ -92,10 +114,10 @@ newsig/
   eval/protocol.py     评测协议与角色
   eval/ablation.py     特征组消融
   eval/drift.py        漂移报告
-  scripts/             train / eval_mensad / eval_protocol / ablation / build_repr /
+  scripts/             train / eval_mensad / eval_external / eval_protocol / ablation / build_repr /
                        build_detector_data / train_detector / eval_detector / train_dualpath /
                        eval_dualpath / analyze_one / bench / drift_weekly / mine_hardneg / export_onnx
-tests/                 31 条单元测试（core / extended / neural / engineering / taxonomy）
+tests/                 41 条单元测试（core / extended / neural / engineering / taxonomy / online / adversarial）
 docs/                  实施方案_v1.md、实施方案_v2.md
 reports/               dev_v2、eval_dev、ablation_v2、dualpath_eval、detector_v1（json+md）
 artifacts/             合成/训练集、family_v1.pkl、policy_v1/v2.json、openset_v1.npz、
@@ -105,10 +127,12 @@ artifacts/             合成/训练集、family_v1.pkl、policy_v1/v2.json、op
 ## 明确边界
 
 - 本实现是 v3.1 的**可执行工程版**：以 39 维可解释特征 + GBDT 为主力，神经网络路径
-  （双路 CNN、CenterNet-lite）已具备数据—训练—评测—推理链路，但检测器精度仍弱（mAP 0.086），
+  （双路 CNN、CenterNet-lite）已具备数据—训练—评测—推理链路，但检测器精度仍弱（mAP 0.1493），
   `analyze_multi` 在其输出不可用时回退能量分割。
-- 尚未完成：ONNX 导出（当前 venv 缺 `onnx`/`onnxscript`）、CI 流水线、真实录制数据/多站、
-  对抗样本、线上 ACI 漂移闭环。检测器与开集新类发现属研究性组件。
+- 已补齐：ONNX 导出与数值对齐、对抗/鲁棒性测试、在线 ACI 漂移闭环（`decision/online.py` +
+  `pipeline` `aci/truth` 反馈 + `cli aci`）、未参与调参的 validation 评测入口与首跑。
+- 尚未完成：真实录制数据与真实未知类开集评测（当前 Java-Starlink 也是仿真波形）、多站、
+  短驻留（1.333 ms）场景的 CP 门限独立标定、检测器继续扩训、CI 托管平台实跑。
 - 开发集已用于决策层参数调参，因此上述数字不能当作认证结论。
 - 合成 → 实测域漂移仍是最大差距来源（保形阈值在小概率类上过紧、entel/voice 在 14 kHz
   附近重叠、−15 dB starlink 的 CP 信噪比不够），对应 v3.1 §3 数据引擎与 §5.2 CP 检测器主线。

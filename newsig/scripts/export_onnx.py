@@ -5,6 +5,8 @@ import argparse
 import json
 from pathlib import Path
 
+import numpy as np
+
 from ..config import ARTIFACTS
 
 
@@ -49,11 +51,22 @@ def export(model_path: str, out_path: str, *, opset: int = 17) -> dict:
     res = {"onnx": str(out), "classes": meta.get("classes"), "bytes": out.stat().st_size,
            "opset": opset}
     try:
-        import onnxruntime as ort  # noqa: F401
-
-        res["onnxruntime"] = "available"
+        import onnxruntime as ort
     except Exception:  # noqa: BLE001
         res["onnxruntime"] = "missing（仅导出，未做一致性校验）"
+        return res
+    # 与 PyTorch 前向做数值一致性校验（随机输入）
+    rng = np.random.default_rng(0)
+    spec_np = rng.standard_normal((1, 1, *model.spec_shape)).astype(np.float32)
+    lag_np = rng.standard_normal((1, 1, model.lag_bins)).astype(np.float32)
+    with torch.no_grad():
+        ref = wrap(torch.from_numpy(spec_np), torch.from_numpy(lag_np))
+    sess = ort.InferenceSession(str(out), providers=["CPUExecutionProvider"])
+    got = sess.run(None, {"spec": spec_np, "lag": lag_np})
+    diffs = [float(np.max(np.abs(r.numpy() - g))) for r, g in zip(ref, got)]
+    res["onnxruntime"] = f"available {ort.__version__}"
+    res["max_abs_diff"] = {"logits": diffs[0], "embed": diffs[1], "params": diffs[2]}
+    res["parity_ok"] = bool(max(diffs) < 1e-4)
     return res
 
 
