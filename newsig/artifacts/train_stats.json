@@ -13,7 +13,7 @@
   "wifi": 240
  },
  "files": [
-  "newsig/artifacts/train_v3.npz"
+  "newsig\\artifacts\\train_v3.npz"
  ],
  "classes": [
   "entel_fm",
@@ -98,5 +98,7 @@
  },
  "known_keep": 0.9984,
  "unseen_reject_calib": 0.0208,
+ "unseen_hv_calib": 0.0,
+ "unseen_unknown_calib": 0.1833,
  "openset_alpha": 0.05
 }

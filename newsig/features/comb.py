@@ -165,7 +165,7 @@ def _harmonic_scores(c: np.ndarray, L: int, lmax: int, med: float, sigma: float,
 
 def _scan_core(c: np.ndarray | None, seglen: int, fs: float, n_time: int,
                x_for_groups: np.ndarray | None = None, *, harmonic_weight: bool = False,
-               mode: dict | None = None) -> dict:
+               mode: dict | None = None, with_alt: bool = False) -> dict:
     if c is None:
         return dict(ok=False, reason="too_short")
     lmax = seglen // 2
@@ -177,6 +177,7 @@ def _scan_core(c: np.ndarray | None, seglen: int, fs: float, n_time: int,
     med, sigma = _base_stats(c, lmin, lmax)
 
     best = None
+    best_multi = None
     for L in range(L_lo, L_hi + 1):
         s, k_used, good, pk, kf = _score_at(c, L, lmax, med, sigma,
                                             harmonic_weight=harmonic_weight)
@@ -184,10 +185,24 @@ def _scan_core(c: np.ndarray | None, seglen: int, fs: float, n_time: int,
             continue
         if best is None or s > best[0]:
             best = (s, L, k_used, good, pk, kf)
+        # 备选候选：至少两个谐波可验证“梳状”周期性。不改变默认选择（保持已训模型
+        # 的特征口径），只在 with_alt=True 时输出给一致性守卫做短块/低 SNR 救援。
+        if k_used >= 2 and (best_multi is None or s > best_multi[0]):
+            best_multi = (s, L, k_used, good, pk, kf)
     if best is None:
         return dict(ok=False, reason="no_candidate_L")
 
     s, L, k_used, good, pk, kf = best
+    alt = None
+    if with_alt and best_multi is not None and best_multi[1] != L:
+        asig, aL, ak, agood, apk, akf = best_multi
+        ahs = sorted(_harmonic_scores(c, aL, lmax, med, sigma), reverse=True)
+        alt = dict(
+            sig=float(asig), sig1=float(ahs[0]) if ahs else float(asig),
+            sig_top3=float(np.mean(ahs[:3])) if ahs else float(asig),
+            k=int(ak), good=int(agood), kflat=float(akf), L=int(aL),
+            u_us=float(aL / fs * 1e6), scs_khz=float(fs / aL / 1e3),
+        )
     hs = sorted(_harmonic_scores(c, L, lmax, med, sigma), reverse=True)
     sig_top3 = float(np.mean(hs[:3])) if hs else float(s)
     sig1 = float(hs[0]) if hs else float(s)
@@ -206,7 +221,7 @@ def _scan_core(c: np.ndarray | None, seglen: int, fs: float, n_time: int,
         gsig = [s]
     gsig_arr = np.asarray(gsig)
 
-    return dict(
+    out = dict(
         ok=True, seg_len=seglen, floor=med, sigma=sigma,
         sig=float(s), sig1=float(sig1),
         u_s=float(L / fs), L=int(L), k=int(k_used), good=int(good),
@@ -216,21 +231,27 @@ def _scan_core(c: np.ndarray | None, seglen: int, fs: float, n_time: int,
         sig_max=float(gsig_arr.max()), sig_top3=float(sig_top3),
         mode=mode or dict(segments=1, harmonic_weight=bool(harmonic_weight)),
     )
+    if with_alt:
+        out["alt"] = alt
+    return out
 
 
 def scan(x: np.ndarray, fs: float, dur: float | None = None, *,
-         segments: int = 1, harmonic_weight: bool = False) -> dict:
+         segments: int = 1, harmonic_weight: bool = False,
+         with_alt: bool = False) -> dict:
     """对一条记录做 L 全扫描，返回最佳梳状证据与平稳性指标。
 
     segments>1 时启用能量加权多段累积；harmonic_weight=True 时启用多谐波加权。
     默认（segments=1, harmonic_weight=False）与 v1 行为一致。
+    with_alt=True 时附带 alt（k>=2 多谐波最优候选），供一致性守卫在短块/低 SNR 时救援。
     """
     dur = dur or len(x) / fs
     seglen = seg_len_for(fs, dur, len(x))
     c = _weighted_ac(x, seglen, segments) if segments > 1 else _ac(x, seglen)
     return _scan_core(c, seglen, fs, len(x), x_for_groups=x,
                       harmonic_weight=harmonic_weight,
-                      mode=dict(segments=int(segments), harmonic_weight=bool(harmonic_weight)))
+                      mode=dict(segments=int(segments), harmonic_weight=bool(harmonic_weight)),
+                      with_alt=with_alt)
 
 
 def scan_weighted(x: np.ndarray, fs: float, dur: float | None = None) -> dict:

@@ -1,0 +1,8085 @@
+{
+ "summary": {
+  "n": 103,
+  "hv": {
+   "n": 103,
+   "hit_exact": 46,
+   "hit_exact_rate": 0.4466,
+   "hit_any": 46,
+   "hit_any_rate": 0.4466,
+   "hit_exact_ci": [
+    0.3542,
+    0.5428
+   ]
+  },
+  "ordinary": {
+   "n": 0,
+   "false_accept": 0,
+   "false_accept_rate": null
+  },
+  "unseen": {
+   "n": 0,
+   "rejected": 0,
+   "reject_rate": null
+  },
+  "by_snr": {
+   "-16.0": {
+    "hv_n": 20,
+    "hv_hit": 0,
+    "ord_n": 0,
+    "ord_fa": 0,
+    "unseen_n": 0,
+    "unseen_reject": 0,
+    "hv_hit_ci": [
+     0.0,
+     0.1611
+    ]
+   },
+   "-8.0": {
+    "hv_n": 35,
+    "hv_hit": 0,
+    "ord_n": 0,
+    "ord_fa": 0,
+    "unseen_n": 0,
+    "unseen_reject": 0,
+    "hv_hit_ci": [
+     0.0,
+     0.0989
+    ]
+   },
+   "0.0": {
+    "hv_n": 26,
+    "hv_hit": 24,
+    "ord_n": 0,
+    "ord_fa": 0,
+    "unseen_n": 0,
+    "unseen_reject": 0,
+    "hv_hit_ci": [
+     0.7586,
+     0.9786
+    ]
+   },
+   "8.0": {
+    "hv_n": 22,
+    "hv_hit": 22,
+    "ord_n": 0,
+    "ord_fa": 0,
+    "unseen_n": 0,
+    "unseen_reject": 0,
+    "hv_hit_ci": [
+     0.8513,
+     1.0
+    ]
+   }
+  },
+  "by_class": {
+   "starlink": {
+    "n": 103,
+    "hit": 46,
+    "hv_hit": 0,
+    "fa": 0,
+    "reject": 0
+   }
+  },
+  "reasons": {
+   "no_signal": 57,
+   "high_value_starlink": 46
+  },
+  "undetermined": 0,
+  "ci_note": "Wilson 95% CI；小样本（n<50）请以 CI 上界评估最坏风险",
+  "errors": 0,
+  "missing": 0,
+  "elapsed_s": 14.7,
+  "dataset": "D:\\信号清洗\\用于筛选\\Java-Starlink\\validation.csv",
+  "assumptions": {
+   "fc_hz": 11700000000.0,
+   "note": "外部 .mat 无 fc_hz 字段，按 default_fc_hz 假定（仅用于一致性频段校验）"
+  }
+ },
+ "rows": [
+  {
+   "file": "validation/Starlink独立组/starlink/871430414_-16dB_b002.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -16.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.8389,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.8389,
+    "qpsk_wide": 0.0,
+    "starlink": 0.1608,
+    "tone": 0.0,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 228039.6,
+    "snr_est_db": 0.66,
+    "comb_sig": 5.35,
+    "comb_sig1": 5.35,
+    "comb_sig_top3": 5.35,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0276,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.28e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.5282,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=5.352∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.006295,
+     "score_maxprob": 0.423203
+    }
+   },
+   "open_set": {
+    "max_prob": 0.5768,
+    "margin": 0.1537,
+    "entropy": 0.3108,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.006295,
+    "score_maxprob": 0.423203
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228039.55,
+   "elapsed_s": 0.55
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430414_-16dB_b004.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -16.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.8224,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.8224,
+    "qpsk_wide": 0.0,
+    "starlink": 0.1774,
+    "tone": 0.0001,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 227929.7,
+    "snr_est_db": 0.66,
+    "comb_sig": 4.35,
+    "comb_sig1": 4.35,
+    "comb_sig_top3": 4.35,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0276,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.279e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.5073,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=4.352∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.007702,
+     "score_maxprob": 0.394741
+    }
+   },
+   "open_set": {
+    "max_prob": 0.6053,
+    "margin": 0.2107,
+    "entropy": 0.306,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.007702,
+    "score_maxprob": 0.394741
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 227929.69,
+   "elapsed_s": 1.47
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430414_-16dB_b006.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -16.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.8855,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.8855,
+    "qpsk_wide": 0.0,
+    "starlink": 0.1143,
+    "tone": 0.0001,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 227893.1,
+    "snr_est_db": 0.66,
+    "comb_sig": 4.18,
+    "comb_sig1": 4.94,
+    "comb_sig_top3": 4.18,
+    "comb_kflat": 0.693,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0276,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.279e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.5196,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=4.939∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.004234,
+     "score_maxprob": 0.478651
+    }
+   },
+   "open_set": {
+    "max_prob": 0.5213,
+    "margin": 0.0429,
+    "entropy": 0.3159,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.004234,
+    "score_maxprob": 0.478651
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 227893.07,
+   "elapsed_s": 1.33
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430414_-16dB_b009.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -16.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.8501,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.8501,
+    "qpsk_wide": 0.0,
+    "starlink": 0.1496,
+    "tone": 0.0001,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 227981.0,
+    "snr_est_db": 0.66,
+    "comb_sig": 4.41,
+    "comb_sig1": 4.41,
+    "comb_sig_top3": 4.41,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0276,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.28e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.5086,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=4.413∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.005421,
+     "score_maxprob": 0.444202
+    }
+   },
+   "open_set": {
+    "max_prob": 0.5558,
+    "margin": 0.1117,
+    "entropy": 0.3134,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.005421,
+    "score_maxprob": 0.444202
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 227980.96,
+   "elapsed_s": 1.24
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430414_-16dB_b011.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -16.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.7958,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.7958,
+    "qpsk_wide": 0.0,
+    "starlink": 0.204,
+    "tone": 0.0,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 227981.0,
+    "snr_est_db": 0.65,
+    "comb_sig": 5.34,
+    "comb_sig1": 5.34,
+    "comb_sig_top3": 5.34,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0274,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.28e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.5278,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=5.335∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.010232,
+     "score_maxprob": 0.354345
+    }
+   },
+   "open_set": {
+    "max_prob": 0.6457,
+    "margin": 0.2914,
+    "entropy": 0.2965,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.010232,
+    "score_maxprob": 0.354345
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 227980.96,
+   "elapsed_s": 0.75
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430414_-16dB_b013.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -16.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.8389,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.8389,
+    "qpsk_wide": 0.0,
+    "starlink": 0.1608,
+    "tone": 0.0,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 228061.5,
+    "snr_est_db": 0.66,
+    "comb_sig": 4.38,
+    "comb_sig1": 4.38,
+    "comb_sig_top3": 4.38,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0276,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.281e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.5079,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=4.379∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.006295,
+     "score_maxprob": 0.423207
+    }
+   },
+   "open_set": {
+    "max_prob": 0.5768,
+    "margin": 0.1537,
+    "entropy": 0.3108,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.006295,
+    "score_maxprob": 0.423207
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228061.52,
+   "elapsed_s": 1.27
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430414_-16dB_b016.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -16.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.8093,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.8093,
+    "qpsk_wide": 0.0,
+    "starlink": 0.1904,
+    "tone": 0.0001,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 227981.0,
+    "snr_est_db": 0.63,
+    "comb_sig": 4.47,
+    "comb_sig1": 4.47,
+    "comb_sig_top3": 4.47,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.027,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.28e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.5097,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=4.468∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.008905,
+     "score_maxprob": 0.374143
+    }
+   },
+   "open_set": {
+    "max_prob": 0.6259,
+    "margin": 0.2518,
+    "entropy": 0.3015,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.008905,
+    "score_maxprob": 0.374143
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 227980.96,
+   "elapsed_s": 0.84
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430414_-16dB_b019.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -16.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.8093,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.8093,
+    "qpsk_wide": 0.0,
+    "starlink": 0.1904,
+    "tone": 0.0,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 227988.3,
+    "snr_est_db": 0.66,
+    "comb_sig": 5.75,
+    "comb_sig1": 5.75,
+    "comb_sig_top3": 5.75,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0277,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.28e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.5365,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=5.754∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.008905,
+     "score_maxprob": 0.374139
+    }
+   },
+   "open_set": {
+    "max_prob": 0.6259,
+    "margin": 0.2518,
+    "entropy": 0.3015,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.008905,
+    "score_maxprob": 0.374139
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 227988.28,
+   "elapsed_s": 1.37
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430414_-16dB_b021.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -16.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.8763,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.8763,
+    "qpsk_wide": 0.0,
+    "starlink": 0.1234,
+    "tone": 0.0,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 227951.7,
+    "snr_est_db": 0.65,
+    "comb_sig": 4.98,
+    "comb_sig1": 4.98,
+    "comb_sig_top3": 4.98,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0275,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.28e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.5203,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=4.976∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.003636,
+     "score_maxprob": 0.499771
+    }
+   },
+   "open_set": {
+    "max_prob": 0.5002,
+    "margin": 0.0006,
+    "entropy": 0.3163,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.003636,
+    "score_maxprob": 0.499771
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 227951.66,
+   "elapsed_s": 0.87
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430414_-16dB_b023.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -16.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.8345,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.8345,
+    "qpsk_wide": 0.0,
+    "starlink": 0.1652,
+    "tone": 0.0001,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 228010.3,
+    "snr_est_db": 0.66,
+    "comb_sig": 4.35,
+    "comb_sig1": 4.35,
+    "comb_sig_top3": 4.35,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0275,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.28e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.5072,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=4.347∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.006657,
+     "score_maxprob": 0.41534
+    }
+   },
+   "open_set": {
+    "max_prob": 0.5847,
+    "margin": 0.1695,
+    "entropy": 0.3096,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.006657,
+    "score_maxprob": 0.41534
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228010.25,
+   "elapsed_s": 1.14
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430414_-16dB_b025.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -16.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.8668,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.8668,
+    "qpsk_wide": 0.0,
+    "starlink": 0.1329,
+    "tone": 0.0,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 227797.9,
+    "snr_est_db": 0.64,
+    "comb_sig": 4.87,
+    "comb_sig1": 4.87,
+    "comb_sig_top3": 4.87,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0273,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.278e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.5182,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=4.872∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.004242,
+     "score_maxprob": 0.478406
+    }
+   },
+   "open_set": {
+    "max_prob": 0.5216,
+    "margin": 0.0433,
+    "entropy": 0.3158,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.004242,
+    "score_maxprob": 0.478406
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 227797.85,
+   "elapsed_s": 0.73
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430414_-16dB_b027.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -16.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.7958,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0,
+    "gsm": 0.0,
+    "noise": 0.7958,
+    "qpsk_wide": 0.0,
+    "starlink": 0.204,
+    "tone": 0.0,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 227863.8,
+    "snr_est_db": 0.65,
+    "comb_sig": 5.64,
+    "comb_sig1": 5.64,
+    "comb_sig_top3": 5.64,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0273,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.279e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.5342,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=5.641∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.010232,
+     "score_maxprob": 0.354342
+    }
+   },
+   "open_set": {
+    "max_prob": 0.6457,
+    "margin": 0.2914,
+    "entropy": 0.2964,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.010232,
+    "score_maxprob": 0.354342
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 227863.77,
+   "elapsed_s": 1.27
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430414_-16dB_b030.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -16.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.8093,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0,
+    "gsm": 0.0,
+    "noise": 0.8093,
+    "qpsk_wide": 0.0,
+    "starlink": 0.1904,
+    "tone": 0.0,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 227981.0,
+    "snr_est_db": 0.65,
+    "comb_sig": 4.95,
+    "comb_sig1": 4.95,
+    "comb_sig_top3": 4.95,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0274,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.28e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.5199,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=4.954∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.008906,
+     "score_maxprob": 0.374136
+    }
+   },
+   "open_set": {
+    "max_prob": 0.6259,
+    "margin": 0.2518,
+    "entropy": 0.3015,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.008906,
+    "score_maxprob": 0.374136
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 227980.96,
+   "elapsed_s": 1.42
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430414_-8dB_b003.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -8.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.8223,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.8223,
+    "qpsk_wide": 0.0,
+    "starlink": 0.1774,
+    "tone": 0.0001,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 228186.0,
+    "snr_est_db": 0.65,
+    "comb_sig": 4.32,
+    "comb_sig1": 4.32,
+    "comb_sig_top3": 4.32,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0275,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.282e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.5067,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=4.322∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.007702,
+     "score_maxprob": 0.394745
+    }
+   },
+   "open_set": {
+    "max_prob": 0.6053,
+    "margin": 0.2107,
+    "entropy": 0.306,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.007702,
+    "score_maxprob": 0.394745
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228186.04,
+   "elapsed_s": 1.41
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430414_-8dB_b005.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -8.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.8389,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.8389,
+    "qpsk_wide": 0.0,
+    "starlink": 0.1608,
+    "tone": 0.0,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 228046.9,
+    "snr_est_db": 0.65,
+    "comb_sig": 4.52,
+    "comb_sig1": 4.52,
+    "comb_sig_top3": 4.52,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0274,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.28e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.5107,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=4.515∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.006295,
+     "score_maxprob": 0.423204
+    }
+   },
+   "open_set": {
+    "max_prob": 0.5768,
+    "margin": 0.1537,
+    "entropy": 0.3108,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.006295,
+    "score_maxprob": 0.423204
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228046.88,
+   "elapsed_s": 0.54
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430414_-8dB_b009.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -8.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.8223,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.8223,
+    "qpsk_wide": 0.0,
+    "starlink": 0.1774,
+    "tone": 0.0001,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 228032.2,
+    "snr_est_db": 0.65,
+    "comb_sig": 4.22,
+    "comb_sig1": 4.22,
+    "comb_sig_top3": 4.22,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0273,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.28e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.5046,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=4.221∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.007702,
+     "score_maxprob": 0.394746
+    }
+   },
+   "open_set": {
+    "max_prob": 0.6053,
+    "margin": 0.2107,
+    "entropy": 0.306,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.007702,
+    "score_maxprob": 0.394746
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228032.23,
+   "elapsed_s": 1.44
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430414_-8dB_b011.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -8.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.8501,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.8501,
+    "qpsk_wide": 0.0,
+    "starlink": 0.1496,
+    "tone": 0.0,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 227915.0,
+    "snr_est_db": 0.66,
+    "comb_sig": 5.11,
+    "comb_sig1": 5.11,
+    "comb_sig_top3": 5.11,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0277,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.279e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.5232,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=5.113∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.00542,
+     "score_maxprob": 0.444204
+    }
+   },
+   "open_set": {
+    "max_prob": 0.5558,
+    "margin": 0.1117,
+    "entropy": 0.3134,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.00542,
+    "score_maxprob": 0.444204
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 227915.04,
+   "elapsed_s": 1.45
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430414_-8dB_b014.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -8.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.8389,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.8389,
+    "qpsk_wide": 0.0,
+    "starlink": 0.1608,
+    "tone": 0.0,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 227973.6,
+    "snr_est_db": 0.65,
+    "comb_sig": 4.75,
+    "comb_sig1": 4.75,
+    "comb_sig_top3": 4.75,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0274,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.28e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.5155,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=4.745∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.006295,
+     "score_maxprob": 0.423203
+    }
+   },
+   "open_set": {
+    "max_prob": 0.5768,
+    "margin": 0.1537,
+    "entropy": 0.3108,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.006295,
+    "score_maxprob": 0.423203
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 227973.63,
+   "elapsed_s": 1.06
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430414_-8dB_b016.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -8.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.8501,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.8501,
+    "qpsk_wide": 0.0,
+    "starlink": 0.1496,
+    "tone": 0.0,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 227863.8,
+    "snr_est_db": 0.66,
+    "comb_sig": 4.48,
+    "comb_sig1": 4.48,
+    "comb_sig_top3": 4.48,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0276,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.279e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.51,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=4.481∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.005421,
+     "score_maxprob": 0.444197
+    }
+   },
+   "open_set": {
+    "max_prob": 0.5558,
+    "margin": 0.1117,
+    "entropy": 0.3133,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.005421,
+    "score_maxprob": 0.444197
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 227863.77,
+   "elapsed_s": 1.31
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430414_-8dB_b018.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -8.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.8296,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.8296,
+    "qpsk_wide": 0.0,
+    "starlink": 0.1701,
+    "tone": 0.0,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 228105.5,
+    "snr_est_db": 0.65,
+    "comb_sig": 5.85,
+    "comb_sig1": 5.85,
+    "comb_sig_top3": 5.85,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0273,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.281e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.5385,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=5.849∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.007067,
+     "score_maxprob": 0.406903
+    }
+   },
+   "open_set": {
+    "max_prob": 0.5931,
+    "margin": 0.1863,
+    "entropy": 0.3082,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.007067,
+    "score_maxprob": 0.406903
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228105.47,
+   "elapsed_s": 1.18
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430414_-8dB_b020.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -8.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.8608,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.8608,
+    "qpsk_wide": 0.0,
+    "starlink": 0.1389,
+    "tone": 0.0,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 227841.8,
+    "snr_est_db": 0.65,
+    "comb_sig": 4.36,
+    "comb_sig1": 4.36,
+    "comb_sig_top3": 4.36,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0275,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.278e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.5076,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=4.364∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.004644,
+     "score_maxprob": 0.465782
+    }
+   },
+   "open_set": {
+    "max_prob": 0.5342,
+    "margin": 0.0686,
+    "entropy": 0.3152,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.004644,
+    "score_maxprob": 0.465782
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 227841.8,
+   "elapsed_s": 1.19
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430414_-8dB_b024.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -8.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.8501,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.8501,
+    "qpsk_wide": 0.0,
+    "starlink": 0.1496,
+    "tone": 0.0,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 227973.6,
+    "snr_est_db": 0.65,
+    "comb_sig": 4.42,
+    "comb_sig1": 4.42,
+    "comb_sig_top3": 4.42,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0274,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.28e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.5087,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=4.417∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.005421,
+     "score_maxprob": 0.444198
+    }
+   },
+   "open_set": {
+    "max_prob": 0.5558,
+    "margin": 0.1117,
+    "entropy": 0.3133,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.005421,
+    "score_maxprob": 0.444198
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 227973.63,
+   "elapsed_s": 1.33
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430414_-8dB_b027.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -8.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.8763,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.8763,
+    "qpsk_wide": 0.0,
+    "starlink": 0.1234,
+    "tone": 0.0001,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 227966.3,
+    "snr_est_db": 0.65,
+    "comb_sig": 4.41,
+    "comb_sig1": 4.41,
+    "comb_sig_top3": 4.41,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0273,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.28e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.5086,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=4.413∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.003636,
+     "score_maxprob": 0.499768
+    }
+   },
+   "open_set": {
+    "max_prob": 0.5002,
+    "margin": 0.0006,
+    "entropy": 0.3163,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.003636,
+    "score_maxprob": 0.499768
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 227966.31,
+   "elapsed_s": 1.22
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430414_-8dB_b030.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -8.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.8763,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.8763,
+    "qpsk_wide": 0.0,
+    "starlink": 0.1234,
+    "tone": 0.0,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 228098.1,
+    "snr_est_db": 0.66,
+    "comb_sig": 4.97,
+    "comb_sig1": 4.97,
+    "comb_sig_top3": 4.97,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0275,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.281e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.5203,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=4.975∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.003636,
+     "score_maxprob": 0.499769
+    }
+   },
+   "open_set": {
+    "max_prob": 0.5002,
+    "margin": 0.0006,
+    "entropy": 0.3163,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.003636,
+    "score_maxprob": 0.499769
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228098.14,
+   "elapsed_s": 1.6
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430414_-8dB_b032.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -8.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.8374,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.8374,
+    "qpsk_wide": 0.0,
+    "starlink": 0.1623,
+    "tone": 0.0,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 228120.1,
+    "snr_est_db": 0.66,
+    "comb_sig": 5.21,
+    "comb_sig1": 5.21,
+    "comb_sig_top3": 5.21,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0276,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.281e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.5253,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=5.215∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.006417,
+     "score_maxprob": 0.420516
+    }
+   },
+   "open_set": {
+    "max_prob": 0.5795,
+    "margin": 0.1591,
+    "entropy": 0.3104,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.006417,
+    "score_maxprob": 0.420516
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228120.12,
+   "elapsed_s": 1.18
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430414_+0dB_b004.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "confidence": 0.5557,
+   "reason": "high_value_starlink",
+   "pred_class": "starlink",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0,
+    "gsm": 0.0001,
+    "noise": 0.444,
+    "qpsk_wide": 0.0,
+    "starlink": 0.5557,
+    "tone": 0.0,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 227959.0,
+    "snr_est_db": 0.65,
+    "comb_sig": 4.46,
+    "comb_sig1": 15.01,
+    "comb_sig_top3": 7.09,
+    "comb_kflat": 0.134,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0274,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.28e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 1.0,
+      "raw": 0.8333,
+      "type_ok": true,
+      "type_bad": [],
+      "factor": 1.0
+     }
+    },
+    "openset": {
+     "p_combined": 1.1e-05,
+     "is_unknown": true,
+     "p_maxprob": 0.005418,
+     "score_maxprob": 0.444259
+    },
+    "b95_hz": 227958984.4,
+    "fc_in_band": true,
+    "consistency_level": 1.0,
+    "consistency_fails": [],
+    "consistency_raw": 0.8333
+   },
+   "open_set": {
+    "max_prob": 0.5557,
+    "margin": 0.1117,
+    "entropy": 0.3138,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 1.1e-05,
+    "is_unknown": true,
+    "p_maxprob": 0.005418,
+    "score_maxprob": 0.444259
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 227958.98,
+   "elapsed_s": 1.27
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430414_+0dB_b007.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "confidence": 0.5557,
+   "reason": "high_value_starlink",
+   "pred_class": "starlink",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0,
+    "gsm": 0.0001,
+    "noise": 0.444,
+    "qpsk_wide": 0.0,
+    "starlink": 0.5557,
+    "tone": 0.0,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 228054.2,
+    "snr_est_db": 0.66,
+    "comb_sig": 4.85,
+    "comb_sig1": 16.33,
+    "comb_sig_top3": 7.64,
+    "comb_kflat": 0.164,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0276,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.281e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 1.0,
+      "raw": 0.8333,
+      "type_ok": true,
+      "type_bad": [],
+      "factor": 1.0
+     }
+    },
+    "openset": {
+     "p_combined": 1.6e-05,
+     "is_unknown": true,
+     "p_maxprob": 0.005418,
+     "score_maxprob": 0.444257
+    },
+    "b95_hz": 228054199.2,
+    "fc_in_band": true,
+    "consistency_level": 1.0,
+    "consistency_fails": [],
+    "consistency_raw": 0.8333
+   },
+   "open_set": {
+    "max_prob": 0.5557,
+    "margin": 0.1117,
+    "entropy": 0.3138,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 1.6e-05,
+    "is_unknown": true,
+    "p_maxprob": 0.005418,
+    "score_maxprob": 0.444257
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228054.2,
+   "elapsed_s": 1.13
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430414_+0dB_b010.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "confidence": 0.5767,
+   "reason": "high_value_starlink",
+   "pred_class": "starlink",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0,
+    "gsm": 0.0001,
+    "noise": 0.423,
+    "qpsk_wide": 0.0,
+    "starlink": 0.5767,
+    "tone": 0.0,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 228032.2,
+    "snr_est_db": 0.66,
+    "comb_sig": 4.58,
+    "comb_sig1": 16.35,
+    "comb_sig_top3": 7.51,
+    "comb_kflat": 0.126,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0276,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.28e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 1.0,
+      "raw": 0.8333,
+      "type_ok": true,
+      "type_bad": [],
+      "factor": 1.0
+     }
+    },
+    "openset": {
+     "p_combined": 9e-06,
+     "is_unknown": true,
+     "p_maxprob": 0.006293,
+     "score_maxprob": 0.423265
+    },
+    "b95_hz": 228032226.6,
+    "fc_in_band": true,
+    "consistency_level": 1.0,
+    "consistency_fails": [],
+    "consistency_raw": 0.8333
+   },
+   "open_set": {
+    "max_prob": 0.5767,
+    "margin": 0.1537,
+    "entropy": 0.3112,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 9e-06,
+    "is_unknown": true,
+    "p_maxprob": 0.006293,
+    "score_maxprob": 0.423265
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228032.23,
+   "elapsed_s": 1.29
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430414_+0dB_b016.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "confidence": 0.5558,
+   "reason": "high_value_starlink",
+   "pred_class": "starlink",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0,
+    "gsm": 0.0,
+    "noise": 0.4441,
+    "qpsk_wide": 0.0,
+    "starlink": 0.5558,
+    "tone": 0.0,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 227959.0,
+    "snr_est_db": 0.65,
+    "comb_sig": 4.5,
+    "comb_sig1": 13.64,
+    "comb_sig_top3": 4.5,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0274,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.28e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 1.0,
+      "raw": 0.8333,
+      "type_ok": true,
+      "type_bad": [],
+      "factor": 1.0
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.005421,
+     "score_maxprob": 0.444202
+    },
+    "b95_hz": 227958984.4,
+    "comb_sig1_source": "alt",
+    "fc_in_band": true,
+    "consistency_level": 1.0,
+    "consistency_fails": [],
+    "consistency_raw": 0.8333
+   },
+   "open_set": {
+    "max_prob": 0.5558,
+    "margin": 0.1117,
+    "entropy": 0.3134,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.005421,
+    "score_maxprob": 0.444202
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 227958.98,
+   "elapsed_s": 1.14
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430414_+0dB_b018.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "confidence": 0.5558,
+   "reason": "high_value_starlink",
+   "pred_class": "starlink",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0,
+    "gsm": 0.0,
+    "noise": 0.4441,
+    "qpsk_wide": 0.0,
+    "starlink": 0.5558,
+    "tone": 0.0,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 227937.0,
+    "snr_est_db": 0.64,
+    "comb_sig": 4.96,
+    "comb_sig1": 12.83,
+    "comb_sig_top3": 4.96,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0271,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.279e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 1.0,
+      "raw": 0.8333,
+      "type_ok": true,
+      "type_bad": [],
+      "factor": 1.0
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.005421,
+     "score_maxprob": 0.444198
+    },
+    "b95_hz": 227937011.7,
+    "comb_sig1_source": "alt",
+    "fc_in_band": true,
+    "consistency_level": 1.0,
+    "consistency_fails": [],
+    "consistency_raw": 0.8333
+   },
+   "open_set": {
+    "max_prob": 0.5558,
+    "margin": 0.1117,
+    "entropy": 0.3133,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.005421,
+    "score_maxprob": 0.444198
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 227937.01,
+   "elapsed_s": 1.24
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430414_+0dB_b022.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "confidence": 0.6259,
+   "reason": "high_value_starlink",
+   "pred_class": "starlink",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0,
+    "gsm": 0.0,
+    "noise": 0.374,
+    "qpsk_wide": 0.0,
+    "starlink": 0.6259,
+    "tone": 0.0,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 227951.7,
+    "snr_est_db": 0.65,
+    "comb_sig": 4.76,
+    "comb_sig1": 14.51,
+    "comb_sig_top3": 4.76,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0274,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.28e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 1.0,
+      "raw": 0.8333,
+      "type_ok": true,
+      "type_bad": [],
+      "factor": 1.0
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.008905,
+     "score_maxprob": 0.374139
+    },
+    "b95_hz": 227951660.2,
+    "comb_sig1_source": "alt",
+    "fc_in_band": true,
+    "consistency_level": 1.0,
+    "consistency_fails": [],
+    "consistency_raw": 0.8333
+   },
+   "open_set": {
+    "max_prob": 0.6259,
+    "margin": 0.2518,
+    "entropy": 0.3015,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.008905,
+    "score_maxprob": 0.374139
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 227951.66,
+   "elapsed_s": 1.5
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430414_+0dB_b025.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "confidence": 0.5767,
+   "reason": "high_value_starlink",
+   "pred_class": "starlink",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0,
+    "gsm": 0.0001,
+    "noise": 0.423,
+    "qpsk_wide": 0.0,
+    "starlink": 0.5767,
+    "tone": 0.0,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 228054.2,
+    "snr_est_db": 0.66,
+    "comb_sig": 4.51,
+    "comb_sig1": 15.85,
+    "comb_sig_top3": 7.3,
+    "comb_kflat": 0.137,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0275,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.281e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 1.0,
+      "raw": 0.8333,
+      "type_ok": true,
+      "type_bad": [],
+      "factor": 1.0
+     }
+    },
+    "openset": {
+     "p_combined": 1.9e-05,
+     "is_unknown": true,
+     "p_maxprob": 0.006293,
+     "score_maxprob": 0.423265
+    },
+    "b95_hz": 228054199.2,
+    "fc_in_band": true,
+    "consistency_level": 1.0,
+    "consistency_fails": [],
+    "consistency_raw": 0.8333
+   },
+   "open_set": {
+    "max_prob": 0.5767,
+    "margin": 0.1537,
+    "entropy": 0.3112,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 1.9e-05,
+    "is_unknown": true,
+    "p_maxprob": 0.006293,
+    "score_maxprob": 0.423265
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228054.2,
+   "elapsed_s": 1.22
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430414_+0dB_b027.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "confidence": 0.6457,
+   "reason": "high_value_starlink",
+   "pred_class": "starlink",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0,
+    "gsm": 0.0,
+    "noise": 0.3542,
+    "qpsk_wide": 0.0,
+    "starlink": 0.6457,
+    "tone": 0.0,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 228105.5,
+    "snr_est_db": 0.65,
+    "comb_sig": 4.69,
+    "comb_sig1": 11.67,
+    "comb_sig_top3": 4.69,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0274,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.281e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 1.0,
+      "raw": 0.8333,
+      "type_ok": true,
+      "type_bad": [],
+      "factor": 1.0
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.010231,
+     "score_maxprob": 0.354349
+    },
+    "b95_hz": 228105468.8,
+    "comb_sig1_source": "alt",
+    "fc_in_band": true,
+    "consistency_level": 1.0,
+    "consistency_fails": [],
+    "consistency_raw": 0.8333
+   },
+   "open_set": {
+    "max_prob": 0.6457,
+    "margin": 0.2914,
+    "entropy": 0.2965,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.010231,
+    "score_maxprob": 0.354349
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228105.47,
+   "elapsed_s": 1.19
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430414_+0dB_b030.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "confidence": 0.5558,
+   "reason": "high_value_starlink",
+   "pred_class": "starlink",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0,
+    "gsm": 0.0,
+    "noise": 0.4441,
+    "qpsk_wide": 0.0,
+    "starlink": 0.5558,
+    "tone": 0.0,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 227966.3,
+    "snr_est_db": 0.66,
+    "comb_sig": 4.59,
+    "comb_sig1": 13.97,
+    "comb_sig_top3": 4.59,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0276,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.28e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 1.0,
+      "raw": 0.8333,
+      "type_ok": true,
+      "type_bad": [],
+      "factor": 1.0
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.005421,
+     "score_maxprob": 0.4442
+    },
+    "b95_hz": 227966308.6,
+    "comb_sig1_source": "alt",
+    "fc_in_band": true,
+    "consistency_level": 1.0,
+    "consistency_fails": [],
+    "consistency_raw": 0.8333
+   },
+   "open_set": {
+    "max_prob": 0.5558,
+    "margin": 0.1117,
+    "entropy": 0.3134,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.005421,
+    "score_maxprob": 0.4442
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 227966.31,
+   "elapsed_s": 1.21
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430414_+8dB_b005.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 8.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "confidence": 0.5722,
+   "reason": "high_value_starlink",
+   "pred_class": "starlink",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0,
+    "gsm": 0.0001,
+    "noise": 0.4275,
+    "qpsk_wide": 0.0,
+    "starlink": 0.5722,
+    "tone": 0.0,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 228032.2,
+    "snr_est_db": 0.65,
+    "comb_sig": 6.48,
+    "comb_sig1": 29.1,
+    "comb_sig_top3": 11.8,
+    "comb_kflat": 0.065,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0274,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.28e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 1.0,
+      "raw": 0.8333,
+      "type_ok": true,
+      "type_bad": [],
+      "factor": 1.0
+     }
+    },
+    "openset": {
+     "p_combined": 1.3e-05,
+     "is_unknown": true,
+     "p_maxprob": 0.006094,
+     "score_maxprob": 0.427765
+    },
+    "b95_hz": 228032226.6,
+    "fc_in_band": true,
+    "consistency_level": 1.0,
+    "consistency_fails": [],
+    "consistency_raw": 0.8333
+   },
+   "open_set": {
+    "max_prob": 0.5722,
+    "margin": 0.1447,
+    "entropy": 0.312,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 1.3e-05,
+    "is_unknown": true,
+    "p_maxprob": 0.006094,
+    "score_maxprob": 0.427765
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228032.23,
+   "elapsed_s": 1.25
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430414_+8dB_b007.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 8.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "confidence": 0.6258,
+   "reason": "high_value_starlink",
+   "pred_class": "starlink",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0,
+    "gsm": 0.0001,
+    "noise": 0.374,
+    "qpsk_wide": 0.0,
+    "starlink": 0.6258,
+    "tone": 0.0,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 228068.8,
+    "snr_est_db": 0.65,
+    "comb_sig": 5.64,
+    "comb_sig1": 23.75,
+    "comb_sig_top3": 10.42,
+    "comb_kflat": 0.099,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0274,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.281e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 1.0,
+      "raw": 0.8333,
+      "type_ok": true,
+      "type_bad": [],
+      "factor": 1.0
+     }
+    },
+    "openset": {
+     "p_combined": 5e-05,
+     "is_unknown": true,
+     "p_maxprob": 0.008902,
+     "score_maxprob": 0.374197
+    },
+    "b95_hz": 228068847.7,
+    "fc_in_band": true,
+    "consistency_level": 1.0,
+    "consistency_fails": [],
+    "consistency_raw": 0.8333
+   },
+   "open_set": {
+    "max_prob": 0.6258,
+    "margin": 0.2518,
+    "entropy": 0.3019,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 5e-05,
+    "is_unknown": true,
+    "p_maxprob": 0.008902,
+    "score_maxprob": 0.374197
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228068.85,
+   "elapsed_s": 1.33
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430414_+8dB_b011.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 8.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "confidence": 0.6456,
+   "reason": "high_value_starlink",
+   "pred_class": "starlink",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0,
+    "gsm": 0.0001,
+    "noise": 0.3542,
+    "qpsk_wide": 0.0,
+    "starlink": 0.6456,
+    "tone": 0.0,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 228024.9,
+    "snr_est_db": 0.65,
+    "comb_sig": 6.74,
+    "comb_sig1": 30.41,
+    "comb_sig_top3": 12.67,
+    "comb_kflat": 0.063,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0274,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.28e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 1.0,
+      "raw": 0.8333,
+      "type_ok": true,
+      "type_bad": [],
+      "factor": 1.0
+     }
+    },
+    "openset": {
+     "p_combined": 4.7e-05,
+     "is_unknown": true,
+     "p_maxprob": 0.010227,
+     "score_maxprob": 0.354412
+    },
+    "b95_hz": 228024902.3,
+    "fc_in_band": true,
+    "consistency_level": 1.0,
+    "consistency_fails": [],
+    "consistency_raw": 0.8333
+   },
+   "open_set": {
+    "max_prob": 0.6456,
+    "margin": 0.2914,
+    "entropy": 0.2969,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 4.7e-05,
+    "is_unknown": true,
+    "p_maxprob": 0.010227,
+    "score_maxprob": 0.354412
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228024.9,
+   "elapsed_s": 1.41
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430414_+8dB_b015.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 8.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "confidence": 0.593,
+   "reason": "high_value_starlink",
+   "pred_class": "starlink",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0,
+    "gsm": 0.0001,
+    "noise": 0.4067,
+    "qpsk_wide": 0.0,
+    "starlink": 0.593,
+    "tone": 0.0,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 227981.0,
+    "snr_est_db": 0.64,
+    "comb_sig": 6.25,
+    "comb_sig1": 27.38,
+    "comb_sig_top3": 11.23,
+    "comb_kflat": 0.075,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0271,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.28e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 1.0,
+      "raw": 0.8333,
+      "type_ok": true,
+      "type_bad": [],
+      "factor": 1.0
+     }
+    },
+    "openset": {
+     "p_combined": 1.5e-05,
+     "is_unknown": true,
+     "p_maxprob": 0.007064,
+     "score_maxprob": 0.406961
+    },
+    "b95_hz": 227980957.0,
+    "fc_in_band": true,
+    "consistency_level": 1.0,
+    "consistency_fails": [],
+    "consistency_raw": 0.8333
+   },
+   "open_set": {
+    "max_prob": 0.593,
+    "margin": 0.1863,
+    "entropy": 0.3086,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 1.5e-05,
+    "is_unknown": true,
+    "p_maxprob": 0.007064,
+    "score_maxprob": 0.406961
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 227980.96,
+   "elapsed_s": 1.44
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430414_+8dB_b017.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 8.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "confidence": 0.6456,
+   "reason": "high_value_starlink",
+   "pred_class": "starlink",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0,
+    "gsm": 0.0001,
+    "noise": 0.3542,
+    "qpsk_wide": 0.0,
+    "starlink": 0.6456,
+    "tone": 0.0,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 228032.2,
+    "snr_est_db": 0.64,
+    "comb_sig": 6.38,
+    "comb_sig1": 26.99,
+    "comb_sig_top3": 11.77,
+    "comb_kflat": 0.073,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0272,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.28e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 1.0,
+      "raw": 0.8333,
+      "type_ok": true,
+      "type_bad": [],
+      "factor": 1.0
+     }
+    },
+    "openset": {
+     "p_combined": 8e-05,
+     "is_unknown": true,
+     "p_maxprob": 0.010228,
+     "score_maxprob": 0.354397
+    },
+    "b95_hz": 228032226.6,
+    "fc_in_band": true,
+    "consistency_level": 1.0,
+    "consistency_fails": [],
+    "consistency_raw": 0.8333
+   },
+   "open_set": {
+    "max_prob": 0.6456,
+    "margin": 0.2914,
+    "entropy": 0.2968,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 8e-05,
+    "is_unknown": true,
+    "p_maxprob": 0.010228,
+    "score_maxprob": 0.354397
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228032.23,
+   "elapsed_s": 1.43
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430414_+8dB_b023.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 8.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "confidence": 0.6456,
+   "reason": "high_value_starlink",
+   "pred_class": "starlink",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0,
+    "gsm": 0.0001,
+    "noise": 0.3542,
+    "qpsk_wide": 0.0,
+    "starlink": 0.6456,
+    "tone": 0.0,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 228134.8,
+    "snr_est_db": 0.66,
+    "comb_sig": 6.15,
+    "comb_sig1": 29.37,
+    "comb_sig_top3": 11.81,
+    "comb_kflat": 0.045,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0275,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.281e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 1.0,
+      "raw": 0.8333,
+      "type_ok": true,
+      "type_bad": [],
+      "factor": 1.0
+     }
+    },
+    "openset": {
+     "p_combined": 3.1e-05,
+     "is_unknown": true,
+     "p_maxprob": 0.010228,
+     "score_maxprob": 0.354399
+    },
+    "b95_hz": 228134765.6,
+    "fc_in_band": true,
+    "consistency_level": 1.0,
+    "consistency_fails": [],
+    "consistency_raw": 0.8333
+   },
+   "open_set": {
+    "max_prob": 0.6456,
+    "margin": 0.2914,
+    "entropy": 0.2968,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 3.1e-05,
+    "is_unknown": true,
+    "p_maxprob": 0.010228,
+    "score_maxprob": 0.354399
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228134.77,
+   "elapsed_s": 1.39
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430414_+8dB_b025.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 8.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "confidence": 0.6456,
+   "reason": "high_value_starlink",
+   "pred_class": "starlink",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0,
+    "gsm": 0.0001,
+    "noise": 0.3542,
+    "qpsk_wide": 0.0,
+    "starlink": 0.6456,
+    "tone": 0.0,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 228032.2,
+    "snr_est_db": 0.65,
+    "comb_sig": 6.43,
+    "comb_sig1": 28.08,
+    "comb_sig_top3": 11.72,
+    "comb_kflat": 0.075,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0275,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.28e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 1.0,
+      "raw": 0.8333,
+      "type_ok": true,
+      "type_bad": [],
+      "factor": 1.0
+     }
+    },
+    "openset": {
+     "p_combined": 2.7e-05,
+     "is_unknown": true,
+     "p_maxprob": 0.010227,
+     "score_maxprob": 0.354415
+    },
+    "b95_hz": 228032226.6,
+    "fc_in_band": true,
+    "consistency_level": 1.0,
+    "consistency_fails": [],
+    "consistency_raw": 0.8333
+   },
+   "open_set": {
+    "max_prob": 0.6456,
+    "margin": 0.2914,
+    "entropy": 0.2969,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 2.7e-05,
+    "is_unknown": true,
+    "p_maxprob": 0.010227,
+    "score_maxprob": 0.354415
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228032.23,
+   "elapsed_s": 1.24
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430414_+8dB_b028.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 8.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "confidence": 0.6456,
+   "reason": "high_value_starlink",
+   "pred_class": "starlink",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0,
+    "gsm": 0.0001,
+    "noise": 0.3542,
+    "qpsk_wide": 0.0,
+    "starlink": 0.6456,
+    "tone": 0.0,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 228010.3,
+    "snr_est_db": 0.65,
+    "comb_sig": 6.16,
+    "comb_sig1": 27.67,
+    "comb_sig_top3": 11.28,
+    "comb_kflat": 0.066,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0273,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.28e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 1.0,
+      "raw": 0.8333,
+      "type_ok": true,
+      "type_bad": [],
+      "factor": 1.0
+     }
+    },
+    "openset": {
+     "p_combined": 1.8e-05,
+     "is_unknown": true,
+     "p_maxprob": 0.010227,
+     "score_maxprob": 0.354416
+    },
+    "b95_hz": 228010253.9,
+    "fc_in_band": true,
+    "consistency_level": 1.0,
+    "consistency_fails": [],
+    "consistency_raw": 0.8333
+   },
+   "open_set": {
+    "max_prob": 0.6456,
+    "margin": 0.2914,
+    "entropy": 0.2969,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 1.8e-05,
+    "is_unknown": true,
+    "p_maxprob": 0.010227,
+    "score_maxprob": 0.354416
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228010.25,
+   "elapsed_s": 1.49
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430414_+8dB_b030.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 8.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "confidence": 0.6258,
+   "reason": "high_value_starlink",
+   "pred_class": "starlink",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0,
+    "gsm": 0.0001,
+    "noise": 0.374,
+    "qpsk_wide": 0.0,
+    "starlink": 0.6258,
+    "tone": 0.0,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 228046.9,
+    "snr_est_db": 0.66,
+    "comb_sig": 6.07,
+    "comb_sig1": 25.05,
+    "comb_sig_top3": 10.66,
+    "comb_kflat": 0.099,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0276,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.28e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 1.0,
+      "raw": 0.8333,
+      "type_ok": true,
+      "type_bad": [],
+      "factor": 1.0
+     }
+    },
+    "openset": {
+     "p_combined": 4e-05,
+     "is_unknown": true,
+     "p_maxprob": 0.008901,
+     "score_maxprob": 0.374209
+    },
+    "b95_hz": 228046875.0,
+    "fc_in_band": true,
+    "consistency_level": 1.0,
+    "consistency_fails": [],
+    "consistency_raw": 0.8333
+   },
+   "open_set": {
+    "max_prob": 0.6258,
+    "margin": 0.2518,
+    "entropy": 0.302,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 4e-05,
+    "is_unknown": true,
+    "p_maxprob": 0.008901,
+    "score_maxprob": 0.374209
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228046.88,
+   "elapsed_s": 1.24
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430415_-16dB_b012.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -16.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.8763,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.8763,
+    "qpsk_wide": 0.0,
+    "starlink": 0.1234,
+    "tone": 0.0,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 228105.5,
+    "snr_est_db": 0.65,
+    "comb_sig": 4.73,
+    "comb_sig1": 4.73,
+    "comb_sig_top3": 4.73,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0273,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.281e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.5153,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=4.734∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.003636,
+     "score_maxprob": 0.499767
+    }
+   },
+   "open_set": {
+    "max_prob": 0.5002,
+    "margin": 0.0006,
+    "entropy": 0.3163,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.003636,
+    "score_maxprob": 0.499767
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228105.47,
+   "elapsed_s": 1.1
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430415_-16dB_b015.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -16.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.8389,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.8389,
+    "qpsk_wide": 0.0,
+    "starlink": 0.1608,
+    "tone": 0.0,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 227959.0,
+    "snr_est_db": 0.65,
+    "comb_sig": 4.65,
+    "comb_sig1": 4.78,
+    "comb_sig_top3": 4.65,
+    "comb_kflat": 0.944,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0273,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.28e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.5163,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=4.782∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.006295,
+     "score_maxprob": 0.423205
+    }
+   },
+   "open_set": {
+    "max_prob": 0.5768,
+    "margin": 0.1537,
+    "entropy": 0.3108,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.006295,
+    "score_maxprob": 0.423205
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 227958.98,
+   "elapsed_s": 1.2
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430415_-16dB_b017.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -16.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.8708,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.8708,
+    "qpsk_wide": 0.0,
+    "starlink": 0.129,
+    "tone": 0.0,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 228068.8,
+    "snr_est_db": 0.65,
+    "comb_sig": 4.03,
+    "comb_sig1": 4.03,
+    "comb_sig_top3": 4.03,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0274,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.281e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.5007,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=4.033∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.003984,
+     "score_maxprob": 0.487108
+    }
+   },
+   "open_set": {
+    "max_prob": 0.5129,
+    "margin": 0.0259,
+    "entropy": 0.3161,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.003984,
+    "score_maxprob": 0.487108
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228068.85,
+   "elapsed_s": 1.07
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430415_-16dB_b025.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -16.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.8668,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.8668,
+    "qpsk_wide": 0.0,
+    "starlink": 0.1329,
+    "tone": 0.0,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 228076.2,
+    "snr_est_db": 0.66,
+    "comb_sig": 4.48,
+    "comb_sig1": 4.48,
+    "comb_sig_top3": 4.48,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0275,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.281e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.5101,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=4.484∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.004242,
+     "score_maxprob": 0.478408
+    }
+   },
+   "open_set": {
+    "max_prob": 0.5216,
+    "margin": 0.0433,
+    "entropy": 0.3158,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.004242,
+    "score_maxprob": 0.478408
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228076.17,
+   "elapsed_s": 1.53
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430415_-8dB_b003.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -8.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.8668,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.8668,
+    "qpsk_wide": 0.0,
+    "starlink": 0.1329,
+    "tone": 0.0,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 228193.4,
+    "snr_est_db": 0.66,
+    "comb_sig": 4.88,
+    "comb_sig1": 4.88,
+    "comb_sig_top3": 4.88,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0275,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.282e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.5182,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=4.875∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.004241,
+     "score_maxprob": 0.478411
+    }
+   },
+   "open_set": {
+    "max_prob": 0.5216,
+    "margin": 0.0433,
+    "entropy": 0.3159,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.004241,
+    "score_maxprob": 0.478411
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228193.36,
+   "elapsed_s": 1.17
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430415_-8dB_b006.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -8.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.8413,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.8413,
+    "qpsk_wide": 0.0,
+    "starlink": 0.1584,
+    "tone": 0.0001,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 228061.5,
+    "snr_est_db": 0.66,
+    "comb_sig": 4.56,
+    "comb_sig1": 4.56,
+    "comb_sig_top3": 4.56,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0277,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.281e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.5118,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=4.565∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.006098,
+     "score_maxprob": 0.427692
+    }
+   },
+   "open_set": {
+    "max_prob": 0.5723,
+    "margin": 0.1448,
+    "entropy": 0.3114,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.006098,
+    "score_maxprob": 0.427692
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228061.52,
+   "elapsed_s": 1.29
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430415_-8dB_b008.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -8.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.8389,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.8389,
+    "qpsk_wide": 0.0,
+    "starlink": 0.1608,
+    "tone": 0.0,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 228178.7,
+    "snr_est_db": 0.65,
+    "comb_sig": 4.58,
+    "comb_sig1": 4.58,
+    "comb_sig_top3": 4.58,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0274,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.282e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.5121,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=4.58∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.006295,
+     "score_maxprob": 0.423209
+    }
+   },
+   "open_set": {
+    "max_prob": 0.5768,
+    "margin": 0.1537,
+    "entropy": 0.3108,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.006295,
+    "score_maxprob": 0.423209
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228178.71,
+   "elapsed_s": 1.32
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430415_-8dB_b010.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -8.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.8345,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.8345,
+    "qpsk_wide": 0.0,
+    "starlink": 0.1652,
+    "tone": 0.0001,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 227878.4,
+    "snr_est_db": 0.66,
+    "comb_sig": 4.2,
+    "comb_sig1": 4.2,
+    "comb_sig_top3": 4.2,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0276,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.279e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.5042,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=4.203∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.006657,
+     "score_maxprob": 0.415342
+    }
+   },
+   "open_set": {
+    "max_prob": 0.5847,
+    "margin": 0.1695,
+    "entropy": 0.3096,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.006657,
+    "score_maxprob": 0.415342
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 227878.42,
+   "elapsed_s": 1.23
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430415_-8dB_b012.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -8.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.863,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.863,
+    "qpsk_wide": 0.0,
+    "starlink": 0.1367,
+    "tone": 0.0001,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 227981.0,
+    "snr_est_db": 0.65,
+    "comb_sig": 4.04,
+    "comb_sig1": 4.04,
+    "comb_sig_top3": 4.04,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0274,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.28e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.5008,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=4.036∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.004494,
+     "score_maxprob": 0.470368
+    }
+   },
+   "open_set": {
+    "max_prob": 0.5296,
+    "margin": 0.0595,
+    "entropy": 0.3156,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.004494,
+    "score_maxprob": 0.470368
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 227980.96,
+   "elapsed_s": 1.22
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430415_-8dB_b014.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -8.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.8501,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.8501,
+    "qpsk_wide": 0.0,
+    "starlink": 0.1496,
+    "tone": 0.0,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 228112.8,
+    "snr_est_db": 0.65,
+    "comb_sig": 4.57,
+    "comb_sig1": 4.57,
+    "comb_sig_top3": 4.57,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0274,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.281e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.5118,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=4.566∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.005421,
+     "score_maxprob": 0.444199
+    }
+   },
+   "open_set": {
+    "max_prob": 0.5558,
+    "margin": 0.1117,
+    "entropy": 0.3133,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.005421,
+    "score_maxprob": 0.444199
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228112.79,
+   "elapsed_s": 1.22
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430415_-8dB_b016.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -8.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.8296,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.8296,
+    "qpsk_wide": 0.0,
+    "starlink": 0.1701,
+    "tone": 0.0,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 228149.4,
+    "snr_est_db": 0.65,
+    "comb_sig": 4.47,
+    "comb_sig1": 4.47,
+    "comb_sig_top3": 4.47,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0273,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.281e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.5098,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=4.471∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.007067,
+     "score_maxprob": 0.406901
+    }
+   },
+   "open_set": {
+    "max_prob": 0.5931,
+    "margin": 0.1863,
+    "entropy": 0.3082,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.007067,
+    "score_maxprob": 0.406901
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228149.41,
+   "elapsed_s": 1.07
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430415_-8dB_b018.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -8.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.8668,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.8668,
+    "qpsk_wide": 0.0,
+    "starlink": 0.1329,
+    "tone": 0.0001,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 227827.1,
+    "snr_est_db": 0.64,
+    "comb_sig": 4.43,
+    "comb_sig1": 4.43,
+    "comb_sig_top3": 4.43,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0272,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.278e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.5089,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=4.426∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.004242,
+     "score_maxprob": 0.478408
+    }
+   },
+   "open_set": {
+    "max_prob": 0.5216,
+    "margin": 0.0433,
+    "entropy": 0.3158,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.004242,
+    "score_maxprob": 0.478408
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 227827.15,
+   "elapsed_s": 1.42
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430415_-8dB_b020.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -8.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.8093,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.8093,
+    "qpsk_wide": 0.0,
+    "starlink": 0.1904,
+    "tone": 0.0,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 227929.7,
+    "snr_est_db": 0.66,
+    "comb_sig": 5.25,
+    "comb_sig1": 5.25,
+    "comb_sig_top3": 5.25,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0276,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.279e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.5259,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=5.246∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.008905,
+     "score_maxprob": 0.37414
+    }
+   },
+   "open_set": {
+    "max_prob": 0.6259,
+    "margin": 0.2518,
+    "entropy": 0.3015,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.008905,
+    "score_maxprob": 0.37414
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 227929.69,
+   "elapsed_s": 1.29
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430415_-8dB_b022.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -8.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.8707,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.8707,
+    "qpsk_wide": 0.0,
+    "starlink": 0.129,
+    "tone": 0.0001,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 227944.3,
+    "snr_est_db": 0.66,
+    "comb_sig": 4.2,
+    "comb_sig1": 4.2,
+    "comb_sig_top3": 4.2,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0276,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.279e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.5041,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=4.196∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.003984,
+     "score_maxprob": 0.487111
+    }
+   },
+   "open_set": {
+    "max_prob": 0.5129,
+    "margin": 0.0259,
+    "entropy": 0.3162,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.003984,
+    "score_maxprob": 0.487111
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 227944.34,
+   "elapsed_s": 1.3
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430415_-8dB_b025.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -8.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.8345,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.8345,
+    "qpsk_wide": 0.0,
+    "starlink": 0.1653,
+    "tone": 0.0001,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 228039.6,
+    "snr_est_db": 0.68,
+    "comb_sig": 4.25,
+    "comb_sig1": 4.25,
+    "comb_sig_top3": 4.25,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.028,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.28e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.5052,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=4.249∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.006657,
+     "score_maxprob": 0.415333
+    }
+   },
+   "open_set": {
+    "max_prob": 0.5847,
+    "margin": 0.1695,
+    "entropy": 0.3096,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.006657,
+    "score_maxprob": 0.415333
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228039.55,
+   "elapsed_s": 1.13
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430415_-8dB_b028.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -8.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.8501,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.8501,
+    "qpsk_wide": 0.0,
+    "starlink": 0.1496,
+    "tone": 0.0,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 227988.3,
+    "snr_est_db": 0.65,
+    "comb_sig": 5.25,
+    "comb_sig1": 5.25,
+    "comb_sig_top3": 5.25,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0274,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.28e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.526,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=5.248∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.00542,
+     "score_maxprob": 0.444206
+    }
+   },
+   "open_set": {
+    "max_prob": 0.5558,
+    "margin": 0.1117,
+    "entropy": 0.3134,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.00542,
+    "score_maxprob": 0.444206
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 227988.28,
+   "elapsed_s": 1.17
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430415_-8dB_b030.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -8.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.8389,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.8389,
+    "qpsk_wide": 0.0,
+    "starlink": 0.1608,
+    "tone": 0.0,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 227981.0,
+    "snr_est_db": 0.64,
+    "comb_sig": 4.42,
+    "comb_sig1": 4.42,
+    "comb_sig_top3": 4.42,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0273,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.28e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.5088,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=4.424∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.006295,
+     "score_maxprob": 0.423207
+    }
+   },
+   "open_set": {
+    "max_prob": 0.5768,
+    "margin": 0.1537,
+    "entropy": 0.3108,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.006295,
+    "score_maxprob": 0.423207
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 227980.96,
+   "elapsed_s": 1.4
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430415_-8dB_b032.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -8.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.8707,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.8707,
+    "qpsk_wide": 0.0,
+    "starlink": 0.129,
+    "tone": 0.0001,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 228164.1,
+    "snr_est_db": 0.66,
+    "comb_sig": 3.88,
+    "comb_sig1": 3.88,
+    "comb_sig_top3": 3.88,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0276,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.282e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.4975,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=3.88∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.003984,
+     "score_maxprob": 0.487115
+    }
+   },
+   "open_set": {
+    "max_prob": 0.5129,
+    "margin": 0.0259,
+    "entropy": 0.3162,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.003984,
+    "score_maxprob": 0.487115
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228164.06,
+   "elapsed_s": 1.08
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430415_+0dB_b002.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "confidence": 0.5215,
+   "reason": "high_value_starlink",
+   "pred_class": "starlink",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0,
+    "gsm": 0.0002,
+    "noise": 0.4782,
+    "qpsk_wide": 0.0,
+    "starlink": 0.5215,
+    "tone": 0.0,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 228054.2,
+    "snr_est_db": 0.65,
+    "comb_sig": 4.61,
+    "comb_sig1": 13.49,
+    "comb_sig_top3": 7.34,
+    "comb_kflat": 0.122,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0273,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.281e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 1.0,
+      "raw": 0.8333,
+      "type_ok": true,
+      "type_bad": [],
+      "factor": 1.0
+     }
+    },
+    "openset": {
+     "p_combined": 3.1e-05,
+     "is_unknown": true,
+     "p_maxprob": 0.004239,
+     "score_maxprob": 0.478479
+    },
+    "b95_hz": 228054199.2,
+    "fc_in_band": true,
+    "consistency_level": 1.0,
+    "consistency_fails": [],
+    "consistency_raw": 0.8333
+   },
+   "open_set": {
+    "max_prob": 0.5215,
+    "margin": 0.0433,
+    "entropy": 0.3164,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 3.1e-05,
+    "is_unknown": true,
+    "p_maxprob": 0.004239,
+    "score_maxprob": 0.478479
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228054.2,
+   "elapsed_s": 1.34
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430415_+0dB_b004.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "confidence": 0.5931,
+   "reason": "high_value_starlink",
+   "pred_class": "starlink",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0,
+    "gsm": 0.0,
+    "noise": 0.4068,
+    "qpsk_wide": 0.0,
+    "starlink": 0.5931,
+    "tone": 0.0,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 228061.5,
+    "snr_est_db": 0.65,
+    "comb_sig": 5.23,
+    "comb_sig1": 14.73,
+    "comb_sig_top3": 5.23,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0273,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.281e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 1.0,
+      "raw": 0.8333,
+      "type_ok": true,
+      "type_bad": [],
+      "factor": 1.0
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.007067,
+     "score_maxprob": 0.406901
+    },
+    "b95_hz": 228061523.4,
+    "comb_sig1_source": "alt",
+    "fc_in_band": true,
+    "consistency_level": 1.0,
+    "consistency_fails": [],
+    "consistency_raw": 0.8333
+   },
+   "open_set": {
+    "max_prob": 0.5931,
+    "margin": 0.1863,
+    "entropy": 0.3082,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.007067,
+    "score_maxprob": 0.406901
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228061.52,
+   "elapsed_s": 1.07
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430415_+0dB_b006.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "confidence": 0.5767,
+   "reason": "high_value_starlink",
+   "pred_class": "starlink",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0,
+    "gsm": 0.0001,
+    "noise": 0.423,
+    "qpsk_wide": 0.0,
+    "starlink": 0.5767,
+    "tone": 0.0,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 228083.5,
+    "snr_est_db": 0.65,
+    "comb_sig": 4.85,
+    "comb_sig1": 17.55,
+    "comb_sig_top3": 8.38,
+    "comb_kflat": 0.135,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0275,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.281e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 1.0,
+      "raw": 0.8333,
+      "type_ok": true,
+      "type_bad": [],
+      "factor": 1.0
+     }
+    },
+    "openset": {
+     "p_combined": 5e-06,
+     "is_unknown": true,
+     "p_maxprob": 0.006292,
+     "score_maxprob": 0.423283
+    },
+    "b95_hz": 228083496.1,
+    "fc_in_band": true,
+    "consistency_level": 1.0,
+    "consistency_fails": [],
+    "consistency_raw": 0.8333
+   },
+   "open_set": {
+    "max_prob": 0.5767,
+    "margin": 0.1537,
+    "entropy": 0.3113,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 5e-06,
+    "is_unknown": true,
+    "p_maxprob": 0.006292,
+    "score_maxprob": 0.423283
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228083.5,
+   "elapsed_s": 1.28
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430415_+0dB_b008.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.8668,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.8668,
+    "qpsk_wide": 0.0,
+    "starlink": 0.1329,
+    "tone": 0.0,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 228010.3,
+    "snr_est_db": 0.64,
+    "comb_sig": 4.7,
+    "comb_sig1": 4.7,
+    "comb_sig_top3": 4.7,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0271,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.28e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.5146,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=4.7∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.004242,
+     "score_maxprob": 0.478407
+    }
+   },
+   "open_set": {
+    "max_prob": 0.5216,
+    "margin": 0.0433,
+    "entropy": 0.3158,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.004242,
+    "score_maxprob": 0.478407
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228010.25,
+   "elapsed_s": 1.18
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430415_+0dB_b010.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "confidence": 0.5342,
+   "reason": "high_value_starlink",
+   "pred_class": "starlink",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0,
+    "gsm": 0.0001,
+    "noise": 0.4656,
+    "qpsk_wide": 0.0,
+    "starlink": 0.5342,
+    "tone": 0.0,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 227959.0,
+    "snr_est_db": 0.65,
+    "comb_sig": 4.37,
+    "comb_sig1": 13.3,
+    "comb_sig_top3": 6.72,
+    "comb_kflat": 0.198,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0273,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.28e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 1.0,
+      "raw": 0.8333,
+      "type_ok": true,
+      "type_bad": [],
+      "factor": 1.0
+     }
+    },
+    "openset": {
+     "p_combined": 6e-06,
+     "is_unknown": true,
+     "p_maxprob": 0.004642,
+     "score_maxprob": 0.465847
+    },
+    "b95_hz": 227958984.4,
+    "fc_in_band": true,
+    "consistency_level": 1.0,
+    "consistency_fails": [],
+    "consistency_raw": 0.8333
+   },
+   "open_set": {
+    "max_prob": 0.5342,
+    "margin": 0.0686,
+    "entropy": 0.3157,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 6e-06,
+    "is_unknown": true,
+    "p_maxprob": 0.004642,
+    "score_maxprob": 0.465847
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 227958.98,
+   "elapsed_s": 1.35
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430415_+0dB_b012.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "confidence": 0.5768,
+   "reason": "high_value_starlink",
+   "pred_class": "starlink",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0,
+    "gsm": 0.0,
+    "noise": 0.4231,
+    "qpsk_wide": 0.0,
+    "starlink": 0.5768,
+    "tone": 0.0,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 228024.9,
+    "snr_est_db": 0.65,
+    "comb_sig": 4.54,
+    "comb_sig1": 15.67,
+    "comb_sig_top3": 4.54,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0274,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.28e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 1.0,
+      "raw": 0.8333,
+      "type_ok": true,
+      "type_bad": [],
+      "factor": 1.0
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.006295,
+     "score_maxprob": 0.423205
+    },
+    "b95_hz": 228024902.3,
+    "comb_sig1_source": "alt",
+    "fc_in_band": true,
+    "consistency_level": 1.0,
+    "consistency_fails": [],
+    "consistency_raw": 0.8333
+   },
+   "open_set": {
+    "max_prob": 0.5768,
+    "margin": 0.1537,
+    "entropy": 0.3108,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.006295,
+    "score_maxprob": 0.423205
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228024.9,
+   "elapsed_s": 1.11
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430415_+0dB_b014.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "confidence": 0.5768,
+   "reason": "high_value_starlink",
+   "pred_class": "starlink",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0,
+    "gsm": 0.0,
+    "noise": 0.4231,
+    "qpsk_wide": 0.0,
+    "starlink": 0.5768,
+    "tone": 0.0,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 228178.7,
+    "snr_est_db": 0.65,
+    "comb_sig": 4.83,
+    "comb_sig1": 14.17,
+    "comb_sig_top3": 4.83,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0273,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.282e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 1.0,
+      "raw": 0.8333,
+      "type_ok": true,
+      "type_bad": [],
+      "factor": 1.0
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.006295,
+     "score_maxprob": 0.423209
+    },
+    "b95_hz": 228178710.9,
+    "comb_sig1_source": "alt",
+    "fc_in_band": true,
+    "consistency_level": 1.0,
+    "consistency_fails": [],
+    "consistency_raw": 0.8333
+   },
+   "open_set": {
+    "max_prob": 0.5768,
+    "margin": 0.1537,
+    "entropy": 0.3108,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.006295,
+    "score_maxprob": 0.423209
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228178.71,
+   "elapsed_s": 1.33
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430415_+0dB_b017.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "confidence": 0.5557,
+   "reason": "high_value_starlink",
+   "pred_class": "starlink",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0,
+    "gsm": 0.0001,
+    "noise": 0.444,
+    "qpsk_wide": 0.0,
+    "starlink": 0.5557,
+    "tone": 0.0,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 228112.8,
+    "snr_est_db": 0.65,
+    "comb_sig": 4.57,
+    "comb_sig1": 14.72,
+    "comb_sig_top3": 7.34,
+    "comb_kflat": 0.136,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0275,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.281e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 1.0,
+      "raw": 0.8333,
+      "type_ok": true,
+      "type_bad": [],
+      "factor": 1.0
+     }
+    },
+    "openset": {
+     "p_combined": 5e-06,
+     "is_unknown": true,
+     "p_maxprob": 0.005418,
+     "score_maxprob": 0.444261
+    },
+    "b95_hz": 228112793.0,
+    "fc_in_band": true,
+    "consistency_level": 1.0,
+    "consistency_fails": [],
+    "consistency_raw": 0.8333
+   },
+   "open_set": {
+    "max_prob": 0.5557,
+    "margin": 0.1117,
+    "entropy": 0.3138,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 5e-06,
+    "is_unknown": true,
+    "p_maxprob": 0.005418,
+    "score_maxprob": 0.444261
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228112.79,
+   "elapsed_s": 1.1
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430415_+0dB_b020.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "confidence": 0.5128,
+   "reason": "high_value_starlink",
+   "pred_class": "starlink",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0,
+    "gsm": 0.0001,
+    "noise": 0.4869,
+    "qpsk_wide": 0.0,
+    "starlink": 0.5128,
+    "tone": 0.0,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 228098.1,
+    "snr_est_db": 0.65,
+    "comb_sig": 3.9,
+    "comb_sig1": 12.85,
+    "comb_sig_top3": 6.37,
+    "comb_kflat": 0.138,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0274,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.281e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 1.0,
+      "raw": 0.8333,
+      "type_ok": true,
+      "type_bad": [],
+      "factor": 1.0
+     }
+    },
+    "openset": {
+     "p_combined": 3e-06,
+     "is_unknown": true,
+     "p_maxprob": 0.003982,
+     "score_maxprob": 0.48717
+    },
+    "b95_hz": 228098144.5,
+    "fc_in_band": true,
+    "consistency_level": 1.0,
+    "consistency_fails": [],
+    "consistency_raw": 0.8333
+   },
+   "open_set": {
+    "max_prob": 0.5128,
+    "margin": 0.0259,
+    "entropy": 0.3166,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 3e-06,
+    "is_unknown": true,
+    "p_maxprob": 0.003982,
+    "score_maxprob": 0.48717
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228098.14,
+   "elapsed_s": 1.64
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430415_+0dB_b022.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "confidence": 0.5002,
+   "reason": "high_value_starlink",
+   "pred_class": "starlink",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0,
+    "gsm": 0.0,
+    "noise": 0.4996,
+    "qpsk_wide": 0.0,
+    "starlink": 0.5002,
+    "tone": 0.0,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 228142.1,
+    "snr_est_db": 0.64,
+    "comb_sig": 4.67,
+    "comb_sig1": 14.59,
+    "comb_sig_top3": 4.67,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0272,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.281e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 1.0,
+      "raw": 0.8333,
+      "type_ok": true,
+      "type_bad": [],
+      "factor": 1.0
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.003636,
+     "score_maxprob": 0.499766
+    },
+    "b95_hz": 228142089.8,
+    "comb_sig1_source": "alt",
+    "fc_in_band": true,
+    "consistency_level": 1.0,
+    "consistency_fails": [],
+    "consistency_raw": 0.8333
+   },
+   "open_set": {
+    "max_prob": 0.5002,
+    "margin": 0.0006,
+    "entropy": 0.3163,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.003636,
+    "score_maxprob": 0.499766
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228142.09,
+   "elapsed_s": 1.29
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430415_+0dB_b024.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "confidence": 0.6457,
+   "reason": "high_value_starlink",
+   "pred_class": "starlink",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0,
+    "gsm": 0.0,
+    "noise": 0.3542,
+    "qpsk_wide": 0.0,
+    "starlink": 0.6457,
+    "tone": 0.0,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 227944.3,
+    "snr_est_db": 0.66,
+    "comb_sig": 4.53,
+    "comb_sig1": 14.89,
+    "comb_sig_top3": 4.53,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0276,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.279e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 1.0,
+      "raw": 0.8333,
+      "type_ok": true,
+      "type_bad": [],
+      "factor": 1.0
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.010232,
+     "score_maxprob": 0.354345
+    },
+    "b95_hz": 227944335.9,
+    "comb_sig1_source": "alt",
+    "fc_in_band": true,
+    "consistency_level": 1.0,
+    "consistency_fails": [],
+    "consistency_raw": 0.8333
+   },
+   "open_set": {
+    "max_prob": 0.6457,
+    "margin": 0.2914,
+    "entropy": 0.2965,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.010232,
+    "score_maxprob": 0.354345
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 227944.34,
+   "elapsed_s": 1.38
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430415_+0dB_b027.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "confidence": 0.5002,
+   "reason": "high_value_starlink",
+   "pred_class": "starlink",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0,
+    "gsm": 0.0,
+    "noise": 0.4996,
+    "qpsk_wide": 0.0,
+    "starlink": 0.5002,
+    "tone": 0.0,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 227827.1,
+    "snr_est_db": 0.64,
+    "comb_sig": 4.86,
+    "comb_sig1": 15.01,
+    "comb_sig_top3": 4.86,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0271,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.278e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 1.0,
+      "raw": 0.8333,
+      "type_ok": true,
+      "type_bad": [],
+      "factor": 1.0
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.003636,
+     "score_maxprob": 0.49977
+    },
+    "b95_hz": 227827148.4,
+    "comb_sig1_source": "alt",
+    "fc_in_band": true,
+    "consistency_level": 1.0,
+    "consistency_fails": [],
+    "consistency_raw": 0.8333
+   },
+   "open_set": {
+    "max_prob": 0.5002,
+    "margin": 0.0006,
+    "entropy": 0.3163,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.003636,
+    "score_maxprob": 0.49977
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 227827.15,
+   "elapsed_s": 1.28
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430415_+0dB_b029.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "confidence": 0.5767,
+   "reason": "high_value_starlink",
+   "pred_class": "starlink",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0,
+    "gsm": 0.0001,
+    "noise": 0.423,
+    "qpsk_wide": 0.0,
+    "starlink": 0.5767,
+    "tone": 0.0,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 228090.8,
+    "snr_est_db": 0.65,
+    "comb_sig": 5.09,
+    "comb_sig1": 16.94,
+    "comb_sig_top3": 8.09,
+    "comb_kflat": 0.142,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0275,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.281e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 1.0,
+      "raw": 0.8333,
+      "type_ok": true,
+      "type_bad": [],
+      "factor": 1.0
+     }
+    },
+    "openset": {
+     "p_combined": 1.5e-05,
+     "is_unknown": true,
+     "p_maxprob": 0.006293,
+     "score_maxprob": 0.423263
+    },
+    "b95_hz": 228090820.3,
+    "fc_in_band": true,
+    "consistency_level": 1.0,
+    "consistency_fails": [],
+    "consistency_raw": 0.8333
+   },
+   "open_set": {
+    "max_prob": 0.5767,
+    "margin": 0.1537,
+    "entropy": 0.3112,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 1.5e-05,
+    "is_unknown": true,
+    "p_maxprob": 0.006293,
+    "score_maxprob": 0.423263
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228090.82,
+   "elapsed_s": 1.37
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430415_+0dB_b032.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "confidence": 0.5767,
+   "reason": "high_value_starlink",
+   "pred_class": "starlink",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0,
+    "gsm": 0.0001,
+    "noise": 0.423,
+    "qpsk_wide": 0.0,
+    "starlink": 0.5767,
+    "tone": 0.0,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 228002.9,
+    "snr_est_db": 0.65,
+    "comb_sig": 4.71,
+    "comb_sig1": 17.36,
+    "comb_sig_top3": 8.09,
+    "comb_kflat": 0.109,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0274,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.28e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 1.0,
+      "raw": 0.8333,
+      "type_ok": true,
+      "type_bad": [],
+      "factor": 1.0
+     }
+    },
+    "openset": {
+     "p_combined": 8e-06,
+     "is_unknown": true,
+     "p_maxprob": 0.006293,
+     "score_maxprob": 0.423259
+    },
+    "b95_hz": 228002929.7,
+    "fc_in_band": true,
+    "consistency_level": 1.0,
+    "consistency_fails": [],
+    "consistency_raw": 0.8333
+   },
+   "open_set": {
+    "max_prob": 0.5767,
+    "margin": 0.1537,
+    "entropy": 0.3112,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 8e-06,
+    "is_unknown": true,
+    "p_maxprob": 0.006293,
+    "score_maxprob": 0.423259
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228002.93,
+   "elapsed_s": 1.26
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430415_+8dB_b018.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 8.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "confidence": 0.5723,
+   "reason": "high_value_starlink",
+   "pred_class": "starlink",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0,
+    "gsm": 0.0001,
+    "noise": 0.4275,
+    "qpsk_wide": 0.0,
+    "starlink": 0.5723,
+    "tone": 0.0,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 228127.4,
+    "snr_est_db": 0.65,
+    "comb_sig": 6.35,
+    "comb_sig1": 28.77,
+    "comb_sig_top3": 11.58,
+    "comb_kflat": 0.06,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0275,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.281e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 1.0,
+      "raw": 0.8333,
+      "type_ok": true,
+      "type_bad": [],
+      "factor": 1.0
+     }
+    },
+    "openset": {
+     "p_combined": 1.9e-05,
+     "is_unknown": true,
+     "p_maxprob": 0.006095,
+     "score_maxprob": 0.427747
+    },
+    "b95_hz": 228127441.4,
+    "fc_in_band": true,
+    "consistency_level": 1.0,
+    "consistency_fails": [],
+    "consistency_raw": 0.8333
+   },
+   "open_set": {
+    "max_prob": 0.5723,
+    "margin": 0.1448,
+    "entropy": 0.3118,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 1.9e-05,
+    "is_unknown": true,
+    "p_maxprob": 0.006095,
+    "score_maxprob": 0.427747
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228127.44,
+   "elapsed_s": 1.36
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430416_-16dB_b007.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -16.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.8708,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.8708,
+    "qpsk_wide": 0.0,
+    "starlink": 0.129,
+    "tone": 0.0,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 227966.3,
+    "snr_est_db": 0.65,
+    "comb_sig": 4.25,
+    "comb_sig1": 4.25,
+    "comb_sig_top3": 4.25,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0273,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.28e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.5053,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=4.253∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.003984,
+     "score_maxprob": 0.487106
+    }
+   },
+   "open_set": {
+    "max_prob": 0.5129,
+    "margin": 0.0259,
+    "entropy": 0.3161,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.003984,
+    "score_maxprob": 0.487106
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 227966.31,
+   "elapsed_s": 1.28
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430416_-16dB_b014.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -16.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.8389,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.8389,
+    "qpsk_wide": 0.0,
+    "starlink": 0.1608,
+    "tone": 0.0,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 227959.0,
+    "snr_est_db": 0.65,
+    "comb_sig": 4.87,
+    "comb_sig1": 4.87,
+    "comb_sig_top3": 4.87,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0273,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.28e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.5181,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=4.871∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.006295,
+     "score_maxprob": 0.423206
+    }
+   },
+   "open_set": {
+    "max_prob": 0.5768,
+    "margin": 0.1537,
+    "entropy": 0.3108,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.006295,
+    "score_maxprob": 0.423206
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 227958.98,
+   "elapsed_s": 1.33
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430416_-16dB_b026.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -16.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.8389,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.8389,
+    "qpsk_wide": 0.0,
+    "starlink": 0.1608,
+    "tone": 0.0001,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 228061.5,
+    "snr_est_db": 0.65,
+    "comb_sig": 4.38,
+    "comb_sig1": 4.38,
+    "comb_sig_top3": 4.38,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0275,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.281e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.5079,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=4.38∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.006295,
+     "score_maxprob": 0.423206
+    }
+   },
+   "open_set": {
+    "max_prob": 0.5768,
+    "margin": 0.1537,
+    "entropy": 0.3108,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.006295,
+    "score_maxprob": 0.423206
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228061.52,
+   "elapsed_s": 1.42
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430416_-8dB_b004.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -8.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.8526,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.8526,
+    "qpsk_wide": 0.0,
+    "starlink": 0.1471,
+    "tone": 0.0001,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 228061.5,
+    "snr_est_db": 0.65,
+    "comb_sig": 4.36,
+    "comb_sig1": 4.36,
+    "comb_sig_top3": 4.36,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0274,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.281e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.5074,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=4.355∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.005233,
+     "score_maxprob": 0.449121
+    }
+   },
+   "open_set": {
+    "max_prob": 0.5509,
+    "margin": 0.1019,
+    "entropy": 0.3139,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.005233,
+    "score_maxprob": 0.449121
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228061.52,
+   "elapsed_s": 1.24
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430416_-8dB_b008.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -8.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.8389,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.8389,
+    "qpsk_wide": 0.0,
+    "starlink": 0.1608,
+    "tone": 0.0,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 228061.5,
+    "snr_est_db": 0.66,
+    "comb_sig": 4.52,
+    "comb_sig1": 4.52,
+    "comb_sig_top3": 4.52,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0276,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.281e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.5109,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=4.522∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.006295,
+     "score_maxprob": 0.423204
+    }
+   },
+   "open_set": {
+    "max_prob": 0.5768,
+    "margin": 0.1537,
+    "entropy": 0.3108,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.006295,
+    "score_maxprob": 0.423204
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228061.52,
+   "elapsed_s": 1.33
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430416_-8dB_b010.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -8.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.8389,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.8389,
+    "qpsk_wide": 0.0,
+    "starlink": 0.1608,
+    "tone": 0.0,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 228017.6,
+    "snr_est_db": 0.66,
+    "comb_sig": 5.04,
+    "comb_sig1": 5.04,
+    "comb_sig_top3": 5.04,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0277,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.28e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.5216,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=5.037∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.006295,
+     "score_maxprob": 0.423204
+    }
+   },
+   "open_set": {
+    "max_prob": 0.5768,
+    "margin": 0.1537,
+    "entropy": 0.3108,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.006295,
+    "score_maxprob": 0.423204
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228017.58,
+   "elapsed_s": 1.23
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430416_-8dB_b012.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -8.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.8223,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.8223,
+    "qpsk_wide": 0.0,
+    "starlink": 0.1774,
+    "tone": 0.0001,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 227951.7,
+    "snr_est_db": 0.65,
+    "comb_sig": 4.19,
+    "comb_sig1": 4.19,
+    "comb_sig_top3": 4.19,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0274,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.28e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.504,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=4.192∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.007702,
+     "score_maxprob": 0.394746
+    }
+   },
+   "open_set": {
+    "max_prob": 0.6053,
+    "margin": 0.2107,
+    "entropy": 0.306,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.007702,
+    "score_maxprob": 0.394746
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 227951.66,
+   "elapsed_s": 1.28
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430416_-8dB_b017.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -8.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.7958,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0,
+    "gsm": 0.0,
+    "noise": 0.7958,
+    "qpsk_wide": 0.0,
+    "starlink": 0.204,
+    "tone": 0.0,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 228149.4,
+    "snr_est_db": 0.66,
+    "comb_sig": 4.89,
+    "comb_sig1": 4.89,
+    "comb_sig_top3": 4.89,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0275,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.281e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.5186,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=4.893∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.010232,
+     "score_maxprob": 0.354341
+    }
+   },
+   "open_set": {
+    "max_prob": 0.6457,
+    "margin": 0.2914,
+    "entropy": 0.2964,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.010232,
+    "score_maxprob": 0.354341
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228149.41,
+   "elapsed_s": 1.22
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430416_-8dB_b021.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -8.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.8526,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.8526,
+    "qpsk_wide": 0.0,
+    "starlink": 0.1471,
+    "tone": 0.0001,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 228120.1,
+    "snr_est_db": 0.65,
+    "comb_sig": 4.07,
+    "comb_sig1": 4.07,
+    "comb_sig_top3": 4.07,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0274,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.281e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.5014,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=4.067∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.005233,
+     "score_maxprob": 0.449127
+    }
+   },
+   "open_set": {
+    "max_prob": 0.5509,
+    "margin": 0.1019,
+    "entropy": 0.3139,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.005233,
+    "score_maxprob": 0.449127
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228120.12,
+   "elapsed_s": 1.25
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430416_-8dB_b024.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -8.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.8708,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.8708,
+    "qpsk_wide": 0.0,
+    "starlink": 0.129,
+    "tone": 0.0,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 227922.4,
+    "snr_est_db": 0.65,
+    "comb_sig": 4.18,
+    "comb_sig1": 5.58,
+    "comb_sig_top3": 4.18,
+    "comb_kflat": 0.5,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0275,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.279e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.5328,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=5.576∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.003984,
+     "score_maxprob": 0.487098
+    }
+   },
+   "open_set": {
+    "max_prob": 0.5129,
+    "margin": 0.0259,
+    "entropy": 0.316,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.003984,
+    "score_maxprob": 0.487098
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 227922.36,
+   "elapsed_s": 1.17
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430416_-8dB_b028.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -8.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.7958,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0,
+    "gsm": 0.0,
+    "noise": 0.7958,
+    "qpsk_wide": 0.0,
+    "starlink": 0.204,
+    "tone": 0.0001,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 227937.0,
+    "snr_est_db": 0.65,
+    "comb_sig": 5.26,
+    "comb_sig1": 5.26,
+    "comb_sig_top3": 5.26,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0275,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.279e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.5263,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=5.262∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.010231,
+     "score_maxprob": 0.354349
+    }
+   },
+   "open_set": {
+    "max_prob": 0.6457,
+    "margin": 0.2914,
+    "entropy": 0.2965,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.010231,
+    "score_maxprob": 0.354349
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 227937.01,
+   "elapsed_s": 1.26
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430416_-8dB_b032.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -8.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.8389,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.8389,
+    "qpsk_wide": 0.0,
+    "starlink": 0.1608,
+    "tone": 0.0,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 228076.2,
+    "snr_est_db": 0.66,
+    "comb_sig": 5.78,
+    "comb_sig1": 5.78,
+    "comb_sig_top3": 5.78,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0276,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.281e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.5371,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=5.78∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.006295,
+     "score_maxprob": 0.423206
+    }
+   },
+   "open_set": {
+    "max_prob": 0.5768,
+    "margin": 0.1537,
+    "entropy": 0.3108,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.006295,
+    "score_maxprob": 0.423206
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228076.17,
+   "elapsed_s": 1.19
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430416_+0dB_b007.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "confidence": 0.5768,
+   "reason": "high_value_starlink",
+   "pred_class": "starlink",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0,
+    "gsm": 0.0,
+    "noise": 0.4231,
+    "qpsk_wide": 0.0,
+    "starlink": 0.5768,
+    "tone": 0.0,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 228252.0,
+    "snr_est_db": 0.66,
+    "comb_sig": 4.91,
+    "comb_sig1": 13.57,
+    "comb_sig_top3": 4.91,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0277,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.283e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 1.0,
+      "raw": 0.8333,
+      "type_ok": true,
+      "type_bad": [],
+      "factor": 1.0
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.006295,
+     "score_maxprob": 0.423205
+    },
+    "b95_hz": 228251953.1,
+    "comb_sig1_source": "alt",
+    "fc_in_band": true,
+    "consistency_level": 1.0,
+    "consistency_fails": [],
+    "consistency_raw": 0.8333
+   },
+   "open_set": {
+    "max_prob": 0.5768,
+    "margin": 0.1537,
+    "entropy": 0.3108,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.006295,
+    "score_maxprob": 0.423205
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228251.95,
+   "elapsed_s": 1.29
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430416_+0dB_b016.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.7958,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0,
+    "gsm": 0.0,
+    "noise": 0.7958,
+    "qpsk_wide": 0.0,
+    "starlink": 0.204,
+    "tone": 0.0,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 228171.4,
+    "snr_est_db": 0.65,
+    "comb_sig": 6.43,
+    "comb_sig1": 6.43,
+    "comb_sig_top3": 6.43,
+    "comb_kflat": 1.0,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0275,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.282e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 0.5,
+      "raw": 0.5506,
+      "type_ok": false,
+      "type_bad": [
+       "comb_sig1=6.428∉[8,1e+09]"
+      ],
+      "factor": 0.375
+     }
+    },
+    "openset": {
+     "p_combined": 0.0,
+     "is_unknown": true,
+     "p_maxprob": 0.010232,
+     "score_maxprob": 0.354341
+    }
+   },
+   "open_set": {
+    "max_prob": 0.6457,
+    "margin": 0.2914,
+    "entropy": 0.2964,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 0.0,
+    "is_unknown": true,
+    "p_maxprob": 0.010232,
+    "score_maxprob": 0.354341
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228171.39,
+   "elapsed_s": 1.02
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430416_+0dB_b024.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "confidence": 0.5002,
+   "reason": "high_value_starlink",
+   "pred_class": "starlink",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0,
+    "gsm": 0.0002,
+    "noise": 0.4995,
+    "qpsk_wide": 0.0,
+    "starlink": 0.5002,
+    "tone": 0.0,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 228002.9,
+    "snr_est_db": 0.65,
+    "comb_sig": 4.79,
+    "comb_sig1": 15.06,
+    "comb_sig_top3": 7.75,
+    "comb_kflat": 0.157,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0274,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.28e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 1.0,
+      "raw": 0.8333,
+      "type_ok": true,
+      "type_bad": [],
+      "factor": 1.0
+     }
+    },
+    "openset": {
+     "p_combined": 8e-06,
+     "is_unknown": true,
+     "p_maxprob": 0.003634,
+     "score_maxprob": 0.499841
+    },
+    "b95_hz": 228002929.7,
+    "fc_in_band": true,
+    "consistency_level": 1.0,
+    "consistency_fails": [],
+    "consistency_raw": 0.8333
+   },
+   "open_set": {
+    "max_prob": 0.5002,
+    "margin": 0.0006,
+    "entropy": 0.3169,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 8e-06,
+    "is_unknown": true,
+    "p_maxprob": 0.003634,
+    "score_maxprob": 0.499841
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228002.93,
+   "elapsed_s": 1.22
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430416_+8dB_b004.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 8.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "confidence": 0.6456,
+   "reason": "high_value_starlink",
+   "pred_class": "starlink",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0,
+    "gsm": 0.0001,
+    "noise": 0.3542,
+    "qpsk_wide": 0.0,
+    "starlink": 0.6456,
+    "tone": 0.0,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 228061.5,
+    "snr_est_db": 0.65,
+    "comb_sig": 6.26,
+    "comb_sig1": 27.92,
+    "comb_sig_top3": 11.38,
+    "comb_kflat": 0.079,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0273,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.281e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 1.0,
+      "raw": 0.8333,
+      "type_ok": true,
+      "type_bad": [],
+      "factor": 1.0
+     }
+    },
+    "openset": {
+     "p_combined": 2e-05,
+     "is_unknown": true,
+     "p_maxprob": 0.010226,
+     "score_maxprob": 0.354418
+    },
+    "b95_hz": 228061523.4,
+    "fc_in_band": true,
+    "consistency_level": 1.0,
+    "consistency_fails": [],
+    "consistency_raw": 0.8333
+   },
+   "open_set": {
+    "max_prob": 0.6456,
+    "margin": 0.2914,
+    "entropy": 0.2969,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 2e-05,
+    "is_unknown": true,
+    "p_maxprob": 0.010226,
+    "score_maxprob": 0.354418
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228061.52,
+   "elapsed_s": 0.99
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430416_+8dB_b007.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 8.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "confidence": 0.5723,
+   "reason": "high_value_starlink",
+   "pred_class": "starlink",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0,
+    "gsm": 0.0001,
+    "noise": 0.4275,
+    "qpsk_wide": 0.0,
+    "starlink": 0.5723,
+    "tone": 0.0,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 228017.6,
+    "snr_est_db": 0.64,
+    "comb_sig": 5.88,
+    "comb_sig1": 26.64,
+    "comb_sig_top3": 10.83,
+    "comb_kflat": 0.073,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0273,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.28e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 1.0,
+      "raw": 0.8333,
+      "type_ok": true,
+      "type_bad": [],
+      "factor": 1.0
+     }
+    },
+    "openset": {
+     "p_combined": 2.5e-05,
+     "is_unknown": true,
+     "p_maxprob": 0.006095,
+     "score_maxprob": 0.427747
+    },
+    "b95_hz": 228017578.1,
+    "fc_in_band": true,
+    "consistency_level": 1.0,
+    "consistency_fails": [],
+    "consistency_raw": 0.8333
+   },
+   "open_set": {
+    "max_prob": 0.5723,
+    "margin": 0.1448,
+    "entropy": 0.3118,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 2.5e-05,
+    "is_unknown": true,
+    "p_maxprob": 0.006095,
+    "score_maxprob": 0.427747
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228017.58,
+   "elapsed_s": 1.3
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430416_+8dB_b011.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 8.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "confidence": 0.6456,
+   "reason": "high_value_starlink",
+   "pred_class": "starlink",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0,
+    "gsm": 0.0001,
+    "noise": 0.3542,
+    "qpsk_wide": 0.0,
+    "starlink": 0.6456,
+    "tone": 0.0,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 228002.9,
+    "snr_est_db": 0.66,
+    "comb_sig": 5.82,
+    "comb_sig1": 25.65,
+    "comb_sig_top3": 10.59,
+    "comb_kflat": 0.071,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0276,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.28e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 1.0,
+      "raw": 0.8333,
+      "type_ok": true,
+      "type_bad": [],
+      "factor": 1.0
+     }
+    },
+    "openset": {
+     "p_combined": 3.2e-05,
+     "is_unknown": true,
+     "p_maxprob": 0.010228,
+     "score_maxprob": 0.354399
+    },
+    "b95_hz": 228002929.7,
+    "fc_in_band": true,
+    "consistency_level": 1.0,
+    "consistency_fails": [],
+    "consistency_raw": 0.8333
+   },
+   "open_set": {
+    "max_prob": 0.6456,
+    "margin": 0.2914,
+    "entropy": 0.2968,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 3.2e-05,
+    "is_unknown": true,
+    "p_maxprob": 0.010228,
+    "score_maxprob": 0.354399
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228002.93,
+   "elapsed_s": 0.95
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430416_+8dB_b013.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 8.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "confidence": 0.6258,
+   "reason": "high_value_starlink",
+   "pred_class": "starlink",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0,
+    "gsm": 0.0001,
+    "noise": 0.374,
+    "qpsk_wide": 0.0,
+    "starlink": 0.6258,
+    "tone": 0.0,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 228017.6,
+    "snr_est_db": 0.65,
+    "comb_sig": 6.49,
+    "comb_sig1": 27.77,
+    "comb_sig_top3": 11.57,
+    "comb_kflat": 0.089,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0274,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.28e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 1.0,
+      "raw": 0.8333,
+      "type_ok": true,
+      "type_bad": [],
+      "factor": 1.0
+     }
+    },
+    "openset": {
+     "p_combined": 4.2e-05,
+     "is_unknown": true,
+     "p_maxprob": 0.008901,
+     "score_maxprob": 0.374209
+    },
+    "b95_hz": 228017578.1,
+    "fc_in_band": true,
+    "consistency_level": 1.0,
+    "consistency_fails": [],
+    "consistency_raw": 0.8333
+   },
+   "open_set": {
+    "max_prob": 0.6258,
+    "margin": 0.2518,
+    "entropy": 0.302,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 4.2e-05,
+    "is_unknown": true,
+    "p_maxprob": 0.008901,
+    "score_maxprob": 0.374209
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228017.58,
+   "elapsed_s": 1.23
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430416_+8dB_b016.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 8.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "confidence": 0.593,
+   "reason": "high_value_starlink",
+   "pred_class": "starlink",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0,
+    "gsm": 0.0001,
+    "noise": 0.4067,
+    "qpsk_wide": 0.0,
+    "starlink": 0.593,
+    "tone": 0.0,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 228017.6,
+    "snr_est_db": 0.65,
+    "comb_sig": 6.6,
+    "comb_sig1": 29.56,
+    "comb_sig_top3": 12.02,
+    "comb_kflat": 0.075,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0275,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.28e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 1.0,
+      "raw": 0.8333,
+      "type_ok": true,
+      "type_bad": [],
+      "factor": 1.0
+     }
+    },
+    "openset": {
+     "p_combined": 2.6e-05,
+     "is_unknown": true,
+     "p_maxprob": 0.007064,
+     "score_maxprob": 0.406971
+    },
+    "b95_hz": 228017578.1,
+    "fc_in_band": true,
+    "consistency_level": 1.0,
+    "consistency_fails": [],
+    "consistency_raw": 0.8333
+   },
+   "open_set": {
+    "max_prob": 0.593,
+    "margin": 0.1863,
+    "entropy": 0.3087,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 2.6e-05,
+    "is_unknown": true,
+    "p_maxprob": 0.007064,
+    "score_maxprob": 0.406971
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228017.58,
+   "elapsed_s": 0.67
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430416_+8dB_b018.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 8.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "confidence": 0.6258,
+   "reason": "high_value_starlink",
+   "pred_class": "starlink",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0,
+    "gsm": 0.0001,
+    "noise": 0.374,
+    "qpsk_wide": 0.0,
+    "starlink": 0.6258,
+    "tone": 0.0,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 227995.6,
+    "snr_est_db": 0.65,
+    "comb_sig": 6.11,
+    "comb_sig1": 26.12,
+    "comb_sig_top3": 11.46,
+    "comb_kflat": 0.052,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0274,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.28e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 1.0,
+      "raw": 0.8333,
+      "type_ok": true,
+      "type_bad": [],
+      "factor": 1.0
+     }
+    },
+    "openset": {
+     "p_combined": 5.6e-05,
+     "is_unknown": true,
+     "p_maxprob": 0.008902,
+     "score_maxprob": 0.374197
+    },
+    "b95_hz": 227995605.5,
+    "fc_in_band": true,
+    "consistency_level": 1.0,
+    "consistency_fails": [],
+    "consistency_raw": 0.8333
+   },
+   "open_set": {
+    "max_prob": 0.6258,
+    "margin": 0.2518,
+    "entropy": 0.3019,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 5.6e-05,
+    "is_unknown": true,
+    "p_maxprob": 0.008902,
+    "score_maxprob": 0.374197
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 227995.61,
+   "elapsed_s": 1.51
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430416_+8dB_b020.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 8.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "confidence": 0.593,
+   "reason": "high_value_starlink",
+   "pred_class": "starlink",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0,
+    "gsm": 0.0001,
+    "noise": 0.4067,
+    "qpsk_wide": 0.0,
+    "starlink": 0.593,
+    "tone": 0.0,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 228010.3,
+    "snr_est_db": 0.64,
+    "comb_sig": 6.09,
+    "comb_sig1": 28.48,
+    "comb_sig_top3": 11.59,
+    "comb_kflat": 0.055,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0272,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.28e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 1.0,
+      "raw": 0.8333,
+      "type_ok": true,
+      "type_bad": [],
+      "factor": 1.0
+     }
+    },
+    "openset": {
+     "p_combined": 2.1e-05,
+     "is_unknown": true,
+     "p_maxprob": 0.007064,
+     "score_maxprob": 0.406959
+    },
+    "b95_hz": 228010253.9,
+    "fc_in_band": true,
+    "consistency_level": 1.0,
+    "consistency_fails": [],
+    "consistency_raw": 0.8333
+   },
+   "open_set": {
+    "max_prob": 0.593,
+    "margin": 0.1863,
+    "entropy": 0.3086,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 2.1e-05,
+    "is_unknown": true,
+    "p_maxprob": 0.007064,
+    "score_maxprob": 0.406959
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228010.25,
+   "elapsed_s": 0.41
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430416_+8dB_b022.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 8.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "confidence": 0.593,
+   "reason": "high_value_starlink",
+   "pred_class": "starlink",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0,
+    "gsm": 0.0001,
+    "noise": 0.4067,
+    "qpsk_wide": 0.0,
+    "starlink": 0.593,
+    "tone": 0.0,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 228105.5,
+    "snr_est_db": 0.65,
+    "comb_sig": 6.05,
+    "comb_sig1": 26.67,
+    "comb_sig_top3": 11.11,
+    "comb_kflat": 0.059,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0274,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.281e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 1.0,
+      "raw": 0.8333,
+      "type_ok": true,
+      "type_bad": [],
+      "factor": 1.0
+     }
+    },
+    "openset": {
+     "p_combined": 1.5e-05,
+     "is_unknown": true,
+     "p_maxprob": 0.007064,
+     "score_maxprob": 0.406978
+    },
+    "b95_hz": 228105468.8,
+    "fc_in_band": true,
+    "consistency_level": 1.0,
+    "consistency_fails": [],
+    "consistency_raw": 0.8333
+   },
+   "open_set": {
+    "max_prob": 0.593,
+    "margin": 0.1863,
+    "entropy": 0.3087,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 1.5e-05,
+    "is_unknown": true,
+    "p_maxprob": 0.007064,
+    "score_maxprob": 0.406978
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228105.47,
+   "elapsed_s": 1.18
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430416_+8dB_b024.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 8.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "confidence": 0.6258,
+   "reason": "high_value_starlink",
+   "pred_class": "starlink",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0,
+    "gsm": 0.0001,
+    "noise": 0.374,
+    "qpsk_wide": 0.0,
+    "starlink": 0.6258,
+    "tone": 0.0,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 227981.0,
+    "snr_est_db": 0.64,
+    "comb_sig": 6.08,
+    "comb_sig1": 28.2,
+    "comb_sig_top3": 11.75,
+    "comb_kflat": 0.054,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0271,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.28e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 1.0,
+      "raw": 0.8333,
+      "type_ok": true,
+      "type_bad": [],
+      "factor": 1.0
+     }
+    },
+    "openset": {
+     "p_combined": 7e-05,
+     "is_unknown": true,
+     "p_maxprob": 0.008902,
+     "score_maxprob": 0.374197
+    },
+    "b95_hz": 227980957.0,
+    "fc_in_band": true,
+    "consistency_level": 1.0,
+    "consistency_fails": [],
+    "consistency_raw": 0.8333
+   },
+   "open_set": {
+    "max_prob": 0.6258,
+    "margin": 0.2518,
+    "entropy": 0.3019,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 7e-05,
+    "is_unknown": true,
+    "p_maxprob": 0.008902,
+    "score_maxprob": 0.374197
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 227980.96,
+   "elapsed_s": 0.36
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430416_+8dB_b028.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 8.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "confidence": 0.6456,
+   "reason": "high_value_starlink",
+   "pred_class": "starlink",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0,
+    "gsm": 0.0001,
+    "noise": 0.3542,
+    "qpsk_wide": 0.0,
+    "starlink": 0.6456,
+    "tone": 0.0,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 228076.2,
+    "snr_est_db": 0.65,
+    "comb_sig": 5.98,
+    "comb_sig1": 24.92,
+    "comb_sig_top3": 10.51,
+    "comb_kflat": 0.086,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0274,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.281e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 1.0,
+      "raw": 0.8333,
+      "type_ok": true,
+      "type_bad": [],
+      "factor": 1.0
+     }
+    },
+    "openset": {
+     "p_combined": 2.3e-05,
+     "is_unknown": true,
+     "p_maxprob": 0.010228,
+     "score_maxprob": 0.354398
+    },
+    "b95_hz": 228076171.9,
+    "fc_in_band": true,
+    "consistency_level": 1.0,
+    "consistency_fails": [],
+    "consistency_raw": 0.8333
+   },
+   "open_set": {
+    "max_prob": 0.6456,
+    "margin": 0.2914,
+    "entropy": 0.2968,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 2.3e-05,
+    "is_unknown": true,
+    "p_maxprob": 0.010228,
+    "score_maxprob": 0.354398
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228076.17,
+   "elapsed_s": 0.67
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430416_+8dB_b030.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 8.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "confidence": 0.5723,
+   "reason": "high_value_starlink",
+   "pred_class": "starlink",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0,
+    "gsm": 0.0001,
+    "noise": 0.4275,
+    "qpsk_wide": 0.0,
+    "starlink": 0.5723,
+    "tone": 0.0,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 228024.9,
+    "snr_est_db": 0.64,
+    "comb_sig": 6.06,
+    "comb_sig1": 26.78,
+    "comb_sig_top3": 11.27,
+    "comb_kflat": 0.061,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0272,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.28e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 1.0,
+      "raw": 0.8333,
+      "type_ok": true,
+      "type_bad": [],
+      "factor": 1.0
+     }
+    },
+    "openset": {
+     "p_combined": 2.2e-05,
+     "is_unknown": true,
+     "p_maxprob": 0.006095,
+     "score_maxprob": 0.427746
+    },
+    "b95_hz": 228024902.3,
+    "fc_in_band": true,
+    "consistency_level": 1.0,
+    "consistency_fails": [],
+    "consistency_raw": 0.8333
+   },
+   "open_set": {
+    "max_prob": 0.5723,
+    "margin": 0.1448,
+    "entropy": 0.3118,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 2.2e-05,
+    "is_unknown": true,
+    "p_maxprob": 0.006095,
+    "score_maxprob": 0.427746
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228024.9,
+   "elapsed_s": 0.21
+  },
+  {
+   "file": "validation/Starlink独立组/starlink/871430416_+8dB_b032.mat",
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 8.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "confidence": 0.6456,
+   "reason": "high_value_starlink",
+   "pred_class": "starlink",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0,
+    "gsm": 0.0001,
+    "noise": 0.3542,
+    "qpsk_wide": 0.0,
+    "starlink": 0.6456,
+    "tone": 0.0,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 228098.1,
+    "snr_est_db": 0.65,
+    "comb_sig": 6.48,
+    "comb_sig1": 30.67,
+    "comb_sig_top3": 12.48,
+    "comb_kflat": 0.058,
+    "stratum": "s3|d0",
+    "fusion": {
+     "entel_fm": {
+      "consistency": 0.0,
+      "raw": 0.0273,
+      "type_ok": false,
+      "type_bad": [
+       "b95_hz=2.281e+08∉[8000,19000]"
+      ],
+      "factor": 0.25
+     },
+     "starlink": {
+      "consistency": 1.0,
+      "raw": 0.8333,
+      "type_ok": true,
+      "type_bad": [],
+      "factor": 1.0
+     }
+    },
+    "openset": {
+     "p_combined": 3.9e-05,
+     "is_unknown": true,
+     "p_maxprob": 0.010228,
+     "score_maxprob": 0.3544
+    },
+    "b95_hz": 228098144.5,
+    "fc_in_band": true,
+    "consistency_level": 1.0,
+    "consistency_fails": [],
+    "consistency_raw": 0.8333
+   },
+   "open_set": {
+    "max_prob": 0.6456,
+    "margin": 0.2914,
+    "entropy": 0.2968,
+    "t_unknown": 0.5,
+    "q_floor": 0.01,
+    "openset_alpha": 0.05,
+    "p_combined": 3.9e-05,
+    "is_unknown": true,
+    "p_maxprob": 0.010228,
+    "score_maxprob": 0.3544
+   },
+   "stratum": "s3|d0",
+   "b95_khz": 228098.14,
+   "elapsed_s": 0.67
+  }
+ ],
+ "errors": [],
+ "missing": [],
+ "protocol": {
+  "role": "validation",
+  "role_desc": "一次性验证集（不调参；Java-Starlink / MenSAD 验证）"
+ }
+}

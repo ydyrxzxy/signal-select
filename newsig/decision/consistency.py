@@ -48,6 +48,23 @@ TYPE_RULES = {
 }
 
 
+def effective_sig1(feats: dict) -> tuple[float, bool]:
+    """主峰只有单谐波时，用 k>=2 的多谐波备选候选提供可验证证据。
+
+    默认扫描的全局最优可能是 L 接近 lmax/2 的单谐波伪峰（短驻留 1.333 ms 块
+    尤其明显）；若存在 k>=2 且 kflat<=0.35 的备选候选，则取其 sig1 与主峰 sig1
+    的较大值作为有效证据。不改变模型输入特征，只影响一致性守卫/类型校验。
+    """
+    main = float(feats.get("comb_sig1", 0.0))
+    alt = float(feats.get("comb_sig1_alt", 0.0))
+    k_main = float(feats.get("comb_k", 0.0))
+    k_alt = float(feats.get("comb_k_alt", 0.0))
+    kflat_alt = float(feats.get("comb_kflat_alt", 1.0))
+    if k_main < 2 and k_alt >= 2 and kflat_alt <= 0.35:
+        return max(main, alt), True
+    return main, False
+
+
 def check(family: str, feats: dict, fc_hz: float | None = None) -> tuple[bool, list[str], dict]:
     fails: list[str] = []
     ev: dict = {}
@@ -66,7 +83,12 @@ def check(family: str, feats: dict, fc_hz: float | None = None) -> tuple[bool, l
             fails.append("snr_low")
     for gkey, fkey in COMB_GUARD_KEYS.items():
         if gkey in g:
-            cs = float(feats.get(fkey, 0.0))
+            if fkey == "comb_sig1":
+                cs, used_alt = effective_sig1(feats)
+                if used_alt:
+                    ev["comb_sig1_source"] = "alt"
+            else:
+                cs = float(feats.get(fkey, 0.0))
             ev[fkey] = round(cs, 2)
             if cs < g[gkey]:
                 fails.append(f"{fkey}<{g[gkey]}")
@@ -122,7 +144,7 @@ def score(family: str, feats: dict, fc_hz: float | None = None) -> dict:
         comps.append(("b95", 0.30, v))
     for gkey, fkey in COMB_GUARD_KEYS.items():
         if gkey in g:
-            cs = float(feats.get(fkey, 0.0))
+            cs = effective_sig1(feats)[0] if fkey == "comb_sig1" else float(feats.get(fkey, 0.0))
             comps.append(("comb", 0.30, float(np.clip(cs / g[gkey], 0.0, 1.0))))
     if "snr_min" in g:
         snr = float(feats.get("snr_est_db", 0.0))
@@ -143,7 +165,7 @@ def typecheck(family: str, feats: dict) -> tuple[bool, list[str]]:
     rules = TYPE_RULES.get(family, {})
     bad: list[str] = []
     for key, (lo, hi) in rules.items():
-        v = float(feats.get(key, 0.0))
+        v = effective_sig1(feats)[0] if key == "comb_sig1" else float(feats.get(key, 0.0))
         if v < lo or v > hi:
             bad.append(f"{key}={v:.4g}∉[{lo:g},{hi:g}]")
     return (len(bad) == 0), bad

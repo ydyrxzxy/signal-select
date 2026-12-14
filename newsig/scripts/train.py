@@ -13,6 +13,7 @@ import numpy as np
 
 from ..config import ARTIFACTS
 from ..decision.policy import Policy
+from ..features.base import FEATURE_NAMES
 from ..models import conformal, openset
 from ..models.family import CLASSES, FamilyModel
 
@@ -95,6 +96,17 @@ def train(data_path, out_dir: str | None = None, *, calib_frac: float = 0.4,
     # ---- 校准统计
     known_keep = float(np.mean(known_maxp >= t_unknown))
     unseen_rej = float(np.mean(unseen_maxp < t_unknown))
+    # maxp<t_unknown 只反映阈值这一道闸；策略还会用保形集/一致性拒判，这里补真实策略口径。
+    unseen_hv = 0
+    unseen_unknown = 0
+    unseen_total = 0
+    for j in np.flatnonzero(~cal_known):
+        pd = {c: float(p_cal[j, k]) for k, c in enumerate(cls)}
+        feats = dict(zip(FEATURE_NAMES, X[idx_cal[j]].tolist()))
+        r = policy_v2.decide(pd, feats, fc_hz=None)
+        unseen_total += 1
+        unseen_hv += int(bool(r.get("is_high_value")))
+        unseen_unknown += int(r.get("reason") == "unknown_signal")
     cov = []
     strata_cov: dict[str, list[float]] = {}
     for i in range(len(idx_cal)):
@@ -117,6 +129,8 @@ def train(data_path, out_dir: str | None = None, *, calib_frac: float = 0.4,
         "calib_coverage_by_stratum": {k: round(float(np.mean(v)), 4) for k, v in strata_cov.items()},
         "known_keep": round(known_keep, 4),
         "unseen_reject_calib": round(unseen_rej, 4),
+        "unseen_hv_calib": round(unseen_hv / max(unseen_total, 1), 4),
+        "unseen_unknown_calib": round(unseen_unknown / max(unseen_total, 1), 4),
         "openset_alpha": alpha,
     }
     (out / "train_stats.json").write_text(json.dumps(stats, ensure_ascii=False, indent=1), encoding="utf-8")

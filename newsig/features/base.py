@@ -47,7 +47,7 @@ def extract(iq: np.ndarray, fs: float, fc_hz: float | None = None,
     elif weighted:
         cb = comb_mod.scan_weighted(x, fs)
     else:
-        cb = comb_mod.scan(x, fs)
+        cb = comb_mod.scan(x, fs, with_alt=True)
 
     feats: dict[str, float] = {k: float(sp[k]) for k in SPECTRUM_KEYS}
     feats["comb_ok"] = 1.0 if cb.get("ok") else 0.0
@@ -62,6 +62,16 @@ def extract(iq: np.ndarray, fs: float, fc_hz: float | None = None,
     feats["comb_ratio_min"] = float(feats["comb_sig_min"] / max(feats["comb_sig"], 1e-6))
     feats["comb_ratio_top"] = float(feats["comb_sig_top3"] / max(feats["comb_sig"], 1e-6))
     feats["snr_clip"] = float(np.clip(sp["snr_est_db"], -20.0, 40.0))
+    # 诊断/救援字段（不属于 FEATURE_NAMES，不进入模型向量）：主峰只有单谐波时，
+    # 由 k>=2 的多谐波候选提供可验证的梳状证据（短块/低 SNR Starlink 救援）。
+    alt = cb.get("alt") if isinstance(cb, dict) else None
+    if alt:
+        feats["comb_sig1_alt"] = float(alt.get("sig1", 0.0))
+        feats["comb_sig_alt"] = float(alt.get("sig", 0.0))
+        feats["comb_k_alt"] = float(alt.get("k", 0.0))
+        feats["comb_kflat_alt"] = float(alt.get("kflat", 1.0))
+        feats["comb_L_alt"] = float(alt.get("L", 0.0))
+        feats["comb_scs_khz_alt"] = float(alt.get("scs_khz", 0.0))
 
     parts = dict(spectrum=sp, comb=cb, n=len(x), fs_hz=fs, fc_hz=fc_hz)
     diag = dict(feature_version="v2" if (weighted or looks) else "v1",

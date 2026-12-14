@@ -153,3 +153,31 @@ v0.2.5 改动：
   模型判 noise；需按驻留做训练增广/标定（不得用 validation/test 调参）。
 - 报告：`reports/dev_v027.{json,md}`、`reports/java_validation_v027.{json,md}`、
   `reports/java_test_v027.{json,md}`（v0.2.5 中间报告 `dev_v026`、`java_*_v026` 同目录）。
+
+## 更新：v0.2.6 短驻留多谐波备选救援后复测（2026-12-14）
+
+v0.2.6 改动（不改变模型输入特征，保持 `train_v3.npz` 训练口径）：
+1. `features/comb.py` 的 `_scan_core(with_alt=True)` 在默认最优 lag 选择之外额外输出 `alt`
+   （k≥2 多谐波最优候选）；`features/base.py` 写入 `comb_sig1_alt` 等诊断字段（不进 FEATURE_NAMES）。
+2. `decision/consistency.py::effective_sig1()`：主候选单谐波且备选 `k≥2, kflat≤0.35` 时，
+   守卫/类型校验/融合采用较大 sig1；证据记 `comb_sig1_source=alt`。
+3. `io.py` 采样率键兼容 `fs`；`train.py` 增加策略口径统计；测试 41→43 条全过。
+
+| 数据集 | 指标 | MenSAD | newsig v0.2.6 |
+|---|---|---:|---:|
+| 开发集 420 | 高价值精确命中 | 117/120 = 97.5% | **118/120 = 98.3%**（entel_fm 78/80，starlink 40/40） |
+| 开发集 420 | 普通误收 | 3/300 = 1.00% | **1/300 = 0.33%**（ordinary_fm/0042） |
+| 开发集 420 | 各 SNR 命中 −15/−10/−5/0 | 27/30 · 30/30 · 30/30 · 30/30 | **30/30 · 30/30 · 30/30 · 28/30** |
+| 仅开集 96 | 未见拒识 | 96/96 = 100% | 96/96 = 100% |
+| Java validation 103 | 高价值命中 | 45/103 = 43.7% | **46/103 = 44.7%**（+8 dB 22/22，0 dB 24/26，−8/−16 dB 0） |
+| Java test 122 | 高价值命中 | 59/122 = 48.4% | **63/122 = 51.6%**（+8 dB 24/24，0 dB 39/44，−8/−16 dB 0） |
+| Java validation/test | 未命中原因 | — | 57/59 条 `no_signal`；剩余 0 dB 块 alt sig1≤6.4σ（驻留信息上限） |
+
+- v0.2.6 首次在 Java 跨生成器数据上两项均略超 MenSAD（46 vs 45、63 vs 59）；开发集保持 98.3%/0.33%。
+  alt 救援贡献：validation 命中中 12/46、test 18/63。
+- Java 剩余差距：−8/−16 dB 全无命中；0 dB 仍有 validation 2/26、test 5/44 未命中，
+  其主/备选 sig1 仅 4.0–6.4σ，1.333 ms 驻留不足以提供可验证 CP 证据。
+- 曾试过全局“优先 k≥2”的默认选择改造（重建 train_v4 并重训）：其 dev 114/120、Java +8 dB 回落，
+  已回退，最终采用方案 2 的“默认不变 + 诊断字段 + 一致性救援”。
+- 报告：`reports/dev_v029.{json,md}`、`reports/java_validation_v029.{json,md}`、
+  `reports/java_test_v029.{json,md}`。

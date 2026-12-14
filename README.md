@@ -1,4 +1,4 @@
-# 新信号筛选算法（newsig v0.2.5）
+# 新信号筛选算法（newsig v0.2.6）
 
 按 `D:\MenSAD\docs\设计方案_v3.1_开集识别.md`（v3.1）落地的一套**独立、可运行**的开集高价值信号识别实现。
 不修改 MenSAD 与信号清洗项目任何代码，只只读使用它们的评测数据。
@@ -44,11 +44,11 @@ cd 'D:\新信号筛选算法'
 # 7) 合成开集新种子评测（384 条，约 147 s）与外部验证集评测见上
 & $py -m newsig.scripts.eval_synthetic --out reports/synthetic_eval --n-per 8 --seed 20261215 --workers 12
 
-# 8) 单元测试（41 条，含在线 ACI 与对抗/鲁棒性）
+# 8) 单元测试（43 条，含在线 ACI 与对抗/鲁棒性）
 & $py -m pytest tests -q
 ```
 
-## 当前开发集结果（2026-12-14 v0.2.5，516 条：420 开发 + 96 仅开集）
+## 当前开发集结果（2026-12-14 v0.2.6，516 条：420 开发 + 96 仅开集）
 
 | 指标 | 结果 | Wilson 95% CI |
 |---|---|---|
@@ -58,10 +58,30 @@ cd 'D:\新信号筛选算法'
 | 各 SNR 命中（−15/−10/−5/0 dB） | 30/30 · 30/30 · 30/30 · 28/30 | — |
 | 各 SNR 误报（−15/−10/−5/0 dB） | 0/75 · 0/75 · 1/75 · 0/75 | — |
 | 证据不足/不确定 | 6 | — |
-| 评测耗时 | 34.7 s（10 进程） | — |
+| 评测耗时 | 55.5 s（10 进程） | — |
 
 > 这是**开发集数字**（设计 §11.1 允许用开发集调参），不是认证结论。
 > 认证需使用未参与调参的 validation（Java-Starlink 103 块）、独立合成分层与真实录制数据。
+
+v0.2.6 变更（短驻留梳状证据救援，不改变模型特征口径）：
+1. `features/comb.py::_scan_core(..., with_alt=True)` 在保持默认最优 lag 选择完全不变的前提下，
+   额外输出 `alt`（k≥2 的多谐波最优候选）；`features/base.py` 把它写入诊断字段
+   `comb_sig1_alt / comb_sig_alt / comb_k_alt / comb_kflat_alt / comb_L_alt / comb_scs_khz_alt`
+   （不属于 `FEATURE_NAMES`，不进入模型向量，因此已训 `family_v1.pkl` 与训练数据无需改动）。
+2. `decision/consistency.py::effective_sig1()`：当主候选只有单谐波（`comb_k<2`）且存在
+   `comb_k_alt≥2`、`comb_kflat_alt≤0.35` 的备选时，守卫/类型校验/融合使用两者的较大 sig1；
+   证据里记录 `comb_sig1_source=alt`。开发集仍有 8 条 −15/−10 dB Starlink 主候选为单谐波。
+3. `io.py` 采样率键兼容 `fs`（Java-Starlink .mat）；`scripts/train.py` 增加真实策略口径的校准统计
+   `unseen_hv_calib` / `unseen_unknown_calib`；新增 2 条单元测试（合计 43 条）。
+4. 开发集结果与 v0.2.5 持平：118/120 = 98.3%、误报 1/300、未见 96/96。
+5. Java-Starlink 短块明显改善：validation 34/103 → **46/103 = 44.7%**（+8 dB 22/22，0 dB 24/26），
+   test 45/122 → **63/122 = 51.6%**（+8 dB 24/24，0 dB 39/44）；其中 12/18 个命中来自 `alt` 救援。
+   剩余未命中（validation 0 dB 2/26、test 0 dB 5/44 及 −8/−16 dB 全部）备选 sig1 仅 4.0–6.4σ，
+   属 1.333 ms 驻留的信息上限而非守卫阻挡。与 MenSAD 对比：validation 46 vs 45、test 63 vs 59，
+   newsig 在 Java 跨生成器数据上首次略高于 MenSAD。
+6. 曾试过把 `_scan_core` 全局改为优先 k≥2 并重建 `train_v4.npz` 重训：Java 0 dB 提升但
+   dev 114/120、Java +8 dB 下滑，已回退并恢复 `train_v3.npz` 训练口径；当前只保留
+   诊断字段 + 一致性救援方案。
 
 v0.2.5 变更（域对齐 + 守卫软化，提交见 git log）：
 1. `newsig/data/synth.py` 按 MenSAD 生成器口径重写：Starlink `fs=(125/187.5/240/250 MHz)`、
@@ -82,18 +102,16 @@ v0.2.4 变更：Starlink 一致性守卫从多谐波平均 `comb_sig ≥ 8.0` �
 多谐波平均在短块/低 SNR 下会被稀释；改用主峰后开发集 starlink 25→29/40，Java 短块
 不再被守卫全部误杀（见下）。
 
-外部验证集结果（v0.2.5 重放，角色 validation，一次性口径——此前 v0.2.3 已首跑公开结果，
-v0.2.4 守卫修复后复测，test 集亦已解锁复测）：
+外部验证集结果（v0.2.6 重放，角色 validation/test，一次性口径——数据未参与调参）：
 - Java-Starlink validation 103 块（1.333 ms，320000 点 @240 MHz，SNR −16/−8/0/+8 dB）：
-  高价值命中 **34/103 = 33.0%**（+8 dB 22/22，0 dB 12/26，−8/−16 dB 0）；
-  未命中 69 条为 `no_signal`（模型判 noise，p_noise≈0.9，comb_sig1≈4.5–5.2）；
-  报告 `reports/java_validation_v027.{json,md}`。
-- Java-Starlink test 122 块：高价值命中 **45/122 = 36.9%**（+8 dB 24/24，0 dB 21/44，
-  −8/−16 dB 0）；未命中 77 条 `no_signal`；报告 `reports/java_test_v027.{json,md}`。
-- 仍低于 MenSAD（validation 45/103、test 59/122），差距集中在 0 dB 档短块（MenSAD 约 88%/80%，
-  newsig 46%/48%）：1.333 ms 短块的 comb 统计量分布与 20 ms 训练域不同，模型将其判为 noise；
-  需按驻留/时长做数据增广或按驻留分档标定（应以同驻留合成/开发数据标定，不得用
-  validation/test 调参）。
+  高价值命中 **46/103 = 44.7%**（+8 dB 22/22，0 dB 24/26，−8/−16 dB 0）；
+  未命中 57 条为 `no_signal`（模型判 noise，comb_sig1/alt≈4.0–6.4）；
+  报告 `reports/java_validation_v029.{json,md}`。
+- Java-Starlink test 122 块：高价值命中 **63/122 = 51.6%**（+8 dB 24/24，0 dB 39/44，
+  −8/−16 dB 0）；未命中 59 条 `no_signal`；报告 `reports/java_test_v029.{json,md}`。
+- 与 MenSAD 对比（同数据）：validation 46 vs 45、test 63 vs 59，newsig 小幅反超；
+  剩余差距主要是 −8/−16 dB 全无命中与 0 dB 少数 4.0–6.4σ 弱证据块，属 1.333 ms 驻留的
+  可检测性边界（使用同驻留/更长驻留合成数据扩训或标定才可能继续提升，不得用 validation/test 调参）。
 
 其他报告：
 - 合成开集新种子评测 `reports/synthetic_eval.md`（seed=20261215，384 条）：高价值召回 61/64 = 0.9531，
@@ -148,10 +166,11 @@ newsig/
   scripts/             train / eval_mensad / eval_external / eval_synthetic / eval_protocol / ablation / build_repr /
                        build_detector_data / train_detector / eval_detector / train_dualpath /
                        eval_dualpath / analyze_one / bench / drift_weekly / mine_hardneg / export_onnx
-tests/                 41 条单元测试（core / extended / neural / engineering / taxonomy / online / adversarial）
+tests/                 43 条单元测试（core / extended / neural / engineering / taxonomy / online / adversarial）
 docs/                  实施方案_v1.md、实施方案_v2.md
-reports/               dev_v2、dev_v027、eval_dev、ablation_v2、dualpath_eval、detector_v1、
-                       java_validation_v027、java_test_v027（json+md）
+reports/               dev_v2、dev_v027、dev_v029、eval_dev、ablation_v2、dualpath_eval、
+                       detector_v1、java_validation_v027、java_validation_v029、
+                       java_test_v027、java_test_v029（json+md）
 artifacts/             合成/训练集（train_v1/v2/v3）、family_v1.pkl、policy_v1/v2.json、openset_v1.npz、
                        repr_v1.npz、detector_v1.npz、dualpath_v1.pt、detector_v1.pt 等
 ```

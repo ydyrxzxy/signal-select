@@ -70,3 +70,13 @@ def test_analyze_dwells_multi_look():
     assert r["meta"]["n_looks"] == 2
     for k in ("is_high_value", "family", "confidence", "reason", "evidence"):
         assert k in r
+
+
+def test_io_load_iq_fs_alias(tmp_path):
+    from newsig.io import load_iq
+
+    d = tmp_path / "y.npz"
+    iq = np.ones(32, dtype=np.complex64)
+    np.savez(d, iq=iq, fs=np.array([2.4e8]))
+    got, fs, fc = load_iq(d)
+    assert len(got) == 32 and fs == 2.4e8 and fc is None

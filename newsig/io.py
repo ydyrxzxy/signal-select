@@ -1,6 +1,6 @@
 """IQ 文件读取（.mat / .npz / .npy），供 CLI 与脚本共用。
 
-支持的编码键：iq / data / x / samples；采样率键：fs_hz / sample_rate_hz；
+支持的编码键：iq / data / x / samples；采样率键：fs_hz / sample_rate_hz / fs；
 中心频率键：fc_hz / center_hz。
 """
 from __future__ import annotations
@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 
 _IQ_KEYS = ("iq", "data", "x", "samples")
-_FS_KEYS = ("fs_hz", "sample_rate_hz")
+_FS_KEYS = ("fs_hz", "sample_rate_hz", "fs")
 _FC_KEYS = ("fc_hz", "center_hz")
 
 

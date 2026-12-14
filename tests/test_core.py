@@ -112,6 +112,33 @@ def test_policy_q_floor_keeps_tight_class_alive():
     assert out0["is_high_value"] is False and out0["reason"] == "unknown_signal"
 
 
+def test_comb_alt_candidate_keeps_default_and_exposes_multi_harmonic():
+    # 默认选择保持旧口径（单谐波伪峰可胜出），alt 给出 k>=2 的多谐波备选用于救援
+    from newsig.features import comb
+
+    rng = np.random.default_rng(5)
+    seglen = 16384
+    fs = 240e6
+    c = np.full(seglen, 0.02) + rng.normal(0.0, 2e-4, seglen)
+    L = 1024
+    sigma = 2e-4
+    for k, score in enumerate([13.6, 3.1, 3.0, 2.8, 3.0, 3.5, 2.3], start=1):
+        c[k * L] += score * sigma
+    c[5437] += 9.0 * sigma
+    r = comb._scan_core(c, seglen, fs, n_time=320000, with_alt=True)
+    assert r["ok"]
+    alt = r.get("alt")
+    assert alt is not None and alt["k"] >= 2 and abs(alt["L"] - L) <= 12
+    assert alt["sig1"] >= 10.0 and alt["kflat"] <= 0.35
+    from newsig.decision.consistency import effective_sig1
+
+    feats = {"comb_sig1": r["sig1"], "comb_k": r["k"],
+             "comb_sig1_alt": alt["sig1"], "comb_k_alt": alt["k"],
+             "comb_kflat_alt": alt["kflat"]}
+    s, used = effective_sig1(feats)
+    assert used and s >= alt["sig1"] - 1e-9
+
+
 def test_pipeline_if_artifacts_present():
     art = Path(__file__).resolve().parents[1] / "newsig" / "artifacts"
     if not (art / "family_v1.pkl").exists():
