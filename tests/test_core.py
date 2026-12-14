@@ -69,10 +69,15 @@ def test_consistency_guards():
     assert ok
     ok2, _, _ = consistency.check("entel_fm", {"b95_hz": 40e3, "snr_est_db": 3.0}, 160e6)
     assert not ok2
-    ok3, _, _ = consistency.check("starlink", {"b95_hz": 120e6, "comb_sig": 12.0, "comb_kflat": 0.5}, 11.7e9)
+    ok3, _, _ = consistency.check("starlink", {"b95_hz": 120e6, "comb_sig1": 12.0, "comb_kflat": 0.5}, 11.7e9)
     assert ok3
-    ok4, _, _ = consistency.check("starlink", {"b95_hz": 120e6, "comb_sig": 2.0, "comb_kflat": 0.5}, 11.7e9)
+    ok4, _, _ = consistency.check("starlink", {"b95_hz": 120e6, "comb_sig1": 2.0, "comb_kflat": 0.5}, 11.7e9)
     assert not ok4
+    # 守卫按主峰 sig1：多谐波平均 comb_sig 高但 sig1 低仍需拒绝；反之 sig1 高即可通过
+    ok5, fails5, _ = consistency.check("starlink", {"b95_hz": 120e6, "comb_sig": 12.0, "comb_sig1": 5.0}, 11.7e9)
+    assert not ok5 and any("comb_sig1<" in f for f in fails5)
+    ok6, _, _ = consistency.check("starlink", {"b95_hz": 120e6, "comb_sig": 5.8, "comb_sig1": 23.8}, 11.7e9)
+    assert ok6
 
 
 def test_openset_threshold_present():
@@ -98,7 +103,7 @@ def test_policy_q_floor_keeps_tight_class_alive():
     pol = Policy(q_hat=q_tiny, t_unknown=0.5, q_floor=0.01)
     p = {c: 0.001 for c in CLASSES}
     p["starlink"] = 0.999
-    feats = {"b95_hz": 120e6, "snr_est_db": 3.0, "comb_sig": 12.0}
+    feats = {"b95_hz": 120e6, "snr_est_db": 3.0, "comb_sig1": 12.0}
     out = pol.decide(p, feats, fc_hz=11.7e9)
     assert out["is_high_value"] is True and out["family"] == "starlink"
     # q_floor 关闭时预测集为空 → 拒判

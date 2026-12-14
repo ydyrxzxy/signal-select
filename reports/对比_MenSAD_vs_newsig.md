@@ -94,3 +94,35 @@ python -m newsig.scripts.eval_external --csv D:\信号清洗\用于筛选\Java-S
   --roots D:\MenSAD\_data\real\test-01 D:\MenSAD\_data\real\test-02 D:\MenSAD\_data\real\test-03 ^
   --out reports\java_test_v023 --role test --fc-hz 11.7e9 --workers 12
 ```
+
+## 更新：v0.2.4 守卫统计量修复后的复测（2026-12-14）
+
+v0.2.4 将 Starlink 一致性守卫/类型规则从多谐波平均 `comb_sig ≥ 8.0` 改为 CP 主峰单谐波
+`comb_sig1 ≥ 8.0`（`newsig/decision/consistency.py`；`policy.py` evidence 增
+`comb_sig1`/`comb_sig_top3`；41 条测试全过）。用同一批评测数据复测（MenSAD 数字不变）：
+
+| 数据集 | 指标 | MenSAD | newsig v0.2.4 |
+|---|---|---:|---:|
+| 开发集 420 | 高价值精确命中 | **117/120 = 97.5%** | 104/120 = 86.7%（entel_fm 75/80，starlink 29/40） |
+| 开发集 420 | 普通误收 | 3/300 = 1.00% | **2/300 = 0.67%** |
+| 开发集 420 | 各 SNR 命中 −15/−10/−5/0 | 27/30 · 30/30 · 30/30 · 30/30 | 21/30 · 26/30 · 29/30 · 28/30 |
+| 开发集 420 | 无法判定/证据不足 | 0 | 43/420 = 10.2% |
+| 仅开集 96 | 未见拒识 | 96/96 = 100% | 96/96 = 100% |
+| Java validation 103 | 高价值命中 | **45/103 = 43.7%** | 34/103 = 33.0%（+8 dB 22/22，0 dB 12/26，−8/−16 dB 0） |
+| Java test 122 | 高价值命中 | **59/122 = 48.4%** | 45/122 = 36.9%（+8 dB 24/24，0 dB 21/44，−8/−16 dB 0） |
+| Java validation/test | 未命中原因 | — | Java 剩余全部 `evidence_insufficient:comb_sig1<8.0` |
+
+修复效果：
+- 开发集 starlink 25/40 → 29/40（找回 0003/0009/0014/0018，均原被 `comb_sig<8.0` 拦）；普通误报
+  仍 2/300；未决 47 → 43。
+- Java validation 0/103 → 34/103，test 0/122 → 45/122（+8 dB 全通；0 dB 通过 12/26、21/44）。
+- 剩余差距：
+  - 开发集 HV 104/120 vs 117/120：漏的 16 条 = starlink 11 条（其中 8 条 −15 dB 模型判成
+    qpsk_wide，2 条 −10 dB 模型错判，1 条 −5 dB 被判 entel/voice 区间）+ entel 5 条
+    （判成 fm_voice 或 hv-vs-voice 互斥）。
+  - Java 0 dB 档：validation 26 条中 14 条 `comb_sig1` 4.5–6.4 被守卫挡；test 44 条中 23 条被挡。
+  - 共形/开集层仍未真正生效：516 行 prediction_set 全为 9 类（`q_hat[fm_voice]=0.9866` 过大），
+    行内 open_set 未含 `is_unknown`；双路 CNN/检测器未接入主判定链路。这些是下一步（第②③步）。
+
+newsig 新报告：`reports/dev_v024.{json,md}`、`reports/java_validation_v024.{json,md}`、
+`reports/java_test_v024.{json,md}`。

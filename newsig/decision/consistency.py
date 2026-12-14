@@ -21,8 +21,17 @@ FC_TOL = {"entel_fm": 1.5e6, "starlink": 60e6}
 GUARDS = {
     # Entel 25 kHz FM：占用带宽窄（Carson 12–16 kHz）
     "entel_fm": {"b95_min": 6e3, "b95_max": 17.5e3, "snr_min": 0.5},
-    # Starlink 宽带 OFDM：带宽足够宽 + 存在 CP 多谐波梳（设计 §6.1 噪声门 cp_sig≥8σ）
-    "starlink": {"b95_min": 40e6, "comb_sig_min": 8.0},
+    # Starlink 宽带 OFDM：带宽足够宽 + CP 主峰单谐波证据（设计 §6.1 的 8σ 噪声门；
+    # 用 sig1 主峰而非多谐波平均 comb_sig：短块/低 SNR 下多谐波平均被稀释，
+    # Java-Starlink 1.333 ms 块上 sig1≈25–30 而 comb_sig≈6，见 docs 对比报告）。
+    "starlink": {"b95_min": 40e6, "comb_sig1_min": 8.0},
+}
+
+# 守卫里可用的梳状统计量映射：守卫键 -> 特征键
+COMB_GUARD_KEYS = {
+    "comb_sig_min": "comb_sig",
+    "comb_sig1_min": "comb_sig1",
+    "comb_sig_top3_min": "comb_sig_top3",
 }
 
 # 软约束（失败只降为 0.5，不直接否决）
@@ -31,7 +40,7 @@ SOFT_FAILS = {"snr_low"}
 # 类型交叉校验：给定期望特征的宽松区间（设计 §7.5）
 TYPE_RULES = {
     "entel_fm": {"b95_hz": (8e3, 19e3), "snr_est_db": (-4.0, 60.0)},
-    "starlink": {"b95_hz": (60e6, 260e6), "comb_sig": (6.0, 1e9)},
+    "starlink": {"b95_hz": (60e6, 260e6), "comb_sig1": (8.0, 1e9)},
 }
 
 
@@ -51,11 +60,12 @@ def check(family: str, feats: dict, fc_hz: float | None = None) -> tuple[bool, l
         ev["snr_est_db"] = round(snr, 2)
         if snr < g["snr_min"]:
             fails.append("snr_low")
-    if "comb_sig_min" in g:
-        cs = float(feats.get("comb_sig", 0.0))
-        ev["comb_sig"] = round(cs, 2)
-        if cs < g["comb_sig_min"]:
-            fails.append(f"comb_sig<{g['comb_sig_min']}")
+    for gkey, fkey in COMB_GUARD_KEYS.items():
+        if gkey in g:
+            cs = float(feats.get(fkey, 0.0))
+            ev[fkey] = round(cs, 2)
+            if cs < g[gkey]:
+                fails.append(f"{fkey}<{g[gkey]}")
     if "comb_kflat_min" in g:
         kf = float(feats.get("comb_kflat", 0.0))
         ev["comb_kflat"] = round(kf, 3)
@@ -106,9 +116,10 @@ def score(family: str, feats: dict, fc_hz: float | None = None) -> dict:
         else:
             v = 1.0
         comps.append(("b95", 0.30, v))
-    if "comb_sig_min" in g:
-        cs = float(feats.get("comb_sig", 0.0))
-        comps.append(("comb", 0.30, float(np.clip(cs / g["comb_sig_min"], 0.0, 1.0))))
+    for gkey, fkey in COMB_GUARD_KEYS.items():
+        if gkey in g:
+            cs = float(feats.get(fkey, 0.0))
+            comps.append(("comb", 0.30, float(np.clip(cs / g[gkey], 0.0, 1.0))))
     if "snr_min" in g:
         snr = float(feats.get("snr_est_db", 0.0))
         comps.append(("snr", 0.10, float(np.clip((snr - g["snr_min"] + 1.0) / 3.0, 0.0, 1.0))))

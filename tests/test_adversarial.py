@@ -38,11 +38,11 @@ def test_starlink_without_cp_evidence_rejected():
     pol = _pol()
     p = {c: 0.01 for c in CLASSES}
     p["starlink"] = 0.95
-    # 1.333 ms 短块上的 Java-Starlink 观测：comb_sig 3.9~6.5 < 8.0 门限
-    feats = {"b95_hz": 120e6, "snr_est_db": 2.0, "comb_sig": 5.0}
+    # 无 CP 主峰证据（sig1<8σ）：即使多谐波平均 comb_sig 较高也拒绝
+    feats = {"b95_hz": 120e6, "snr_est_db": 2.0, "comb_sig": 12.0, "comb_sig1": 5.0}
     out = pol.decide(p, feats, fc_hz=11.7e9)
     assert out["is_high_value"] is False
-    assert out["reason"].startswith("evidence_insufficient") and "comb_sig<" in out["reason"]
+    assert out["reason"].startswith("evidence_insufficient") and "comb_sig1<" in out["reason"]
 
 
 def test_unseen_like_low_confidence_rejected():

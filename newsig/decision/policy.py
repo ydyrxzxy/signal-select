@@ -42,6 +42,8 @@ class Policy:
             "b95_khz": round(float(feats.get("b95_hz", 0.0)) / 1e3, 1),
             "snr_est_db": round(float(feats.get("snr_est_db", 0.0)), 2),
             "comb_sig": round(float(feats.get("comb_sig", 0.0)), 2),
+            "comb_sig1": round(float(feats.get("comb_sig1", 0.0)), 2),
+            "comb_sig_top3": round(float(feats.get("comb_sig_top3", 0.0)), 2),
             "comb_kflat": round(float(feats.get("comb_kflat", 0.0)), 3),
         }
         if stratum is not None:
