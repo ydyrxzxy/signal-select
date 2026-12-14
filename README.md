@@ -1,4 +1,4 @@
-# 新信号筛选算法（newsig v0.2.2）
+# 新信号筛选算法（newsig v0.2.3）
 
 按 `D:\MenSAD\docs\设计方案_v3.1_开集识别.md`（v3.1）落地的一套**独立、可运行**的开集高价值信号识别实现。
 不修改 MenSAD 与信号清洗项目任何代码，只只读使用它们的评测数据。
@@ -41,7 +41,10 @@ cd 'D:\新信号筛选算法'
   --roots 'D:\MenSAD\_data\real\validation-01' 'D:\MenSAD\_data\real\validation-02' 'D:\MenSAD\_data\real\validation-03' `
   --out reports/java_validation_v021 --role validation --fc-hz 11.7e9 --workers 12
 
-# 7) 单元测试（41 条，含在线 ACI 与对抗/鲁棒性）
+# 7) 合成开集新种子评测（384 条，约 147 s）与外部验证集评测见上
+& $py -m newsig.scripts.eval_synthetic --out reports/synthetic_eval --n-per 8 --seed 20261215 --workers 12
+
+# 8) 单元测试（41 条，含在线 ACI 与对抗/鲁棒性）
 & $py -m pytest tests -q
 ```
 
@@ -67,10 +70,12 @@ cd 'D:\新信号筛选算法'
   未据此调参；test-01/02/03（122 块）保持锁定。
 
 其他报告：
+- 合成开集新种子评测 `reports/synthetic_eval.md`（seed=20261215，384 条）：高价值召回 61/64 = 0.9531，
+  普通误报 3/224 = 0.0134（均 fm_voice），未见类拒识 96/96 = 1.0，证据不足 2，耗时 147.2 s。
 - 特征组消融 `reports/ablation_v2.md`（full 准确率 0.9789 / 未见拒识 0.9333；去掉 comb 后未见拒识 0.6833）。
 - 双路神经模型 `reports/dualpath_eval.md`（val 300：族准确率 0.9318，未知拒识 0.0278）。
-- 学习式检测器 `reports/detector_v1.md`（val 180：mAP@0.50 0.1493，mAP@0.75 0.0049；
-  平均预测框 3.817 / 真值 1.956，仍偏弱，多信号默认路径有赖能量分割兜底）。
+- 学习式检测器 `reports/detector_v1.md`（val 180，300 epochs：mAP@0.50 0.1579，mAP@0.75 0.0061；
+  平均预测框 2.817 / 真值 1.956，仍偏弱，多信号默认路径有赖能量分割兜底）。
 - ONNX：`newsig/artifacts/dualpath_v1.onnx`（logits/embed/params 三段，torch 对齐最大差
   1.3e-6 / 8.9e-8 / 6.1e-5；产物被 .gitignore 忽略，可用命令重建）。
 
@@ -114,7 +119,7 @@ newsig/
   eval/protocol.py     评测协议与角色
   eval/ablation.py     特征组消融
   eval/drift.py        漂移报告
-  scripts/             train / eval_mensad / eval_external / eval_protocol / ablation / build_repr /
+  scripts/             train / eval_mensad / eval_external / eval_synthetic / eval_protocol / ablation / build_repr /
                        build_detector_data / train_detector / eval_detector / train_dualpath /
                        eval_dualpath / analyze_one / bench / drift_weekly / mine_hardneg / export_onnx
 tests/                 41 条单元测试（core / extended / neural / engineering / taxonomy / online / adversarial）
@@ -127,7 +132,7 @@ artifacts/             合成/训练集、family_v1.pkl、policy_v1/v2.json、op
 ## 明确边界
 
 - 本实现是 v3.1 的**可执行工程版**：以 39 维可解释特征 + GBDT 为主力，神经网络路径
-  （双路 CNN、CenterNet-lite）已具备数据—训练—评测—推理链路，但检测器精度仍弱（mAP 0.1493），
+  （双路 CNN、CenterNet-lite）已具备数据—训练—评测—推理链路，但检测器精度仍弱（mAP 0.1579），
   `analyze_multi` 在其输出不可用时回退能量分割。
 - 已补齐：ONNX 导出与数值对齐、对抗/鲁棒性测试、在线 ACI 漂移闭环（`decision/online.py` +
   `pipeline` `aci/truth` 反馈 + `cli aci`）、未参与调参的 validation 评测入口与首跑。

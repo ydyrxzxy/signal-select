@@ -88,9 +88,9 @@ def train(data_path: str, out_dir: str | None = None, *, epochs: int = 10, lr: f
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--data", default=str(ARTIFACTS / "detector_v1.npz"))
+    ap.add_argument("--data", default=str(ARTIFACTS / "detector_v2.npz"))
     ap.add_argument("--out", default=None)
-    ap.add_argument("--epochs", type=int, default=10)
+    ap.add_argument("--epochs", type=int, default=300)
     ap.add_argument("--lr", type=float, default=1e-3)
     ap.add_argument("--seed", type=int, default=0)
     a = ap.parse_args()

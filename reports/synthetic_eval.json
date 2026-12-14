@@ -1,0 +1,4049 @@
+{
+ "summary": {
+  "n": 384,
+  "hv": {
+   "n": 64,
+   "hit_exact": 61,
+   "hit_exact_rate": 0.9531,
+   "hit_any": 61,
+   "hit_any_rate": 0.9531,
+   "hit_exact_ci": [
+    0.871,
+    0.9839
+   ]
+  },
+  "ordinary": {
+   "n": 224,
+   "false_accept": 3,
+   "false_accept_rate": 0.0134,
+   "false_accept_ci": [
+    0.0046,
+    0.0386
+   ],
+   "false_accept_upper95": 0.0386
+  },
+  "unseen": {
+   "n": 96,
+   "rejected": 96,
+   "reject_rate": 1.0,
+   "reject_ci": [
+    0.9615,
+    1.0
+   ]
+  },
+  "by_snr": {
+   "-15.0": {
+    "hv_n": 16,
+    "hv_hit": 14,
+    "ord_n": 56,
+    "ord_fa": 0,
+    "unseen_n": 24,
+    "unseen_reject": 24,
+    "hv_hit_ci": [
+     0.6398,
+     0.965
+    ],
+    "ord_fa_ci": [
+     0.0,
+     0.0642
+    ]
+   },
+   "-10.0": {
+    "hv_n": 16,
+    "hv_hit": 15,
+    "ord_n": 56,
+    "ord_fa": 0,
+    "unseen_n": 24,
+    "unseen_reject": 24,
+    "hv_hit_ci": [
+     0.7167,
+     0.9889
+    ],
+    "ord_fa_ci": [
+     0.0,
+     0.0642
+    ]
+   },
+   "-5.0": {
+    "hv_n": 16,
+    "hv_hit": 16,
+    "ord_n": 56,
+    "ord_fa": 2,
+    "unseen_n": 24,
+    "unseen_reject": 24,
+    "hv_hit_ci": [
+     0.8064,
+     1.0
+    ],
+    "ord_fa_ci": [
+     0.0098,
+     0.1212
+    ]
+   },
+   "0.0": {
+    "hv_n": 16,
+    "hv_hit": 16,
+    "ord_n": 56,
+    "ord_fa": 1,
+    "unseen_n": 24,
+    "unseen_reject": 24,
+    "hv_hit_ci": [
+     0.8064,
+     1.0
+    ],
+    "ord_fa_ci": [
+     0.0032,
+     0.0945
+    ]
+   }
+  },
+  "by_class": {
+   "chirp": {
+    "n": 32,
+    "hit": 0,
+    "hv_hit": 0,
+    "fa": 0,
+    "reject": 32
+   },
+   "entel_fm": {
+    "n": 32,
+    "hit": 31,
+    "hv_hit": 0,
+    "fa": 0,
+    "reject": 0
+   },
+   "fm_broadcast": {
+    "n": 32,
+    "hit": 0,
+    "hv_hit": 0,
+    "fa": 0,
+    "reject": 0
+   },
+   "fm_voice": {
+    "n": 32,
+    "hit": 0,
+    "hv_hit": 0,
+    "fa": 3,
+    "reject": 0
+   },
+   "gfsk_hop": {
+    "n": 32,
+    "hit": 0,
+    "hv_hit": 0,
+    "fa": 0,
+    "reject": 32
+   },
+   "gsm": {
+    "n": 32,
+    "hit": 0,
+    "hv_hit": 0,
+    "fa": 0,
+    "reject": 0
+   },
+   "noise": {
+    "n": 32,
+    "hit": 0,
+    "hv_hit": 0,
+    "fa": 0,
+    "reject": 0
+   },
+   "ppm_burst": {
+    "n": 32,
+    "hit": 0,
+    "hv_hit": 0,
+    "fa": 0,
+    "reject": 32
+   },
+   "qpsk_wide": {
+    "n": 32,
+    "hit": 0,
+    "hv_hit": 0,
+    "fa": 0,
+    "reject": 0
+   },
+   "starlink": {
+    "n": 32,
+    "hit": 30,
+    "hv_hit": 0,
+    "fa": 0,
+    "reject": 0
+   },
+   "tone": {
+    "n": 32,
+    "hit": 0,
+    "hv_hit": 0,
+    "fa": 0,
+    "reject": 0
+   },
+   "wifi": {
+    "n": 32,
+    "hit": 0,
+    "hv_hit": 0,
+    "fa": 0,
+    "reject": 0
+   }
+  },
+  "reasons": {
+   "ordinary_gsm": 82,
+   "unknown_signal": 44,
+   "high_value_entel_fm_ambiguous": 34,
+   "ordinary_tone": 33,
+   "ordinary_fm_broadcast": 32,
+   "ordinary_wifi": 32,
+   "no_signal": 32,
+   "ordinary_qpsk_wide": 32,
+   "ordinary_fm_voice": 31,
+   "high_value_starlink_ambiguous": 30,
+   "evidence_insufficient": 2
+  },
+  "undetermined": 2,
+  "ci_note": "Wilson 95% CI；小样本（n<50）请以 CI 上界评估最坏风险",
+  "errors": 0,
+  "elapsed_s": 147.2,
+  "seed": 20261215,
+  "n_per": 8
+ },
+ "rows": [
+  {
+   "truth": "entel_fm",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "is_high_value": true,
+   "family": "entel_fm",
+   "reason": "high_value_entel_fm_ambiguous",
+   "confidence": 0.9999,
+   "pred_class": "entel_fm"
+  },
+  {
+   "truth": "entel_fm",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "is_high_value": true,
+   "family": "entel_fm",
+   "reason": "high_value_entel_fm_ambiguous",
+   "confidence": 0.9904,
+   "pred_class": "entel_fm"
+  },
+  {
+   "truth": "entel_fm",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "is_high_value": true,
+   "family": "entel_fm",
+   "reason": "high_value_entel_fm_ambiguous",
+   "confidence": 0.9257,
+   "pred_class": "entel_fm"
+  },
+  {
+   "truth": "entel_fm",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "is_high_value": true,
+   "family": "entel_fm",
+   "reason": "high_value_entel_fm_ambiguous",
+   "confidence": 0.997,
+   "pred_class": "entel_fm"
+  },
+  {
+   "truth": "entel_fm",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "is_high_value": true,
+   "family": "entel_fm",
+   "reason": "high_value_entel_fm_ambiguous",
+   "confidence": 0.9312,
+   "pred_class": "entel_fm"
+  },
+  {
+   "truth": "entel_fm",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "is_high_value": true,
+   "family": "entel_fm",
+   "reason": "high_value_entel_fm_ambiguous",
+   "confidence": 0.9999,
+   "pred_class": "entel_fm"
+  },
+  {
+   "truth": "entel_fm",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "is_high_value": true,
+   "family": "entel_fm",
+   "reason": "high_value_entel_fm_ambiguous",
+   "confidence": 0.9997,
+   "pred_class": "entel_fm"
+  },
+  {
+   "truth": "entel_fm",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "is_high_value": true,
+   "family": "entel_fm",
+   "reason": "high_value_entel_fm_ambiguous",
+   "confidence": 0.9899,
+   "pred_class": "entel_fm"
+  },
+  {
+   "truth": "entel_fm",
+   "truth_label": "high_value",
+   "snr_db": -5.0,
+   "is_high_value": true,
+   "family": "entel_fm",
+   "reason": "high_value_entel_fm_ambiguous",
+   "confidence": 0.9057,
+   "pred_class": "entel_fm"
+  },
+  {
+   "truth": "entel_fm",
+   "truth_label": "high_value",
+   "snr_db": -5.0,
+   "is_high_value": true,
+   "family": "entel_fm",
+   "reason": "high_value_entel_fm_ambiguous",
+   "confidence": 0.9992,
+   "pred_class": "entel_fm"
+  },
+  {
+   "truth": "entel_fm",
+   "truth_label": "high_value",
+   "snr_db": -5.0,
+   "is_high_value": true,
+   "family": "entel_fm",
+   "reason": "high_value_entel_fm_ambiguous",
+   "confidence": 0.9995,
+   "pred_class": "entel_fm"
+  },
+  {
+   "truth": "entel_fm",
+   "truth_label": "high_value",
+   "snr_db": -5.0,
+   "is_high_value": true,
+   "family": "entel_fm",
+   "reason": "high_value_entel_fm_ambiguous",
+   "confidence": 0.9992,
+   "pred_class": "entel_fm"
+  },
+  {
+   "truth": "entel_fm",
+   "truth_label": "high_value",
+   "snr_db": -5.0,
+   "is_high_value": true,
+   "family": "entel_fm",
+   "reason": "high_value_entel_fm_ambiguous",
+   "confidence": 0.999,
+   "pred_class": "entel_fm"
+  },
+  {
+   "truth": "entel_fm",
+   "truth_label": "high_value",
+   "snr_db": -5.0,
+   "is_high_value": true,
+   "family": "entel_fm",
+   "reason": "high_value_entel_fm_ambiguous",
+   "confidence": 0.9993,
+   "pred_class": "entel_fm"
+  },
+  {
+   "truth": "entel_fm",
+   "truth_label": "high_value",
+   "snr_db": -5.0,
+   "is_high_value": true,
+   "family": "entel_fm",
+   "reason": "high_value_entel_fm_ambiguous",
+   "confidence": 1.0,
+   "pred_class": "entel_fm"
+  },
+  {
+   "truth": "entel_fm",
+   "truth_label": "high_value",
+   "snr_db": -5.0,
+   "is_high_value": true,
+   "family": "entel_fm",
+   "reason": "high_value_entel_fm_ambiguous",
+   "confidence": 0.9996,
+   "pred_class": "entel_fm"
+  },
+  {
+   "truth": "entel_fm",
+   "truth_label": "high_value",
+   "snr_db": -10.0,
+   "is_high_value": true,
+   "family": "entel_fm",
+   "reason": "high_value_entel_fm_ambiguous",
+   "confidence": 0.9911,
+   "pred_class": "entel_fm"
+  },
+  {
+   "truth": "entel_fm",
+   "truth_label": "high_value",
+   "snr_db": -10.0,
+   "is_high_value": true,
+   "family": "entel_fm",
+   "reason": "high_value_entel_fm_ambiguous",
+   "confidence": 0.9938,
+   "pred_class": "entel_fm"
+  },
+  {
+   "truth": "entel_fm",
+   "truth_label": "high_value",
+   "snr_db": -10.0,
+   "is_high_value": true,
+   "family": "entel_fm",
+   "reason": "high_value_entel_fm_ambiguous",
+   "confidence": 0.999,
+   "pred_class": "entel_fm"
+  },
+  {
+   "truth": "entel_fm",
+   "truth_label": "high_value",
+   "snr_db": -10.0,
+   "is_high_value": true,
+   "family": "entel_fm",
+   "reason": "high_value_entel_fm_ambiguous",
+   "confidence": 0.9991,
+   "pred_class": "entel_fm"
+  },
+  {
+   "truth": "entel_fm",
+   "truth_label": "high_value",
+   "snr_db": -10.0,
+   "is_high_value": true,
+   "family": "entel_fm",
+   "reason": "high_value_entel_fm_ambiguous",
+   "confidence": 0.7877,
+   "pred_class": "entel_fm"
+  },
+  {
+   "truth": "entel_fm",
+   "truth_label": "high_value",
+   "snr_db": -10.0,
+   "is_high_value": true,
+   "family": "entel_fm",
+   "reason": "high_value_entel_fm_ambiguous",
+   "confidence": 0.9996,
+   "pred_class": "entel_fm"
+  },
+  {
+   "truth": "entel_fm",
+   "truth_label": "high_value",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_voice",
+   "confidence": 0.9813,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "entel_fm",
+   "truth_label": "high_value",
+   "snr_db": -10.0,
+   "is_high_value": true,
+   "family": "entel_fm",
+   "reason": "high_value_entel_fm_ambiguous",
+   "confidence": 0.8511,
+   "pred_class": "entel_fm"
+  },
+  {
+   "truth": "entel_fm",
+   "truth_label": "high_value",
+   "snr_db": -15.0,
+   "is_high_value": true,
+   "family": "entel_fm",
+   "reason": "high_value_entel_fm_ambiguous",
+   "confidence": 0.9997,
+   "pred_class": "entel_fm"
+  },
+  {
+   "truth": "entel_fm",
+   "truth_label": "high_value",
+   "snr_db": -15.0,
+   "is_high_value": true,
+   "family": "entel_fm",
+   "reason": "high_value_entel_fm_ambiguous",
+   "confidence": 0.7683,
+   "pred_class": "entel_fm"
+  },
+  {
+   "truth": "entel_fm",
+   "truth_label": "high_value",
+   "snr_db": -15.0,
+   "is_high_value": true,
+   "family": "entel_fm",
+   "reason": "high_value_entel_fm_ambiguous",
+   "confidence": 0.9161,
+   "pred_class": "entel_fm"
+  },
+  {
+   "truth": "entel_fm",
+   "truth_label": "high_value",
+   "snr_db": -15.0,
+   "is_high_value": true,
+   "family": "entel_fm",
+   "reason": "high_value_entel_fm_ambiguous",
+   "confidence": 0.9988,
+   "pred_class": "entel_fm"
+  },
+  {
+   "truth": "entel_fm",
+   "truth_label": "high_value",
+   "snr_db": -15.0,
+   "is_high_value": true,
+   "family": "entel_fm",
+   "reason": "high_value_entel_fm_ambiguous",
+   "confidence": 0.9998,
+   "pred_class": "entel_fm"
+  },
+  {
+   "truth": "entel_fm",
+   "truth_label": "high_value",
+   "snr_db": -15.0,
+   "is_high_value": true,
+   "family": "entel_fm",
+   "reason": "high_value_entel_fm_ambiguous",
+   "confidence": 0.9969,
+   "pred_class": "entel_fm"
+  },
+  {
+   "truth": "entel_fm",
+   "truth_label": "high_value",
+   "snr_db": -15.0,
+   "is_high_value": true,
+   "family": "entel_fm",
+   "reason": "high_value_entel_fm_ambiguous",
+   "confidence": 0.9984,
+   "pred_class": "entel_fm"
+  },
+  {
+   "truth": "entel_fm",
+   "truth_label": "high_value",
+   "snr_db": -15.0,
+   "is_high_value": true,
+   "family": "entel_fm",
+   "reason": "high_value_entel_fm_ambiguous",
+   "confidence": 0.8129,
+   "pred_class": "entel_fm"
+  },
+  {
+   "truth": "fm_voice",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_voice",
+   "confidence": 0.9997,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "fm_voice",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_voice",
+   "confidence": 0.9792,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "fm_voice",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "is_high_value": true,
+   "family": "entel_fm",
+   "reason": "high_value_entel_fm_ambiguous",
+   "confidence": 0.9458,
+   "pred_class": "entel_fm"
+  },
+  {
+   "truth": "fm_voice",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_voice",
+   "confidence": 0.9961,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "fm_voice",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_voice",
+   "confidence": 0.9952,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "fm_voice",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_voice",
+   "confidence": 0.9992,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "fm_voice",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_voice",
+   "confidence": 0.9985,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "fm_voice",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_voice",
+   "confidence": 0.9997,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "fm_voice",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_voice",
+   "confidence": 0.9996,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "fm_voice",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_voice",
+   "confidence": 0.9998,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "fm_voice",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_voice",
+   "confidence": 0.9967,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "fm_voice",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_voice",
+   "confidence": 0.9994,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "fm_voice",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_voice",
+   "confidence": 0.9992,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "fm_voice",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_voice",
+   "confidence": 0.9998,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "fm_voice",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "is_high_value": true,
+   "family": "entel_fm",
+   "reason": "high_value_entel_fm_ambiguous",
+   "confidence": 0.9898,
+   "pred_class": "entel_fm"
+  },
+  {
+   "truth": "fm_voice",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "is_high_value": true,
+   "family": "entel_fm",
+   "reason": "high_value_entel_fm_ambiguous",
+   "confidence": 0.9791,
+   "pred_class": "entel_fm"
+  },
+  {
+   "truth": "fm_voice",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_voice",
+   "confidence": 0.9999,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "fm_voice",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_voice",
+   "confidence": 0.9997,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "fm_voice",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_voice",
+   "confidence": 0.9997,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "fm_voice",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_voice",
+   "confidence": 0.9998,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "fm_voice",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_voice",
+   "confidence": 0.9998,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "fm_voice",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_voice",
+   "confidence": 0.9996,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "fm_voice",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_voice",
+   "confidence": 0.9998,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "fm_voice",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_voice",
+   "confidence": 0.9998,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "fm_voice",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_voice",
+   "confidence": 0.9943,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "fm_voice",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_voice",
+   "confidence": 0.9998,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "fm_voice",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_voice",
+   "confidence": 0.9995,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "fm_voice",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_voice",
+   "confidence": 0.9979,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "fm_voice",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_voice",
+   "confidence": 0.941,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "fm_voice",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_voice",
+   "confidence": 0.9998,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "fm_voice",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_voice",
+   "confidence": 0.9964,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "fm_voice",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_voice",
+   "confidence": 0.9997,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "fm_broadcast",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_broadcast",
+   "confidence": 0.9998,
+   "pred_class": "fm_broadcast"
+  },
+  {
+   "truth": "fm_broadcast",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_broadcast",
+   "confidence": 0.9995,
+   "pred_class": "fm_broadcast"
+  },
+  {
+   "truth": "fm_broadcast",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_broadcast",
+   "confidence": 0.9998,
+   "pred_class": "fm_broadcast"
+  },
+  {
+   "truth": "fm_broadcast",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_broadcast",
+   "confidence": 0.9997,
+   "pred_class": "fm_broadcast"
+  },
+  {
+   "truth": "fm_broadcast",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_broadcast",
+   "confidence": 0.9999,
+   "pred_class": "fm_broadcast"
+  },
+  {
+   "truth": "fm_broadcast",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_broadcast",
+   "confidence": 0.9999,
+   "pred_class": "fm_broadcast"
+  },
+  {
+   "truth": "fm_broadcast",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_broadcast",
+   "confidence": 0.9997,
+   "pred_class": "fm_broadcast"
+  },
+  {
+   "truth": "fm_broadcast",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_broadcast",
+   "confidence": 0.9996,
+   "pred_class": "fm_broadcast"
+  },
+  {
+   "truth": "fm_broadcast",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_broadcast",
+   "confidence": 0.9998,
+   "pred_class": "fm_broadcast"
+  },
+  {
+   "truth": "fm_broadcast",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_broadcast",
+   "confidence": 0.9997,
+   "pred_class": "fm_broadcast"
+  },
+  {
+   "truth": "fm_broadcast",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_broadcast",
+   "confidence": 0.9998,
+   "pred_class": "fm_broadcast"
+  },
+  {
+   "truth": "fm_broadcast",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_broadcast",
+   "confidence": 0.9997,
+   "pred_class": "fm_broadcast"
+  },
+  {
+   "truth": "fm_broadcast",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_broadcast",
+   "confidence": 0.9999,
+   "pred_class": "fm_broadcast"
+  },
+  {
+   "truth": "fm_broadcast",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_broadcast",
+   "confidence": 0.9999,
+   "pred_class": "fm_broadcast"
+  },
+  {
+   "truth": "fm_broadcast",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_broadcast",
+   "confidence": 0.9996,
+   "pred_class": "fm_broadcast"
+  },
+  {
+   "truth": "fm_broadcast",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_broadcast",
+   "confidence": 0.9999,
+   "pred_class": "fm_broadcast"
+  },
+  {
+   "truth": "fm_broadcast",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_broadcast",
+   "confidence": 0.9999,
+   "pred_class": "fm_broadcast"
+  },
+  {
+   "truth": "fm_broadcast",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_broadcast",
+   "confidence": 0.9999,
+   "pred_class": "fm_broadcast"
+  },
+  {
+   "truth": "fm_broadcast",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_broadcast",
+   "confidence": 0.9999,
+   "pred_class": "fm_broadcast"
+  },
+  {
+   "truth": "fm_broadcast",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_broadcast",
+   "confidence": 0.9999,
+   "pred_class": "fm_broadcast"
+  },
+  {
+   "truth": "fm_broadcast",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_broadcast",
+   "confidence": 0.9999,
+   "pred_class": "fm_broadcast"
+  },
+  {
+   "truth": "fm_broadcast",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_broadcast",
+   "confidence": 0.9999,
+   "pred_class": "fm_broadcast"
+  },
+  {
+   "truth": "fm_broadcast",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_broadcast",
+   "confidence": 0.9997,
+   "pred_class": "fm_broadcast"
+  },
+  {
+   "truth": "fm_broadcast",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_broadcast",
+   "confidence": 0.9999,
+   "pred_class": "fm_broadcast"
+  },
+  {
+   "truth": "fm_broadcast",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_broadcast",
+   "confidence": 0.9999,
+   "pred_class": "fm_broadcast"
+  },
+  {
+   "truth": "fm_broadcast",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_broadcast",
+   "confidence": 0.9999,
+   "pred_class": "fm_broadcast"
+  },
+  {
+   "truth": "fm_broadcast",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_broadcast",
+   "confidence": 0.9998,
+   "pred_class": "fm_broadcast"
+  },
+  {
+   "truth": "fm_broadcast",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_broadcast",
+   "confidence": 0.9996,
+   "pred_class": "fm_broadcast"
+  },
+  {
+   "truth": "fm_broadcast",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_broadcast",
+   "confidence": 0.9999,
+   "pred_class": "fm_broadcast"
+  },
+  {
+   "truth": "fm_broadcast",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_broadcast",
+   "confidence": 0.9992,
+   "pred_class": "fm_broadcast"
+  },
+  {
+   "truth": "fm_broadcast",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_broadcast",
+   "confidence": 0.9999,
+   "pred_class": "fm_broadcast"
+  },
+  {
+   "truth": "fm_broadcast",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_broadcast",
+   "confidence": 0.9999,
+   "pred_class": "fm_broadcast"
+  },
+  {
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "reason": "high_value_starlink_ambiguous",
+   "confidence": 0.9998,
+   "pred_class": "starlink"
+  },
+  {
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "reason": "high_value_starlink_ambiguous",
+   "confidence": 0.9998,
+   "pred_class": "starlink"
+  },
+  {
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "reason": "high_value_starlink_ambiguous",
+   "confidence": 0.9998,
+   "pred_class": "starlink"
+  },
+  {
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "reason": "high_value_starlink_ambiguous",
+   "confidence": 0.9998,
+   "pred_class": "starlink"
+  },
+  {
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "reason": "high_value_starlink_ambiguous",
+   "confidence": 0.9998,
+   "pred_class": "starlink"
+  },
+  {
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "reason": "high_value_starlink_ambiguous",
+   "confidence": 0.9998,
+   "pred_class": "starlink"
+  },
+  {
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "reason": "high_value_starlink_ambiguous",
+   "confidence": 0.9998,
+   "pred_class": "starlink"
+  },
+  {
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "reason": "high_value_starlink_ambiguous",
+   "confidence": 0.9998,
+   "pred_class": "starlink"
+  },
+  {
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -5.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "reason": "high_value_starlink_ambiguous",
+   "confidence": 0.9999,
+   "pred_class": "starlink"
+  },
+  {
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -5.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "reason": "high_value_starlink_ambiguous",
+   "confidence": 0.9998,
+   "pred_class": "starlink"
+  },
+  {
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -5.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "reason": "high_value_starlink_ambiguous",
+   "confidence": 0.9997,
+   "pred_class": "starlink"
+  },
+  {
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -5.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "reason": "high_value_starlink_ambiguous",
+   "confidence": 0.9998,
+   "pred_class": "starlink"
+  },
+  {
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -5.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "reason": "high_value_starlink_ambiguous",
+   "confidence": 0.9998,
+   "pred_class": "starlink"
+  },
+  {
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -5.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "reason": "high_value_starlink_ambiguous",
+   "confidence": 0.9997,
+   "pred_class": "starlink"
+  },
+  {
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -5.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "reason": "high_value_starlink_ambiguous",
+   "confidence": 0.9998,
+   "pred_class": "starlink"
+  },
+  {
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -5.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "reason": "high_value_starlink_ambiguous",
+   "confidence": 0.9998,
+   "pred_class": "starlink"
+  },
+  {
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -10.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "reason": "high_value_starlink_ambiguous",
+   "confidence": 0.9998,
+   "pred_class": "starlink"
+  },
+  {
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -10.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "reason": "high_value_starlink_ambiguous",
+   "confidence": 0.9999,
+   "pred_class": "starlink"
+  },
+  {
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -10.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "reason": "high_value_starlink_ambiguous",
+   "confidence": 0.9997,
+   "pred_class": "starlink"
+  },
+  {
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -10.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "reason": "high_value_starlink_ambiguous",
+   "confidence": 0.9998,
+   "pred_class": "starlink"
+  },
+  {
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -10.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "reason": "high_value_starlink_ambiguous",
+   "confidence": 0.9998,
+   "pred_class": "starlink"
+  },
+  {
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -10.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "reason": "high_value_starlink_ambiguous",
+   "confidence": 0.9998,
+   "pred_class": "starlink"
+  },
+  {
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -10.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "reason": "high_value_starlink_ambiguous",
+   "confidence": 0.9998,
+   "pred_class": "starlink"
+  },
+  {
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -10.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "reason": "high_value_starlink_ambiguous",
+   "confidence": 0.9999,
+   "pred_class": "starlink"
+  },
+  {
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "evidence_insufficient:comb_sig<8.0",
+   "confidence": 0.9989,
+   "pred_class": "starlink"
+  },
+  {
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -15.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "reason": "high_value_starlink_ambiguous",
+   "confidence": 0.9989,
+   "pred_class": "starlink"
+  },
+  {
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -15.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "reason": "high_value_starlink_ambiguous",
+   "confidence": 0.9999,
+   "pred_class": "starlink"
+  },
+  {
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -15.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "reason": "high_value_starlink_ambiguous",
+   "confidence": 0.9998,
+   "pred_class": "starlink"
+  },
+  {
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "evidence_insufficient:comb_sig<8.0",
+   "confidence": 0.9987,
+   "pred_class": "starlink"
+  },
+  {
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -15.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "reason": "high_value_starlink_ambiguous",
+   "confidence": 0.9996,
+   "pred_class": "starlink"
+  },
+  {
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -15.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "reason": "high_value_starlink_ambiguous",
+   "confidence": 0.9999,
+   "pred_class": "starlink"
+  },
+  {
+   "truth": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -15.0,
+   "is_high_value": true,
+   "family": "starlink",
+   "reason": "high_value_starlink_ambiguous",
+   "confidence": 0.9998,
+   "pred_class": "starlink"
+  },
+  {
+   "truth": "gsm",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.9999,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gsm",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.9999,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gsm",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.9998,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gsm",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.9999,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gsm",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.9999,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gsm",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.9998,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gsm",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.9999,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gsm",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.9994,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gsm",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.9999,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gsm",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.9999,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gsm",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.9999,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gsm",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.9999,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gsm",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.9999,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gsm",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.9999,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gsm",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.9999,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gsm",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.9999,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gsm",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.9999,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gsm",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.9999,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gsm",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.9999,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gsm",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.9999,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gsm",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.9999,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gsm",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.9999,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gsm",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.9999,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gsm",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.9999,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gsm",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.9999,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gsm",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.9999,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gsm",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.9999,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gsm",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.9999,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gsm",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.9999,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gsm",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.9999,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gsm",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.9999,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gsm",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.9999,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "wifi",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_wifi",
+   "confidence": 0.9999,
+   "pred_class": "wifi"
+  },
+  {
+   "truth": "wifi",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_wifi",
+   "confidence": 0.9999,
+   "pred_class": "wifi"
+  },
+  {
+   "truth": "wifi",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_wifi",
+   "confidence": 0.9999,
+   "pred_class": "wifi"
+  },
+  {
+   "truth": "wifi",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_wifi",
+   "confidence": 0.9998,
+   "pred_class": "wifi"
+  },
+  {
+   "truth": "wifi",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_wifi",
+   "confidence": 0.9994,
+   "pred_class": "wifi"
+  },
+  {
+   "truth": "wifi",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_wifi",
+   "confidence": 0.9999,
+   "pred_class": "wifi"
+  },
+  {
+   "truth": "wifi",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_wifi",
+   "confidence": 0.9999,
+   "pred_class": "wifi"
+  },
+  {
+   "truth": "wifi",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_wifi",
+   "confidence": 0.9998,
+   "pred_class": "wifi"
+  },
+  {
+   "truth": "wifi",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_wifi",
+   "confidence": 0.9999,
+   "pred_class": "wifi"
+  },
+  {
+   "truth": "wifi",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_wifi",
+   "confidence": 0.9999,
+   "pred_class": "wifi"
+  },
+  {
+   "truth": "wifi",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_wifi",
+   "confidence": 0.9999,
+   "pred_class": "wifi"
+  },
+  {
+   "truth": "wifi",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_wifi",
+   "confidence": 0.9999,
+   "pred_class": "wifi"
+  },
+  {
+   "truth": "wifi",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_wifi",
+   "confidence": 0.9999,
+   "pred_class": "wifi"
+  },
+  {
+   "truth": "wifi",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_wifi",
+   "confidence": 0.9999,
+   "pred_class": "wifi"
+  },
+  {
+   "truth": "wifi",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_wifi",
+   "confidence": 0.9999,
+   "pred_class": "wifi"
+  },
+  {
+   "truth": "wifi",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_wifi",
+   "confidence": 0.9999,
+   "pred_class": "wifi"
+  },
+  {
+   "truth": "wifi",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_wifi",
+   "confidence": 0.9997,
+   "pred_class": "wifi"
+  },
+  {
+   "truth": "wifi",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_wifi",
+   "confidence": 0.9997,
+   "pred_class": "wifi"
+  },
+  {
+   "truth": "wifi",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_wifi",
+   "confidence": 0.9999,
+   "pred_class": "wifi"
+  },
+  {
+   "truth": "wifi",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_wifi",
+   "confidence": 0.9999,
+   "pred_class": "wifi"
+  },
+  {
+   "truth": "wifi",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_wifi",
+   "confidence": 0.9998,
+   "pred_class": "wifi"
+  },
+  {
+   "truth": "wifi",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_wifi",
+   "confidence": 0.9999,
+   "pred_class": "wifi"
+  },
+  {
+   "truth": "wifi",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_wifi",
+   "confidence": 0.9999,
+   "pred_class": "wifi"
+  },
+  {
+   "truth": "wifi",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_wifi",
+   "confidence": 0.9999,
+   "pred_class": "wifi"
+  },
+  {
+   "truth": "wifi",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_wifi",
+   "confidence": 0.9998,
+   "pred_class": "wifi"
+  },
+  {
+   "truth": "wifi",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_wifi",
+   "confidence": 0.9998,
+   "pred_class": "wifi"
+  },
+  {
+   "truth": "wifi",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_wifi",
+   "confidence": 0.9997,
+   "pred_class": "wifi"
+  },
+  {
+   "truth": "wifi",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_wifi",
+   "confidence": 0.9997,
+   "pred_class": "wifi"
+  },
+  {
+   "truth": "wifi",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_wifi",
+   "confidence": 0.9997,
+   "pred_class": "wifi"
+  },
+  {
+   "truth": "wifi",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_wifi",
+   "confidence": 0.9997,
+   "pred_class": "wifi"
+  },
+  {
+   "truth": "wifi",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_wifi",
+   "confidence": 0.9997,
+   "pred_class": "wifi"
+  },
+  {
+   "truth": "wifi",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_wifi",
+   "confidence": 0.9997,
+   "pred_class": "wifi"
+  },
+  {
+   "truth": "tone",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_tone",
+   "confidence": 0.9984,
+   "pred_class": "tone"
+  },
+  {
+   "truth": "tone",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_tone",
+   "confidence": 0.9991,
+   "pred_class": "tone"
+  },
+  {
+   "truth": "tone",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_tone",
+   "confidence": 0.9998,
+   "pred_class": "tone"
+  },
+  {
+   "truth": "tone",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_tone",
+   "confidence": 0.9991,
+   "pred_class": "tone"
+  },
+  {
+   "truth": "tone",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_tone",
+   "confidence": 0.9999,
+   "pred_class": "tone"
+  },
+  {
+   "truth": "tone",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_tone",
+   "confidence": 0.9995,
+   "pred_class": "tone"
+  },
+  {
+   "truth": "tone",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_tone",
+   "confidence": 0.9987,
+   "pred_class": "tone"
+  },
+  {
+   "truth": "tone",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_tone",
+   "confidence": 0.9999,
+   "pred_class": "tone"
+  },
+  {
+   "truth": "tone",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_tone",
+   "confidence": 0.9999,
+   "pred_class": "tone"
+  },
+  {
+   "truth": "tone",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_tone",
+   "confidence": 0.9999,
+   "pred_class": "tone"
+  },
+  {
+   "truth": "tone",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_tone",
+   "confidence": 0.9999,
+   "pred_class": "tone"
+  },
+  {
+   "truth": "tone",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_tone",
+   "confidence": 0.9999,
+   "pred_class": "tone"
+  },
+  {
+   "truth": "tone",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_tone",
+   "confidence": 0.9996,
+   "pred_class": "tone"
+  },
+  {
+   "truth": "tone",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_tone",
+   "confidence": 0.9107,
+   "pred_class": "tone"
+  },
+  {
+   "truth": "tone",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_fm_voice",
+   "confidence": 0.9877,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "tone",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_tone",
+   "confidence": 0.9997,
+   "pred_class": "tone"
+  },
+  {
+   "truth": "tone",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_tone",
+   "confidence": 0.9998,
+   "pred_class": "tone"
+  },
+  {
+   "truth": "tone",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_tone",
+   "confidence": 0.9821,
+   "pred_class": "tone"
+  },
+  {
+   "truth": "tone",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_tone",
+   "confidence": 0.9999,
+   "pred_class": "tone"
+  },
+  {
+   "truth": "tone",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_tone",
+   "confidence": 0.9999,
+   "pred_class": "tone"
+  },
+  {
+   "truth": "tone",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_tone",
+   "confidence": 0.9987,
+   "pred_class": "tone"
+  },
+  {
+   "truth": "tone",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_tone",
+   "confidence": 0.9997,
+   "pred_class": "tone"
+  },
+  {
+   "truth": "tone",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_tone",
+   "confidence": 0.9999,
+   "pred_class": "tone"
+  },
+  {
+   "truth": "tone",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_tone",
+   "confidence": 0.9934,
+   "pred_class": "tone"
+  },
+  {
+   "truth": "tone",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_tone",
+   "confidence": 0.9992,
+   "pred_class": "tone"
+  },
+  {
+   "truth": "tone",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_tone",
+   "confidence": 0.9997,
+   "pred_class": "tone"
+  },
+  {
+   "truth": "tone",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_tone",
+   "confidence": 0.9998,
+   "pred_class": "tone"
+  },
+  {
+   "truth": "tone",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_tone",
+   "confidence": 0.9994,
+   "pred_class": "tone"
+  },
+  {
+   "truth": "tone",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_tone",
+   "confidence": 0.9997,
+   "pred_class": "tone"
+  },
+  {
+   "truth": "tone",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_tone",
+   "confidence": 0.9991,
+   "pred_class": "tone"
+  },
+  {
+   "truth": "tone",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_tone",
+   "confidence": 0.9998,
+   "pred_class": "tone"
+  },
+  {
+   "truth": "tone",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_tone",
+   "confidence": 0.9998,
+   "pred_class": "tone"
+  },
+  {
+   "truth": "noise",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "no_signal",
+   "confidence": 0.9997,
+   "pred_class": "noise"
+  },
+  {
+   "truth": "noise",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "no_signal",
+   "confidence": 0.9998,
+   "pred_class": "noise"
+  },
+  {
+   "truth": "noise",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "no_signal",
+   "confidence": 0.9998,
+   "pred_class": "noise"
+  },
+  {
+   "truth": "noise",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "no_signal",
+   "confidence": 0.9996,
+   "pred_class": "noise"
+  },
+  {
+   "truth": "noise",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "no_signal",
+   "confidence": 0.9998,
+   "pred_class": "noise"
+  },
+  {
+   "truth": "noise",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "no_signal",
+   "confidence": 0.9998,
+   "pred_class": "noise"
+  },
+  {
+   "truth": "noise",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "no_signal",
+   "confidence": 0.9998,
+   "pred_class": "noise"
+  },
+  {
+   "truth": "noise",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "no_signal",
+   "confidence": 0.9998,
+   "pred_class": "noise"
+  },
+  {
+   "truth": "noise",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "no_signal",
+   "confidence": 0.9998,
+   "pred_class": "noise"
+  },
+  {
+   "truth": "noise",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "no_signal",
+   "confidence": 0.9998,
+   "pred_class": "noise"
+  },
+  {
+   "truth": "noise",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "no_signal",
+   "confidence": 0.9998,
+   "pred_class": "noise"
+  },
+  {
+   "truth": "noise",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "no_signal",
+   "confidence": 0.9998,
+   "pred_class": "noise"
+  },
+  {
+   "truth": "noise",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "no_signal",
+   "confidence": 0.9998,
+   "pred_class": "noise"
+  },
+  {
+   "truth": "noise",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "no_signal",
+   "confidence": 0.9998,
+   "pred_class": "noise"
+  },
+  {
+   "truth": "noise",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "no_signal",
+   "confidence": 0.9998,
+   "pred_class": "noise"
+  },
+  {
+   "truth": "noise",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "no_signal",
+   "confidence": 0.9998,
+   "pred_class": "noise"
+  },
+  {
+   "truth": "noise",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "no_signal",
+   "confidence": 0.9997,
+   "pred_class": "noise"
+  },
+  {
+   "truth": "noise",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "no_signal",
+   "confidence": 0.9998,
+   "pred_class": "noise"
+  },
+  {
+   "truth": "noise",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "no_signal",
+   "confidence": 0.9998,
+   "pred_class": "noise"
+  },
+  {
+   "truth": "noise",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "no_signal",
+   "confidence": 0.9998,
+   "pred_class": "noise"
+  },
+  {
+   "truth": "noise",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "no_signal",
+   "confidence": 0.9998,
+   "pred_class": "noise"
+  },
+  {
+   "truth": "noise",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "no_signal",
+   "confidence": 0.9998,
+   "pred_class": "noise"
+  },
+  {
+   "truth": "noise",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "no_signal",
+   "confidence": 0.9998,
+   "pred_class": "noise"
+  },
+  {
+   "truth": "noise",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "no_signal",
+   "confidence": 0.9998,
+   "pred_class": "noise"
+  },
+  {
+   "truth": "noise",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "no_signal",
+   "confidence": 0.9997,
+   "pred_class": "noise"
+  },
+  {
+   "truth": "noise",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "no_signal",
+   "confidence": 0.9998,
+   "pred_class": "noise"
+  },
+  {
+   "truth": "noise",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "no_signal",
+   "confidence": 0.9998,
+   "pred_class": "noise"
+  },
+  {
+   "truth": "noise",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "no_signal",
+   "confidence": 0.9998,
+   "pred_class": "noise"
+  },
+  {
+   "truth": "noise",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "no_signal",
+   "confidence": 0.9997,
+   "pred_class": "noise"
+  },
+  {
+   "truth": "noise",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "no_signal",
+   "confidence": 0.9997,
+   "pred_class": "noise"
+  },
+  {
+   "truth": "noise",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "no_signal",
+   "confidence": 0.9998,
+   "pred_class": "noise"
+  },
+  {
+   "truth": "noise",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "no_signal",
+   "confidence": 0.9997,
+   "pred_class": "noise"
+  },
+  {
+   "truth": "qpsk_wide",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_qpsk_wide",
+   "confidence": 0.9997,
+   "pred_class": "qpsk_wide"
+  },
+  {
+   "truth": "qpsk_wide",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_qpsk_wide",
+   "confidence": 0.9997,
+   "pred_class": "qpsk_wide"
+  },
+  {
+   "truth": "qpsk_wide",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_qpsk_wide",
+   "confidence": 0.9975,
+   "pred_class": "qpsk_wide"
+  },
+  {
+   "truth": "qpsk_wide",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_qpsk_wide",
+   "confidence": 0.9997,
+   "pred_class": "qpsk_wide"
+  },
+  {
+   "truth": "qpsk_wide",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_qpsk_wide",
+   "confidence": 0.9997,
+   "pred_class": "qpsk_wide"
+  },
+  {
+   "truth": "qpsk_wide",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_qpsk_wide",
+   "confidence": 0.9997,
+   "pred_class": "qpsk_wide"
+  },
+  {
+   "truth": "qpsk_wide",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_qpsk_wide",
+   "confidence": 0.9997,
+   "pred_class": "qpsk_wide"
+  },
+  {
+   "truth": "qpsk_wide",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_qpsk_wide",
+   "confidence": 0.9997,
+   "pred_class": "qpsk_wide"
+  },
+  {
+   "truth": "qpsk_wide",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_qpsk_wide",
+   "confidence": 0.9996,
+   "pred_class": "qpsk_wide"
+  },
+  {
+   "truth": "qpsk_wide",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_qpsk_wide",
+   "confidence": 0.9996,
+   "pred_class": "qpsk_wide"
+  },
+  {
+   "truth": "qpsk_wide",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_qpsk_wide",
+   "confidence": 0.9997,
+   "pred_class": "qpsk_wide"
+  },
+  {
+   "truth": "qpsk_wide",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_qpsk_wide",
+   "confidence": 0.9997,
+   "pred_class": "qpsk_wide"
+  },
+  {
+   "truth": "qpsk_wide",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_qpsk_wide",
+   "confidence": 0.9997,
+   "pred_class": "qpsk_wide"
+  },
+  {
+   "truth": "qpsk_wide",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_qpsk_wide",
+   "confidence": 0.9996,
+   "pred_class": "qpsk_wide"
+  },
+  {
+   "truth": "qpsk_wide",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_qpsk_wide",
+   "confidence": 0.9997,
+   "pred_class": "qpsk_wide"
+  },
+  {
+   "truth": "qpsk_wide",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_qpsk_wide",
+   "confidence": 0.9997,
+   "pred_class": "qpsk_wide"
+  },
+  {
+   "truth": "qpsk_wide",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_qpsk_wide",
+   "confidence": 0.9997,
+   "pred_class": "qpsk_wide"
+  },
+  {
+   "truth": "qpsk_wide",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_qpsk_wide",
+   "confidence": 0.9997,
+   "pred_class": "qpsk_wide"
+  },
+  {
+   "truth": "qpsk_wide",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_qpsk_wide",
+   "confidence": 0.9997,
+   "pred_class": "qpsk_wide"
+  },
+  {
+   "truth": "qpsk_wide",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_qpsk_wide",
+   "confidence": 0.9997,
+   "pred_class": "qpsk_wide"
+  },
+  {
+   "truth": "qpsk_wide",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_qpsk_wide",
+   "confidence": 0.9988,
+   "pred_class": "qpsk_wide"
+  },
+  {
+   "truth": "qpsk_wide",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_qpsk_wide",
+   "confidence": 0.9996,
+   "pred_class": "qpsk_wide"
+  },
+  {
+   "truth": "qpsk_wide",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_qpsk_wide",
+   "confidence": 0.9997,
+   "pred_class": "qpsk_wide"
+  },
+  {
+   "truth": "qpsk_wide",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_qpsk_wide",
+   "confidence": 0.9997,
+   "pred_class": "qpsk_wide"
+  },
+  {
+   "truth": "qpsk_wide",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_qpsk_wide",
+   "confidence": 0.9997,
+   "pred_class": "qpsk_wide"
+  },
+  {
+   "truth": "qpsk_wide",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_qpsk_wide",
+   "confidence": 0.9996,
+   "pred_class": "qpsk_wide"
+  },
+  {
+   "truth": "qpsk_wide",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_qpsk_wide",
+   "confidence": 0.9908,
+   "pred_class": "qpsk_wide"
+  },
+  {
+   "truth": "qpsk_wide",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_qpsk_wide",
+   "confidence": 0.9996,
+   "pred_class": "qpsk_wide"
+  },
+  {
+   "truth": "qpsk_wide",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_qpsk_wide",
+   "confidence": 0.9997,
+   "pred_class": "qpsk_wide"
+  },
+  {
+   "truth": "qpsk_wide",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_qpsk_wide",
+   "confidence": 0.9997,
+   "pred_class": "qpsk_wide"
+  },
+  {
+   "truth": "qpsk_wide",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_qpsk_wide",
+   "confidence": 0.9996,
+   "pred_class": "qpsk_wide"
+  },
+  {
+   "truth": "qpsk_wide",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_qpsk_wide",
+   "confidence": 0.9997,
+   "pred_class": "qpsk_wide"
+  },
+  {
+   "truth": "chirp",
+   "truth_label": "unseen",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "unknown_signal",
+   "confidence": 0.4502,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "chirp",
+   "truth_label": "unseen",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "unknown_signal",
+   "confidence": 0.4863,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "chirp",
+   "truth_label": "unseen",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "unknown_signal",
+   "confidence": 0.3868,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "chirp",
+   "truth_label": "unseen",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "unknown_signal",
+   "confidence": 0.4807,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "chirp",
+   "truth_label": "unseen",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "unknown_signal",
+   "confidence": 0.4474,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "chirp",
+   "truth_label": "unseen",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "unknown_signal",
+   "confidence": 0.4675,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "chirp",
+   "truth_label": "unseen",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "unknown_signal",
+   "confidence": 0.3925,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "chirp",
+   "truth_label": "unseen",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "unknown_signal",
+   "confidence": 0.4791,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "chirp",
+   "truth_label": "unseen",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "unknown_signal",
+   "confidence": 0.382,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "chirp",
+   "truth_label": "unseen",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "unknown_signal",
+   "confidence": 0.4179,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "chirp",
+   "truth_label": "unseen",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "unknown_signal",
+   "confidence": 0.44,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "chirp",
+   "truth_label": "unseen",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "unknown_signal",
+   "confidence": 0.4528,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "chirp",
+   "truth_label": "unseen",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_tone",
+   "confidence": 0.7398,
+   "pred_class": "tone"
+  },
+  {
+   "truth": "chirp",
+   "truth_label": "unseen",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "unknown_signal",
+   "confidence": 0.457,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "chirp",
+   "truth_label": "unseen",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "unknown_signal",
+   "confidence": 0.4241,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "chirp",
+   "truth_label": "unseen",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "unknown_signal",
+   "confidence": 0.4242,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "chirp",
+   "truth_label": "unseen",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "unknown_signal",
+   "confidence": 0.3885,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "chirp",
+   "truth_label": "unseen",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.5118,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "chirp",
+   "truth_label": "unseen",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "unknown_signal",
+   "confidence": 0.3928,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "chirp",
+   "truth_label": "unseen",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "unknown_signal",
+   "confidence": 0.3983,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "chirp",
+   "truth_label": "unseen",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "unknown_signal",
+   "confidence": 0.3729,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "chirp",
+   "truth_label": "unseen",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "unknown_signal",
+   "confidence": 0.4462,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "chirp",
+   "truth_label": "unseen",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_tone",
+   "confidence": 0.7524,
+   "pred_class": "tone"
+  },
+  {
+   "truth": "chirp",
+   "truth_label": "unseen",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "unknown_signal",
+   "confidence": 0.3929,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "chirp",
+   "truth_label": "unseen",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "unknown_signal",
+   "confidence": 0.3861,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "chirp",
+   "truth_label": "unseen",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "unknown_signal",
+   "confidence": 0.422,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "chirp",
+   "truth_label": "unseen",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "unknown_signal",
+   "confidence": 0.3713,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "chirp",
+   "truth_label": "unseen",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "unknown_signal",
+   "confidence": 0.391,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "chirp",
+   "truth_label": "unseen",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "unknown_signal",
+   "confidence": 0.3848,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "chirp",
+   "truth_label": "unseen",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "unknown_signal",
+   "confidence": 0.4264,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "chirp",
+   "truth_label": "unseen",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "unknown_signal",
+   "confidence": 0.4351,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "chirp",
+   "truth_label": "unseen",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "unknown_signal",
+   "confidence": 0.4245,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "ppm_burst",
+   "truth_label": "unseen",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "unknown_signal",
+   "confidence": 0.3711,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "ppm_burst",
+   "truth_label": "unseen",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "unknown_signal",
+   "confidence": 0.2529,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "ppm_burst",
+   "truth_label": "unseen",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "unknown_signal",
+   "confidence": 0.2698,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "ppm_burst",
+   "truth_label": "unseen",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.5025,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "ppm_burst",
+   "truth_label": "unseen",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "unknown_signal",
+   "confidence": 0.2663,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "ppm_burst",
+   "truth_label": "unseen",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "unknown_signal",
+   "confidence": 0.3688,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "ppm_burst",
+   "truth_label": "unseen",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "unknown_signal",
+   "confidence": 0.3328,
+   "pred_class": "fm_voice"
+  },
+  {
+   "truth": "ppm_burst",
+   "truth_label": "unseen",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.5542,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "ppm_burst",
+   "truth_label": "unseen",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.5179,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "ppm_burst",
+   "truth_label": "unseen",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.5421,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "ppm_burst",
+   "truth_label": "unseen",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.5317,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "ppm_burst",
+   "truth_label": "unseen",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.5061,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "ppm_burst",
+   "truth_label": "unseen",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.5091,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "ppm_burst",
+   "truth_label": "unseen",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.5175,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "ppm_burst",
+   "truth_label": "unseen",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.5127,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "ppm_burst",
+   "truth_label": "unseen",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.5321,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "ppm_burst",
+   "truth_label": "unseen",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.5549,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "ppm_burst",
+   "truth_label": "unseen",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.5693,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "ppm_burst",
+   "truth_label": "unseen",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.5346,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "ppm_burst",
+   "truth_label": "unseen",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.509,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "ppm_burst",
+   "truth_label": "unseen",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.5297,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "ppm_burst",
+   "truth_label": "unseen",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.5688,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "ppm_burst",
+   "truth_label": "unseen",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.5223,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "ppm_burst",
+   "truth_label": "unseen",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.5614,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "ppm_burst",
+   "truth_label": "unseen",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.5442,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "ppm_burst",
+   "truth_label": "unseen",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.5333,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "ppm_burst",
+   "truth_label": "unseen",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.5704,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "ppm_burst",
+   "truth_label": "unseen",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.5358,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "ppm_burst",
+   "truth_label": "unseen",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.5574,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "ppm_burst",
+   "truth_label": "unseen",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.5606,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "ppm_burst",
+   "truth_label": "unseen",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.5324,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "ppm_burst",
+   "truth_label": "unseen",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.5562,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gfsk_hop",
+   "truth_label": "unseen",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "unknown_signal",
+   "confidence": 0.4958,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gfsk_hop",
+   "truth_label": "unseen",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "unknown_signal",
+   "confidence": 0.4833,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gfsk_hop",
+   "truth_label": "unseen",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "unknown_signal",
+   "confidence": 0.4957,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gfsk_hop",
+   "truth_label": "unseen",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "unknown_signal",
+   "confidence": 0.4904,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gfsk_hop",
+   "truth_label": "unseen",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.5017,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gfsk_hop",
+   "truth_label": "unseen",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "unknown_signal",
+   "confidence": 0.4959,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gfsk_hop",
+   "truth_label": "unseen",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "unknown_signal",
+   "confidence": 0.4891,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gfsk_hop",
+   "truth_label": "unseen",
+   "snr_db": 0.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.5002,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gfsk_hop",
+   "truth_label": "unseen",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.5003,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gfsk_hop",
+   "truth_label": "unseen",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "unknown_signal",
+   "confidence": 0.4998,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gfsk_hop",
+   "truth_label": "unseen",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "unknown_signal",
+   "confidence": 0.4918,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gfsk_hop",
+   "truth_label": "unseen",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.5019,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gfsk_hop",
+   "truth_label": "unseen",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.5015,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gfsk_hop",
+   "truth_label": "unseen",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.501,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gfsk_hop",
+   "truth_label": "unseen",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.5001,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gfsk_hop",
+   "truth_label": "unseen",
+   "snr_db": -5.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "unknown_signal",
+   "confidence": 0.4924,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gfsk_hop",
+   "truth_label": "unseen",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.5136,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gfsk_hop",
+   "truth_label": "unseen",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.5146,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gfsk_hop",
+   "truth_label": "unseen",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.5245,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gfsk_hop",
+   "truth_label": "unseen",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.5231,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gfsk_hop",
+   "truth_label": "unseen",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.5228,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gfsk_hop",
+   "truth_label": "unseen",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.5223,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gfsk_hop",
+   "truth_label": "unseen",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.5343,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gfsk_hop",
+   "truth_label": "unseen",
+   "snr_db": -10.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.519,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gfsk_hop",
+   "truth_label": "unseen",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.5217,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gfsk_hop",
+   "truth_label": "unseen",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.5216,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gfsk_hop",
+   "truth_label": "unseen",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.5217,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gfsk_hop",
+   "truth_label": "unseen",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.5332,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gfsk_hop",
+   "truth_label": "unseen",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.5217,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gfsk_hop",
+   "truth_label": "unseen",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.5202,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gfsk_hop",
+   "truth_label": "unseen",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.5218,
+   "pred_class": "gsm"
+  },
+  {
+   "truth": "gfsk_hop",
+   "truth_label": "unseen",
+   "snr_db": -15.0,
+   "is_high_value": false,
+   "family": null,
+   "reason": "ordinary_gsm",
+   "confidence": 0.5335,
+   "pred_class": "gsm"
+  }
+ ],
+ "errors": []
+}

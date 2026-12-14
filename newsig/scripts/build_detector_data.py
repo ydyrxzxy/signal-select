@@ -12,9 +12,9 @@ def main():
     from ..data import detector_data
 
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default=str(ARTIFACTS / "detector_v1.npz"))
-    ap.add_argument("--n-train", type=int, default=240)
-    ap.add_argument("--n-val", type=int, default=60)
+    ap.add_argument("--out", default=str(ARTIFACTS / "detector_v2.npz"))
+    ap.add_argument("--n-train", type=int, default=720)
+    ap.add_argument("--n-val", type=int, default=180)
     ap.add_argument("--workers", type=int, default=12)
     ap.add_argument("--img-size", type=int, default=96)
     a = ap.parse_args()
