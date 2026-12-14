@@ -11,6 +11,8 @@
     detect.*       多信号分割（学习式检测器 / 能量割接）、航迹跟踪、流式检测
     pipeline       Analyzer：IQ → 判定/证据/需求（含 MenSAD 兼容键）
     eval.*         分层评测、统计保证（LTT/ACI）、消融、协议与漂移报告
+    taxonomy       族名/中文名/标签/默认采样数量的单一真源
+    config         仓库路径与默认超参数（支持 NEWSIG_* 环境变量覆盖）
 """
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"

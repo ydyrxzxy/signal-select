@@ -11,11 +11,10 @@ from pathlib import Path
 
 import numpy as np
 
+from ..config import ARTIFACTS
 from ..decision.policy import Policy
 from ..models import conformal, openset
-from ..models.family import CLASSES, FamilyModel, HV_CLASSES
-
-ARTIFACTS = Path(__file__).resolve().parents[1] / "artifacts"
+from ..models.family import CLASSES, FamilyModel
 
 
 def _load(paths: list[str]) -> dict:
@@ -125,7 +124,7 @@ def train(data_path, out_dir: str | None = None, *, calib_frac: float = 0.4,
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--data", nargs="+", default=[str(ARTIFACTS / "train_v1.npz")])
+    ap.add_argument("--data", nargs="+", default=[str(ARTIFACTS / "train_v2.npz")])
     ap.add_argument("--out", default=None)
     ap.add_argument("--max-iter", type=int, default=300)
     ap.add_argument("--t-unknown", type=float, default=0.5)

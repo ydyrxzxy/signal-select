@@ -14,7 +14,7 @@ import torch
 
 from ..models import detector as det
 
-ARTIFACTS = Path(__file__).resolve().parents[1] / "artifacts"
+from ..config import ARTIFACTS
 
 
 def _batch_targets(boxes: np.ndarray, mask: np.ndarray, img_size: int) -> dict:

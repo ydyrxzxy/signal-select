@@ -6,15 +6,13 @@ from pathlib import Path
 import numpy as np
 
 from ..features import base as feat_base
+from ..taxonomy import BUILD_N_PER, BUILD_N_UNSEEN, DEFAULT_SNRS, KNOWN_CLASSES, UNSEEN_CLASSES
 from . import synth
 
-KNOWN = ["entel_fm", "fm_voice", "fm_broadcast", "starlink", "gsm", "wifi", "tone", "noise", "qpsk_wide"]
-UNSEEN = ["chirp", "ppm_burst", "gfsk_hop"]
+KNOWN = list(KNOWN_CLASSES)
+UNSEEN = list(UNSEEN_CLASSES)
 
-DEFAULT_N_PER = {
-    "entel_fm": 100, "fm_voice": 100, "fm_broadcast": 100, "starlink": 90,
-    "gsm": 100, "wifi": 100, "tone": 80, "noise": 60, "qpsk_wide": 40,
-}
+DEFAULT_N_PER = dict(BUILD_N_PER)
 
 def _task(args):
     fam, snr, seed, weighted = args
@@ -24,8 +22,8 @@ def _task(args):
     return feat_base.vector(ex["feats"]).astype(np.float32), fam, float(snr), int(seed)
 
 
-def default_tasks(n_per: dict | None = None, n_unseen: int = 40,
-                  snrs=(0.0, -5.0, -10.0, -15.0), seed: int = 20261214,
+def default_tasks(n_per: dict | None = None, n_unseen: int = BUILD_N_UNSEEN,
+                  snrs=DEFAULT_SNRS, seed: int = 20261214,
                   weighted: bool = False) -> list[tuple]:
     n_per = dict(n_per or DEFAULT_N_PER)
     tasks: list[tuple] = []
@@ -43,8 +41,8 @@ def default_tasks(n_per: dict | None = None, n_unseen: int = 40,
     return tasks
 
 
-def build(out_path, *, n_per=None, n_unseen: int = 40, workers: int = 12,
-          seed: int = 20261214, snrs=(0.0, -5.0, -10.0, -15.0),
+def build(out_path, *, n_per=None, n_unseen: int = BUILD_N_UNSEEN, workers: int = 12,
+          seed: int = 20261214, snrs=DEFAULT_SNRS,
           weighted: bool = False) -> dict:
     from multiprocessing import Pool
 
@@ -72,7 +70,9 @@ if __name__ == "__main__":
     import argparse
 
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default=str(Path(__file__).resolve().parents[1] / "artifacts" / "train_v1.npz"))
+    from ..config import ARTIFACTS
+
+    ap.add_argument("--out", default=str(ARTIFACTS / "train_v2.npz"))
     ap.add_argument("--workers", type=int, default=12)
     ap.add_argument("--weighted", action="store_true",
                     help="使用 v2 梳状特征（多段加权+多谐波）；训练时需与运行时口径一致")

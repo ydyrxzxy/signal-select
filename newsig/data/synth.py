@@ -12,65 +12,71 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..taxonomy import FAMILY_LABEL, FAMILY_ZH
+
 TWO_PI = 2.0 * np.pi
 
 # ---------------------------------------------------------------- 族规格
 # fc_hz 支持 (lo, hi) 或 ((lo, hi), (lo, hi)) 多段
 SPECS: dict[str, dict] = {
     "entel_fm": dict(
-        fs=500e3, dur=0.02, label="high_value", name_zh="Entel DX544 25 kHz FM",
+        fs=500e3, dur=0.02,
         fc_hz=(156e6, 163e6), bw_hz=(12e3, 16e3), tone_hz=(2.1e3, 3.0e3), dev_hz=(4.0e3, 5.0e3),
     ),
     "fm_voice": dict(
-        fs=500e3, dur=0.02, label="ordinary", name_zh="VHF 模拟话音（民用）",
+        fs=500e3, dur=0.02,
         fc_hz=(156e6, 174e6), bw_hz=(13e3, 22e3), tone_hz=(2.0e3, 4.0e3), dev_hz=(4.5e3, 7.0e3),
     ),
     "fm_broadcast": dict(
-        fs=500e3, dur=0.02, label="ordinary", name_zh="调频广播",
+        fs=500e3, dur=0.02,
         fc_hz=(88e6, 108e6), bw_hz=(67e3, 200e3), tone_hz=(3.5e3, 15e3), dev_hz=(30e3, 75e3),
     ),
     "starlink": dict(
-        fs=(187.5e6, 240e6), dur=0.02, label="high_value", name_zh="Starlink 卫星下行",
+        fs=(187.5e6, 240e6), dur=0.02,
         fc_hz=((10.7e9, 12.7e9), (17.8e9, 20.2e9)), bw_hz=(80e6, 240e6), scs_hz=234375.0,
     ),
     "gsm": dict(
-        fs=2.166667e6, dur=0.02, label="ordinary", name_zh="GSM/公网数字",
+        fs=2.166667e6, dur=0.02,
         fc_hz=((890e6, 960e6), (1710e6, 1880e6)), bw_hz=(200e3, 300e3),
     ),
     "wifi": dict(
-        fs=20e6, dur=0.02, label="ordinary", name_zh="民用宽带 OFDM",
+        fs=20e6, dur=0.02,
         fc_hz=((2400e6, 2483e6), (5150e6, 5850e6)), bw_hz=(16e6, 19e6),
     ),
     "tone": dict(
-        fs=500e3, dur=0.02, label="ordinary", name_zh="单/多音载波",
+        fs=500e3, dur=0.02,
         fc_hz=(88e6, 174e6), bw_hz=(3e3, 18e3),
     ),
     "noise": dict(
-        fs=500e3, dur=0.02, label="ordinary", name_zh="纯噪声",
+        fs=500e3, dur=0.02,
         fc_hz=(88e6, 174e6), bw_hz=(100e3, 500e3),
     ),
     "qpsk_wide": dict(
-        fs=256e6, dur=0.02, label="ordinary", name_zh="宽带单载波 QPSK（民用）",
+        fs=256e6, dur=0.02,
         fc_hz=((10.7e9, 12.7e9),), bw_hz=(100e6, 150e6), baud_hz=(101e6, 120e6),
     ),
 }
 
 UNSEEN_SPECS: dict[str, dict] = {
     "chirp": dict(
-        fs=20e6, dur=0.02, label="unseen", name_zh="线性调频（未见）",
+        fs=20e6, dur=0.02,
         fc_hz=((100e6, 200e6),), bw_hz=(4e6, 12e6),
     ),
     "ppm_burst": dict(
-        fs=8e6, dur=0.02, label="unseen", name_zh="脉冲位置调制（未见）",
+        fs=8e6, dur=0.02,
         fc_hz=((400e6, 500e6),), bw_hz=(1e6, 4e6),
     ),
     "gfsk_hop": dict(
-        fs=8e6, dur=0.02, label="unseen", name_zh="跳频 GFSK（未见）",
+        fs=8e6, dur=0.02,
         fc_hz=((2400e6, 2480e6),), bw_hz=(2e6, 4e6),
     ),
 }
 
 ALL_SPECS = {**SPECS, **UNSEEN_SPECS}
+# 中文名与数据标签统一来自 taxonomy，避免与 pipeline/metrics 等处漂移
+for _name, _spec in ALL_SPECS.items():
+    _spec["label"] = FAMILY_LABEL[_name]
+    _spec["name_zh"] = FAMILY_ZH[_name]
 
 # 旧名兼容（早期脚本用过）
 ALIASES = {

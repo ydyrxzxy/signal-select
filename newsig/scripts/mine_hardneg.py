@@ -16,7 +16,7 @@ from ..data import synth
 from ..features import base as feat_base
 from ..models.family import HV_CLASSES, FamilyModel
 
-ARTIFACTS = Path(__file__).resolve().parents[1] / "artifacts"
+from ..config import ARTIFACTS
 
 
 def _task(args):

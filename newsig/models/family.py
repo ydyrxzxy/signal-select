@@ -7,9 +7,11 @@ from pathlib import Path
 import numpy as np
 from sklearn.ensemble import HistGradientBoostingClassifier
 
-CLASSES = ["entel_fm", "fm_voice", "fm_broadcast", "starlink", "gsm", "wifi", "tone", "noise", "qpsk_wide"]
-HV_CLASSES = ("entel_fm", "starlink")
-UNSEEN_CLASSES = ("chirp", "ppm_burst", "gfsk_hop")
+from ..taxonomy import HV_CLASSES, KNOWN_CLASSES, UNSEEN_CLASSES
+
+__all__ = ["CLASSES", "HV_CLASSES", "UNSEEN_CLASSES", "FamilyModel"]
+
+CLASSES = list(KNOWN_CLASSES)
 
 
 class FamilyModel:

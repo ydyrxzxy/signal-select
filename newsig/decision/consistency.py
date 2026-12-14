@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..taxonomy import HV_CLASSES
+
 FC_BANDS = {
     "entel_fm": ((156e6, 163e6),),
     "starlink": ((10.7e9, 12.7e9), (17.8e9, 20.2e9)),
@@ -133,7 +135,7 @@ def typecheck(family: str, feats: dict) -> tuple[bool, list[str]]:
 
 
 def fuse_probs(probs: dict[str, float], feats: dict, fc_hz: float | None = None, *,
-               hv_classes=("entel_fm", "starlink"), temperature: float = 2.0) -> dict:
+               hv_classes=HV_CLASSES, temperature: float = 2.0) -> dict:
     """一致性 logit 融合：已由结构证据对高价值族后验做重加权，返回新概率与证据。"""
     p = np.asarray(list(probs.values()), np.float64)
     classes = list(probs.keys())

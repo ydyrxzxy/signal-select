@@ -3,7 +3,9 @@ from __future__ import annotations
 
 from collections import Counter, defaultdict
 
-HV_FAMILIES = ("entel_fm", "starlink")
+from ..taxonomy import HV_CLASSES
+
+HV_FAMILIES = HV_CLASSES
 
 
 def summarize(rows: list[dict]) -> dict:

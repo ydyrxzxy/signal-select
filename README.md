@@ -30,7 +30,7 @@ cd 'D:\新信号筛选算法'
 # 4) 单文件推理（脚本入口）
 & $py -m newsig.scripts.analyze_one 'D:\MenSAD\_data\civil\MenSAD\数据\开发与测试\entel_fm\high_value\0001.mat'
 
-# 5) 单元测试（28 条）
+# 5) 单元测试（31 条）
 & $py -m pytest tests -q
 ```
 
@@ -62,7 +62,9 @@ newsig/
   pipeline.py          analyze() / analyze_dwells()（多 look 累积）/ analyze_multi() 统一入口
   cli.py               统一 CLI：detect / multi / bench / eval / train / version
   io.py                .mat/.npz/.npy 读取（iq/data/x，fs_hz，fc_hz）
-  config.py utils.py
+  taxonomy.py          族口径单一真源：族名/中文名/标签/高价值与未见集合/默认采样数
+  config.py            仓库路径与默认超参数（NEWSIG_ARTIFACTS / NEWSIG_REPORTS / NEWSIG_MENSAD_DATA 可覆盖）
+  utils.py             日志、随机种子、原子写 JSON、计时上下文
   data/synth.py        合成数据引擎（9 个已知族 + 3 个未见类，6 类物理损伤，带内 SNR）
   data/build.py        并行抽特征构建训练集 npz（--weighted 选 v2 梳状特征）
   data/repr.py         双路神经表征数据（谱图 + CP lag 剖面）
@@ -93,7 +95,7 @@ newsig/
   scripts/             train / eval_mensad / eval_protocol / ablation / build_repr /
                        build_detector_data / train_detector / eval_detector / train_dualpath /
                        eval_dualpath / analyze_one / bench / drift_weekly / mine_hardneg / export_onnx
-tests/                 28 条单元测试（core / extended / neural / engineering）
+tests/                 31 条单元测试（core / extended / neural / engineering / taxonomy）
 docs/                  实施方案_v1.md、实施方案_v2.md
 reports/               dev_v2、eval_dev、ablation_v2、dualpath_eval、detector_v1（json+md）
 artifacts/             合成/训练集、family_v1.pkl、policy_v1/v2.json、openset_v1.npz、

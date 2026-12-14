@@ -8,9 +8,8 @@ from __future__ import annotations
 import argparse
 import json
 import time
-from pathlib import Path
 
-ARTIFACTS = Path(__file__).resolve().parents[1] / "artifacts"
+from ..config import ARTIFACTS
 
 
 def main():

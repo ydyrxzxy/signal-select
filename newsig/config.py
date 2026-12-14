@@ -1,15 +1,16 @@
 """工程配置：路径常量与默认超参数（全部相对本仓库根目录，不写死用户路径）。"""
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-ARTIFACTS = ROOT / "artifacts"
-REPORTS = ROOT / "reports"
+ARTIFACTS = Path(os.environ.get("NEWSIG_ARTIFACTS", ROOT / "newsig" / "artifacts"))
+REPORTS = Path(os.environ.get("NEWSIG_REPORTS", ROOT / "reports"))
 
-# 只读外部数据（默认位置，可用 CLI 参数覆盖）
-MENSAD_DATA = Path(r"D:\MenSAD\_data\civil\MenSAD\数据")
+# 只读外部数据（默认位置；可用环境变量 NEWSIG_MENSAD_DATA 或 CLI 参数覆盖）
+MENSAD_DATA = Path(os.environ.get("NEWSIG_MENSAD_DATA", r"D:\MenSAD\_data\civil\MenSAD\数据"))
 MENSAD_DEV = MENSAD_DATA / "开发与测试"
 MENSAD_UNSEEN = MENSAD_DATA / "仅开集测试"
 
@@ -18,7 +19,7 @@ MENSAD_UNSEEN = MENSAD_DATA / "仅开集测试"
 class TrainConfig:
     """合成特征训练集与族模型训练默认值。"""
 
-    data_path: Path = ARTIFACTS / "train_v1.npz"
+    data_path: Path = ARTIFACTS / "train_v2.npz"
     out_dir: Path = ARTIFACTS
     n_per_scale: float = 1.0
     snrs: tuple[float, ...] = (0.0, -5.0, -10.0, -15.0)

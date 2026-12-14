@@ -12,33 +12,18 @@ from pathlib import Path
 
 import numpy as np
 
+from .config import ARTIFACTS
 from .decision import audit
 from .decision.policy import Policy
 from .features import base as feat_base
 from .models import conformal, openset
 from .models.family import FamilyModel
+from .taxonomy import FAMILY_ZH
 
-ARTIFACTS = Path(__file__).resolve().parent / "artifacts"
 DEFAULT_MODEL = ARTIFACTS / "family_v1.pkl"
 DEFAULT_POLICY = ARTIFACTS / "policy_v2.json"
 LEGACY_POLICY = ARTIFACTS / "policy_v1.json"
 DEFAULT_OPENSET = ARTIFACTS / "openset_v1.npz"
-
-# 类型中文名（设计 §7.5 的查表简化版；高价值两族与 MenSAD 现有 type_zh 完全一致）
-FAMILY_ZH = {
-    "entel_fm": "Entel DX544 25 kHz FM",
-    "starlink": "Starlink 卫星下行",
-    "fm_voice": "普通 VHF 调频语音",
-    "fm_broadcast": "FM 广播",
-    "gsm": "GSM 数字移动通信",
-    "wifi": "WiFi/窄带 OFDM",
-    "tone": "单音/多音",
-    "noise": "纯噪声",
-    "qpsk_wide": "宽带单载波 QPSK",
-    "chirp": "Chirp 未知",
-    "ppm_burst": "脉冲未知",
-    "gfsk_hop": "跳频未知",
-}
 
 
 def _compat_fields(res: dict, probs: dict, policy: Policy) -> None:

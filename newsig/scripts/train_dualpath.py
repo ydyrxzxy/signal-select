@@ -18,7 +18,7 @@ import torch
 from ..models import dualpath as dp
 from ..models.family import CLASSES
 
-ARTIFACTS = Path(__file__).resolve().parents[1] / "artifacts"
+from ..config import ARTIFACTS
 
 
 def _targets(npz, idx, train: bool) -> torch.Tensor:

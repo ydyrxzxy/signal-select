@@ -5,7 +5,7 @@ import argparse
 import json
 from pathlib import Path
 
-ARTIFACTS = Path(__file__).resolve().parents[1] / "artifacts"
+from ..config import ARTIFACTS
 
 
 def export(model_path: str, out_path: str, *, opset: int = 17) -> dict:

@@ -7,17 +7,15 @@ import numpy as np
 
 from ..features.lagprofile import lag_profile
 from ..features.spectrogram import stft_image
+from ..taxonomy import DEFAULT_SNRS, REPR_N_PER, REPR_N_UNSEEN, UNSEEN_CLASSES
 from . import synth
 
-REPR_DEFAULT_N_PER = {
-    "entel_fm": 45, "fm_voice": 45, "fm_broadcast": 45, "starlink": 24,
-    "gsm": 45, "wifi": 45, "tone": 30, "noise": 30, "qpsk_wide": 20,
-}
-UNSEEN = ["chirp", "ppm_burst", "gfsk_hop"]
-SNRS = (0.0, -5.0, -10.0, -15.0)
+REPR_DEFAULT_N_PER = dict(REPR_N_PER)
+UNSEEN = list(UNSEEN_CLASSES)
+SNRS = DEFAULT_SNRS
 
 
-def default_tasks(n_per: dict | None = None, n_unseen: int = 15,
+def default_tasks(n_per: dict | None = None, n_unseen: int = REPR_N_UNSEEN,
                   snrs=SNRS, seed: int = 20261214) -> list[tuple]:
     n_per = dict(n_per or REPR_DEFAULT_N_PER)
     tasks: list[tuple] = []
@@ -49,7 +47,7 @@ def _task(args):
             cp, bw, scs)
 
 
-def build(out_path, *, n_per=None, n_unseen: int = 15, workers: int = 12,
+def build(out_path, *, n_per=None, n_unseen: int = REPR_N_UNSEEN, workers: int = 12,
           seed: int = 20261214, spec_shape=(96, 96), lag_bins: int = 64) -> dict:
     from multiprocessing import Pool
 

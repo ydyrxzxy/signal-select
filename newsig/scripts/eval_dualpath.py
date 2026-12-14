@@ -11,10 +11,8 @@ from pathlib import Path
 import numpy as np
 import torch
 
+from ..config import ARTIFACTS, REPORTS
 from ..models import dualpath as dp
-from ..models.family import CLASSES
-
-ARTIFACTS = Path(__file__).resolve().parents[1] / "artifacts"
 
 
 @torch.no_grad()
@@ -80,6 +78,6 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default=str(ARTIFACTS / "dualpath_v1.pt"))
     ap.add_argument("--data", default=str(ARTIFACTS / "repr_v1.npz"))
-    ap.add_argument("--out", default="reports/dualpath_eval")
+    ap.add_argument("--out", default=str(REPORTS / "dualpath_eval"))
     a = ap.parse_args()
     print(json.dumps(evaluate(a.model, a.data, a.out), ensure_ascii=False, indent=1))
