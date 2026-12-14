@@ -5,18 +5,19 @@ import argparse
 import json
 import time
 
-from ..config import ARTIFACTS
+from ..config import ARTIFACTS, DetectorConfig
 
 
 def main():
     from ..data import detector_data
 
+    cfg = DetectorConfig()
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default=str(ARTIFACTS / "detector_v2.npz"))
-    ap.add_argument("--n-train", type=int, default=720)
-    ap.add_argument("--n-val", type=int, default=180)
-    ap.add_argument("--workers", type=int, default=12)
-    ap.add_argument("--img-size", type=int, default=96)
+    ap.add_argument("--out", default=str(ARTIFACTS / "detector_v3.npz"))
+    ap.add_argument("--n-train", type=int, default=cfg.n_train)
+    ap.add_argument("--n-val", type=int, default=cfg.n_val)
+    ap.add_argument("--workers", type=int, default=cfg.workers)
+    ap.add_argument("--img-size", type=int, default=cfg.img_size)
     a = ap.parse_args()
     t0 = time.time()
     st = detector_data.build(a.out, n_train=a.n_train, n_val=a.n_val, workers=a.workers,

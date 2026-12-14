@@ -1,4 +1,4 @@
-# 新信号筛选算法（newsig v0.2.6）
+# 新信号筛选算法（newsig v0.2.7）
 
 按 `D:\MenSAD\docs\设计方案_v3.1_开集识别.md`（v3.1）落地的一套**独立、可运行**的开集高价值信号识别实现。
 不修改 MenSAD 与信号清洗项目任何代码，只只读使用它们的评测数据。
@@ -63,6 +63,17 @@ cd 'D:\新信号筛选算法'
 > 这是**开发集数字**（设计 §11.1 允许用开发集调参），不是认证结论。
 > 认证需使用未参与调参的 validation（Java-Starlink 103 块）、独立合成分层与真实录制数据。
 
+v0.2.7 变更（检测器扩数据重训试跑 + 配置对齐，不改变分析主路径）：
+1. `config.DetectorConfig` 与检测数据/训练脚本对齐：默认 `newsig\artifacts\detector_v3.npz`
+   （1600 训练 + 400 验证，96×96）、200 epochs、lr 1e-3；脚本默认输出统一走 `config.ARTIFACTS`，
+   `eval_detector.py` 新增 `--thr`。
+2. 重训结果 `reports/detector_v1.{json,md}`（val 400，thr 0.3）：mAP@0.50 **0.1296**、mAP@0.75 0.0034，
+   平均预测框 3.572 / 真值 2.0。另试 400 epochs / lr 1.5e-3（val400 mAP@0.50 0.1232）与
+   低阈值 thr=0.05（val400 mAP@0.50 0.1764），均未超过旧 720/180×300 epochs 口径（val180 0.1579）。
+3. 诊断：96×96 谱图 + stride 4 网格下 GT 框高度中位仅 3.6 px（p10=1 px），IoU@0.5 本质困难；
+   检测器提升需要提高谱图分辨率 / 更强多信号分割基线，而非单纯堆数据或训练轮数。
+4. `analyze_multi` 保持默认检测器路径 + 能量分割回退；当前生产建议仍为 `--no-detector`。
+
 v0.2.6 变更（短驻留梳状证据救援，不改变模型特征口径）：
 1. `features/comb.py::_scan_core(..., with_alt=True)` 在保持默认最优 lag 选择完全不变的前提下，
    额外输出 `alt`（k≥2 的多谐波最优候选）；`features/base.py` 把它写入诊断字段
@@ -118,8 +129,9 @@ v0.2.4 变更：Starlink 一致性守卫从多谐波平均 `comb_sig ≥ 8.0` �
   普通误报 3/224 = 0.0134（均 fm_voice），未见类拒识 96/96 = 1.0，证据不足 2，耗时 147.2 s。
 - 特征组消融 `reports/ablation_v2.md`（full 准确率 0.9789 / 未见拒识 0.9333；去掉 comb 后未见拒识 0.6833）。
 - 双路神经模型 `reports/dualpath_eval.md`（val 300：族准确率 0.9318，未知拒识 0.0278）。
-- 学习式检测器 `reports/detector_v1.md`（val 180，300 epochs：mAP@0.50 0.1579，mAP@0.75 0.0061；
-  平均预测框 2.817 / 真值 1.956，仍偏弱，多信号默认路径有赖能量分割兜底）。
+- 学习式检测器 `reports/detector_v1.md`（v0.2.7：val 400，1600/400 数据，200 epochs：mAP@0.50 0.1296，
+  mAP@0.75 0.0034；平均预测框 3.572 / 真值 2.0。另试 400 epochs 为 0.1232，均未超过旧 val180 口径 0.1579；
+  仍偏弱，多信号默认路径有赖能量分割兜底）。
 - ONNX：`newsig/artifacts/dualpath_v1.onnx`（logits/embed/params 三段，torch 对齐最大差
   1.3e-6 / 8.9e-8 / 6.1e-5；产物被 .gitignore 忽略，可用命令重建）。
 
@@ -172,14 +184,14 @@ reports/               dev_v2、dev_v027、dev_v029、eval_dev、ablation_v2、d
                        detector_v1、java_validation_v027、java_validation_v029、
                        java_test_v027、java_test_v029（json+md）
 artifacts/             合成/训练集（train_v1/v2/v3）、family_v1.pkl、policy_v1/v2.json、openset_v1.npz、
-                       repr_v1.npz、detector_v1.npz、dualpath_v1.pt、detector_v1.pt 等
+                       repr_v1.npz、detector_v1/v2/v3.npz、dualpath_v1.pt、detector_v1.pt 等
 ```
 
 ## 明确边界
 
 - 本实现是 v3.1 的**可执行工程版**：以 39 维可解释特征 + GBDT 为主力，神经网络路径
-  （双路 CNN、CenterNet-lite）已具备数据—训练—评测—推理链路，但检测器精度仍弱（mAP 0.1579），
-  `analyze_multi` 在其输出不可用时回退能量分割。
+  （双路 CNN、CenterNet-lite）已具备数据—训练—评测—推理链路，但检测器精度仍弱（val400 mAP 0.1296，
+  瓶颈为 96×96 谱图 + stride 4 对 1–4 px 高小框），`analyze_multi` 在其输出不可用时回退能量分割。
 - 已补齐：ONNX 导出与数值对齐、对抗/鲁棒性测试、在线 ACI 漂移闭环（`decision/online.py` +
   `pipeline` `aci/truth` 反馈 + `cli aci`）、未参与调参的 validation 评测入口与首跑。
 - 尚未完成：真实录制数据与真实未知类开集评测（当前 Java-Starlink 也是仿真波形）、多站、

@@ -10,7 +10,7 @@ import torch
 
 from ..models import detector as det
 
-from ..config import ARTIFACTS, REPORTS
+from ..config import ARTIFACTS, REPORTS, DetectorConfig
 
 
 def evaluate(model_path: str, data_path: str, out_prefix: str | None = None, *,
@@ -49,9 +49,11 @@ def evaluate(model_path: str, data_path: str, out_prefix: str | None = None, *,
 
 
 if __name__ == "__main__":
+    cfg = DetectorConfig()
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default=str(ARTIFACTS / "detector_v1.pt"))
-    ap.add_argument("--data", default=str(ARTIFACTS / "detector_v2.npz"))
+    ap.add_argument("--data", default=str(ARTIFACTS / "detector_v3.npz"))
     ap.add_argument("--out", default=str(REPORTS / "detector_v1"))
+    ap.add_argument("--thr", type=float, default=cfg.score_thr)
     a = ap.parse_args()
-    print(json.dumps(evaluate(a.model, a.data, a.out), ensure_ascii=False, indent=1))
+    print(json.dumps(evaluate(a.model, a.data, a.out, thr=a.thr), ensure_ascii=False, indent=1))

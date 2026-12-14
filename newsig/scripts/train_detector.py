@@ -14,7 +14,7 @@ import torch
 
 from ..models import detector as det
 
-from ..config import ARTIFACTS
+from ..config import ARTIFACTS, DetectorConfig
 
 
 def _batch_targets(boxes: np.ndarray, mask: np.ndarray, img_size: int) -> dict:
@@ -87,11 +87,12 @@ def train(data_path: str, out_dir: str | None = None, *, epochs: int = 10, lr: f
 
 
 if __name__ == "__main__":
+    cfg = DetectorConfig()
     ap = argparse.ArgumentParser()
-    ap.add_argument("--data", default=str(ARTIFACTS / "detector_v2.npz"))
+    ap.add_argument("--data", default=str(ARTIFACTS / "detector_v3.npz"))
     ap.add_argument("--out", default=None)
-    ap.add_argument("--epochs", type=int, default=300)
-    ap.add_argument("--lr", type=float, default=1e-3)
+    ap.add_argument("--epochs", type=int, default=cfg.epochs)
+    ap.add_argument("--lr", type=float, default=cfg.lr)
     ap.add_argument("--seed", type=int, default=0)
     a = ap.parse_args()
     print(json.dumps(train(a.data, a.out, epochs=a.epochs, lr=a.lr, seed=a.seed), ensure_ascii=False, indent=1))

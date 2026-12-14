@@ -49,11 +49,11 @@ class NeuralConfig:
 class DetectorConfig:
     """学习式时空频检测器（设计 §4）的默认超参。"""
 
-    epochs: int = 300
+    epochs: int = 200
     batch_size: int = 16
     lr: float = 1e-3
-    n_train: int = 720
-    n_val: int = 180
+    n_train: int = 1600
+    n_val: int = 400
     workers: int = 12
     seed: int = 11
     img_size: int = 96
