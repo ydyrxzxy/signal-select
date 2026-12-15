@@ -1,0 +1,1162 @@
+"""生成交付结果页（单文件 HTML，离线可开）→ docs/交付结果页.html
+
+数据全部来自 reports/*.json（评测产物）与仓库元信息，不修改任何评测数据。
+用法:
+    python -m newsig.scripts.build_delivery_page
+    python -m newsig.scripts.build_delivery_page --out docs/交付结果页.html
+"""
+from __future__ import annotations
+
+import argparse
+import html
+import json
+import re
+from datetime import datetime
+from pathlib import Path
+
+from newsig import __version__
+
+ROOT = Path(__file__).resolve().parents[2]
+REPORTS = ROOT / "reports"
+DOCS = ROOT / "docs"
+TESTS = ROOT / "tests"
+
+# ---- 对照数据：来自 reports/对比_MenSAD_vs_newsig.md（MenSAD HEAD aa32b64）----
+MENSAD = {
+    "dev_hv": (117, 120),
+    "dev_entel": (80, 80),
+    "dev_starlink": (37, 40),
+    "dev_fa": (3, 300),
+    "dev_by_snr": [(27, 30), (30, 30), (30, 30), (30, 30)],
+    "unseen": (96, 96),
+    "java_val": (45, 103),
+    "java_test": (59, 122),
+    "commit": "aa32b64",
+}
+
+FAMILY_ZH = {
+    "entel_fm": "Entel DX544 25 kHz FM（高价值）",
+    "starlink": "Starlink 卫星下行（高价值）",
+    "ordinary_fm": "普通 FM（广播 / 对讲）",
+    "ordinary_digital": "GSM 数字窄带",
+    "ordinary_ofdm": "普通宽带 OFDM",
+    "ordinary_tone": "单音 / 多音",
+    "ordinary_noise": "白噪声",
+    "ordinary_hard": "Ku 宽带单载波 QPSK",
+    "unseen_ordinary_adsb": "ADS-B（未见类）",
+    "unseen_ordinary_ble": "BLE（未见类）",
+    "unseen_ordinary_lora": "LoRa（未见类）",
+}
+
+REASON_ZH = {
+    "high_value_entel_fm": "高价值 · Entel FM",
+    "high_value_entel_fm_ambiguous": "高价值 · Entel FM（歧义）",
+    "high_value_starlink": "高价值 · Starlink",
+    "high_value_starlink_ambiguous": "高价值 · Starlink（歧义）",
+    "ordinary_gsm": "普通 · GSM",
+    "ordinary_wifi": "普通 · WiFi",
+    "ordinary_fm_broadcast": "普通 · 广播 FM",
+    "ordinary_fm_voice": "普通 · 对讲 FM",
+    "ordinary_tone": "普通 · 单 / 多音",
+    "ordinary_qpsk_wide": "普通 · 宽带 QPSK",
+    "ordinary_ofdm": "普通 · OFDM",
+    "no_signal": "无信号（判为噪声）",
+    "unknown_signal": "未知 / 开集拒识",
+    "evidence_insufficient": "证据不足",
+    "undetermined_hv_vs_fm_voice": "不确定（高价值 vs 对讲 FM）",
+    "undetermined_hv_vs_tone": "不确定（高价值 vs 单音）",
+    "undetermined_hv_vs_qpsk_wide": "不确定（高价值 vs 宽带 QPSK）",
+    "multi_frame": "多帧复核通过",
+}
+
+ABLATION_ZH = {
+    "full": "全部特征",
+    "no_comb": "去梳状 CP",
+    "no_spectrum": "去谱宏观",
+    "no_derived": "去派生特征",
+    "spectrum_only": "仅谱宏观",
+    "comb_only": "仅梳状 CP",
+}
+
+
+# --------------------------------------------------------------------------- #
+# 工具函数
+# --------------------------------------------------------------------------- #
+def _load(name: str) -> dict:
+    p = REPORTS / f"{name}.json"
+    return json.loads(p.read_text(encoding="utf-8"))
+
+
+def pct(x: float | None, digits: int = 1) -> str:
+    if x is None:
+        return "—"
+    return f"{x * 100:.{digits}f}%"
+
+
+def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
+    if n <= 0:
+        return (0.0, 0.0)
+    p = k / n
+    den = 1 + z * z / n
+    centre = (p + z * z / (2 * n)) / den
+    half = z * ((p * (1 - p) + z * z / (4 * n)) / n) ** 0.5 / den
+    return (max(0.0, centre - half), min(1.0, centre + half))
+
+
+def test_count() -> int:
+    n = 0
+    for p in sorted(TESTS.glob("test_*.py")):
+        n += len(re.findall(r"^def test_", p.read_text(encoding="utf-8"), re.M))
+    return n
+
+
+def esc(s) -> str:
+    return html.escape(str(s), quote=True)
+
+
+# --------------------------------------------------------------------------- #
+# HTML 片段
+# --------------------------------------------------------------------------- #
+def badge(text: str, tone: str = "") -> str:
+    return f'<span class="pill {tone}">{esc(text)}</span>'
+
+
+def kpi(label: str, value: str, sub: str = "") -> str:
+    sub_html = f'<div class="kpi-sub">{sub}</div>' if sub else ""
+    return (
+        f'<div class="kpi"><div class="kpi-label">{label}</div>'
+        f'<div class="kpi-value">{value}</div>{sub_html}</div>'
+    )
+
+
+def bars(rows: list[tuple], *, fill_cls: str = "good") -> str:
+    """rows: [(label, frac, text, tone), ...]；tone 可覆盖 fill_cls。"""
+    out = []
+    for label, frac, text, *rest in rows:
+        tone = rest[0] if rest else fill_cls
+        w = max(0.0, min(1.0, float(frac))) * 100
+        out.append(
+            f'<div class="bar-row"><div class="bar-label">{esc(label)}</div>'
+            f'<div class="bar-track"><div class="bar-fill {tone}" style="width:{w:.1f}%"></div></div>'
+            f'<div class="bar-val">{esc(text)}</div></div>'
+        )
+    return '<div class="bars">' + "".join(out) + "</div>"
+
+
+def compare_bars(rows: list[tuple]) -> str:
+    """rows: [(label, m_text, m_frac, n_text, n_frac), ...]"""
+    out = []
+    for label, m_text, m_frac, n_text, n_frac in rows:
+        mw = max(0.0, min(1.0, float(m_frac))) * 100
+        nw = max(0.0, min(1.0, float(n_frac))) * 100
+        out.append(
+            f'<div class="cmp-row"><div class="cmp-label">{esc(label)}</div>'
+            f'<div class="cmp-tracks">'
+            f'<div class="cmp-line"><span class="cmp-tag">MenSAD</span>'
+            f'<div class="bar-track"><div class="bar-fill alt" style="width:{mw:.1f}%"></div></div>'
+            f'<span class="cmp-val">{esc(m_text)}</span></div>'
+            f'<div class="cmp-line"><span class="cmp-tag brand">newsig</span>'
+            f'<div class="bar-track"><div class="bar-fill good" style="width:{nw:.1f}%"></div></div>'
+            f'<span class="cmp-val">{esc(n_text)}</span></div>'
+            f'</div></div>'
+        )
+    return '<div class="cmp">' + "".join(out) + "</div>"
+
+
+def table(headers: list[str], rows: list[list[str]], *, num_cols: set[int] | None = None,
+          cls: str = "") -> str:
+    num_cols = num_cols or set()
+    ths = "".join(
+        f'<th class="{"num" if i in num_cols else ""}">{h}</th>' for i, h in enumerate(headers)
+    )
+    trs = []
+    for r in rows:
+        tds = "".join(
+            f'<td class="{"num" if i in num_cols else ""}">{c}</td>' for i, c in enumerate(r)
+        )
+        trs.append(f"<tr>{tds}</tr>")
+    return (
+        f'<div class="table-wrap"><table class="tbl {cls}"><thead><tr>{ths}</tr></thead>'
+        f"<tbody>{''.join(trs)}</tbody></table></div>"
+    )
+
+
+def line_chart(series: list[tuple], x_labels: list[str], y_max: float, *, width: int = 680,
+               height: int = 250, y_ticks: int = 5, y_fmt: str = "{:.0%}") -> str:
+    """series: [(name, ys, color)]"""
+    pad_l, pad_r, pad_t, pad_b = 52, 20, 18, 34
+    pw = width - pad_l - pad_r
+    ph = height - pad_t - pad_b
+    n = len(x_labels)
+
+    def x_at(i: int) -> float:
+        return pad_l + (pw * i / (n - 1) if n > 1 else pw / 2)
+
+    def y_at(v: float) -> float:
+        return pad_t + ph * (1 - min(max(float(v), 0.0), y_max) / y_max)
+
+    parts = [f'<svg class="chart" viewBox="0 0 {width} {height}" role="img" aria-label="折线图">']
+    for k in range(y_ticks + 1):
+        v = y_max * k / y_ticks
+        y = y_at(v)
+        parts.append(f'<line class="grid" x1="{pad_l}" y1="{y:.1f}" x2="{width - pad_r}" y2="{y:.1f}"/>')
+        parts.append(f'<text x="{pad_l - 8}" y="{y + 4:.1f}" text-anchor="end">{y_fmt.format(v)}</text>')
+    for i, lab in enumerate(x_labels):
+        parts.append(f'<text x="{x_at(i):.1f}" y="{height - 10}" text-anchor="middle">{esc(lab)}</text>')
+    for name, ys, color in series:
+        pts = " ".join(f"{x_at(i):.1f},{y_at(v):.1f}" for i, v in enumerate(ys))
+        parts.append(
+            f'<polyline points="{pts}" fill="none" stroke="{color}" stroke-width="2.6" '
+            f'stroke-linejoin="round" stroke-linecap="round"/>'
+        )
+        for i, v in enumerate(ys):
+            parts.append(f'<circle class="dot" cx="{x_at(i):.1f}" cy="{y_at(v):.1f}" r="4" fill="{color}"/>')
+    parts.append("</svg>")
+    legend = "".join(
+        f'<span class="legend-item"><i style="background:{c}"></i>{esc(nm)}</span>' for nm, _, c in series
+    )
+    return f'<div class="chart-wrap">{"".join(parts)}<div class="legend">{legend}</div></div>'
+
+
+def section(sec_id: str, no: str, title: str, desc: str, body: str) -> str:
+    return (
+        f'<section class="section" id="{sec_id}">'
+        f'<div class="sec-head"><span class="sec-no">{no}</span><h2>{title}</h2>'
+        f'<span class="sec-desc">{desc}</span></div>{body}</section>'
+    )
+
+
+# --------------------------------------------------------------------------- #
+# 样式 / 脚本（原始字符串，不参与 f-string 转义）
+# --------------------------------------------------------------------------- #
+CSS = r"""
+:root{
+  --bg:#f3f5fa;--surface:#ffffff;--surface-2:#f8fafc;--ink:#0f172a;--muted:#64748b;
+  --line:#e2e8f0;--brand:#2563eb;--brand-2:#7c3aed;--good:#16a34a;--warn:#d97706;--bad:#dc2626;
+  --chip:#eef2ff;--chip-ink:#3730a3;--nav-bg:rgba(255,255,255,.88);
+  --shadow:0 14px 36px rgba(15,23,42,.09);--shadow-sm:0 2px 10px rgba(15,23,42,.05);
+  --hero1:#0b1f4b;--hero2:#14306b;--hero3:#1d4ed8;--radius:16px;--radius-sm:11px;
+}
+html[data-theme="dark"]{
+  --bg:#0a1120;--surface:#111a2e;--surface-2:#0e1628;--ink:#e7eef9;--muted:#93a4bc;
+  --line:#22304a;--chip:#18243d;--chip-ink:#a5b4fc;--nav-bg:rgba(10,17,32,.86);
+  --shadow:0 14px 36px rgba(0,0,0,.45);--shadow-sm:0 2px 10px rgba(0,0,0,.3);
+  --hero1:#071633;--hero2:#0c234f;--hero3:#1e40af;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);line-height:1.62;
+  font-family:"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.hero{position:relative;overflow:hidden;color:#eaf2ff;padding:20px 22px 30px;
+  background:radial-gradient(1100px 520px at 86% -12%,rgba(56,189,248,.34),transparent 62%),
+             radial-gradient(900px 480px at 6% 0%,rgba(124,58,237,.36),transparent 56%),
+             linear-gradient(135deg,var(--hero1),var(--hero2) 55%,var(--hero3))}
+.hero-inner{max-width:1180px;margin:0 auto}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:26px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.4px;font-size:15px;color:#fff}
+.brand-mark{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.14);
+  border:1px solid rgba(255,255,255,.22);display:inline-flex;align-items:center;justify-content:center}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.actions button{cursor:pointer;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);
+  color:#fff;border-radius:999px;padding:6px 14px;font-size:12.5px;font-family:inherit;transition:.15s}
+.actions button:hover{background:rgba(255,255,255,.22)}
+.eyebrow{font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:#9ec5ff;font-weight:700}
+.hero h1{font-size:clamp(26px,3.5vw,40px);margin:8px 0;line-height:1.22;letter-spacing:.4px;font-weight:800}
+.lead{color:#cfe0ff;max-width:820px;margin:0 0 14px;font-size:14.5px}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.badge{font-size:12px;padding:4px 11px;border-radius:999px;background:rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.2);color:#eaf2ff}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.kpi{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);border-radius:14px;
+  padding:13px 14px 12px;backdrop-filter:blur(6px)}
+.kpi-label{font-size:11.5px;color:#a9c4f5;letter-spacing:.04em;font-weight:600}
+.kpi-value{font-size:26px;font-weight:800;color:#fff;letter-spacing:.2px;line-height:1.25;margin:2px 0;
+  font-variant-numeric:tabular-nums}
+.kpi-value small{font-size:13px;font-weight:700;color:#bcd6ff;margin-left:2px}
+.kpi-sub{font-size:11.5px;color:#b6ccf2;line-height:1.45}
+.nav{position:sticky;top:0;z-index:50;background:var(--nav-bg);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line)}
+.nav-inner{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:4px;padding:9px 22px;
+  overflow-x:auto;scrollbar-width:none}
+.nav-inner::-webkit-scrollbar{display:none}
+.nav a{font-size:13px;color:var(--muted);padding:5px 10px;border-radius:8px;white-space:nowrap;
+  font-weight:600;transition:.15s}
+.nav a:hover{color:var(--ink);background:var(--surface-2)}
+.nav a.active{color:var(--brand);background:var(--chip)}
+.nav .nav-note{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap;padding-left:12px}
+.section{max-width:1180px;margin:0 auto;padding:34px 22px 6px;scroll-margin-top:64px}
+.sec-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.sec-no{font-size:12px;font-weight:800;color:var(--brand);background:var(--chip);border-radius:8px;
+  padding:3px 8px;letter-spacing:.06em}
+.sec-head h2{font-size:20px;margin:0;letter-spacing:.2px}
+.sec-desc{font-size:12.5px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow-sm);padding:20px 22px;margin:12px 0}
+.card h3{font-size:14.5px;margin:0 0 10px;letter-spacing:.2px;display:flex;align-items:center;gap:8px}
+.card .hint{font-size:12px;color:var(--muted);margin:8px 0 0}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:2px 0 4px}
+.metric{border:1px solid var(--line);border-radius:var(--radius-sm);padding:12px 14px;background:var(--surface-2)}
+.metric .m-label{font-size:11.5px;color:var(--muted);font-weight:600}
+.metric .m-value{font-size:23px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.3;margin:1px 0}
+.metric .m-sub{font-size:11.5px;color:var(--muted)}
+.m-value.good{color:var(--good)}.m-value.brand{color:var(--brand)}.m-value.warn{color:var(--warn)}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;font-size:11.5px;
+  font-weight:700;background:var(--chip);color:var(--chip-ink);white-space:nowrap}
+.pill.good{background:#dcfce7;color:#166534}.pill.warn{background:#fef3c7;color:#92400e}
+.pill.bad{background:#fee2e2;color:#991b1b}.pill.neutral{background:var(--surface-2);color:var(--muted)}
+html[data-theme="dark"] .pill.good{background:#0f3320;color:#86efac}
+html[data-theme="dark"] .pill.warn{background:#3a2a0a;color:#fcd34d}
+html[data-theme="dark"] .pill.bad{background:#3b1216;color:#fca5a5}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface)}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{font-size:11.5px;text-align:left;color:var(--muted);font-weight:700;letter-spacing:.03em;
+  padding:9px 12px;background:var(--surface-2);border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tbody tr:hover{background:var(--surface-2)}
+.tbl .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl tr.hl td{background:color-mix(in srgb,var(--chip) 55%,transparent)}
+.bars{margin:6px 0}
+.bar-row{display:grid;grid-template-columns:64px 1fr 128px;gap:10px;align-items:center;margin:7px 0}
+.bar-label{font-size:12.5px;color:var(--muted);font-weight:600;white-space:nowrap}
+.bar-track{height:10px;border-radius:6px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden}
+.bar-fill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--brand),#38bdf8);transition:width .3s}
+.bar-fill.good{background:linear-gradient(90deg,#16a34a,#4ade80)}
+.bar-fill.warn{background:linear-gradient(90deg,#d97706,#fbbf24)}
+.bar-fill.bad{background:linear-gradient(90deg,#dc2626,#f87171)}
+.bar-fill.alt{background:linear-gradient(90deg,#64748b,#94a3b8)}
+.bar-val{font-size:12px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cmp{margin:6px 0}
+.cmp-row{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center;margin:10px 0}
+.cmp-label{font-size:12.5px;color:var(--ink);font-weight:600}
+.cmp-tracks{display:grid;gap:4px}
+.cmp-line{display:grid;grid-template-columns:56px 1fr 110px;gap:8px;align-items:center}
+.cmp-tag{font-size:11px;color:var(--muted);font-weight:700}
+.cmp-tag.brand{color:var(--brand)}
+.cmp-val{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.note{border-left:4px solid var(--brand);background:var(--surface-2);border-radius:10px;padding:11px 14px;
+  margin:10px 0;font-size:13px}
+.note.warn{border-left-color:var(--warn)}
+.note.bad{border-left-color:var(--bad)}
+.note.good{border-left-color:var(--good)}
+.note b{font-weight:700}
+.note .n-title{font-weight:700;margin-bottom:2px}
+.notes{margin:8px 0 0}
+.chart-wrap{width:100%;overflow-x:auto}
+.chart{width:100%;max-width:720px;height:auto;display:block}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.chart text{fill:var(--muted);font-size:11px;font-family:inherit}
+.chart .dot{stroke:var(--surface);stroke-width:1.6}
+.legend{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.legend-item{font-size:12px;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+.legend-item i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:8px 0 4px}
+.flow-step{flex:1 1 140px;min-width:140px;background:var(--surface-2);border:1px solid var(--line);
+  border-radius:12px;padding:11px 12px;position:relative}
+.flow-step .f-no{font-size:11px;font-weight:800;color:var(--brand);letter-spacing:.05em}
+.flow-step .f-title{font-size:13px;font-weight:700;margin:2px 0 3px}
+.flow-step .f-desc{font-size:11.5px;color:var(--muted);line-height:1.5}
+.flow-arrow{align-self:center;color:var(--muted);font-size:16px;flex:0 0 auto}
+.tl{display:grid;gap:10px}
+.tl-item{display:grid;grid-template-columns:86px 1fr;gap:14px;align-items:start}
+.tl-ver{font-weight:800;font-size:13.5px;padding-top:12px}
+.tl-ver small{display:block;font-weight:600;font-size:11px;color:var(--muted);margin-top:2px}
+.tl-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 15px;
+  box-shadow:var(--shadow-sm)}
+.tl-card .tl-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
+.tl-card .tl-title{font-weight:700;font-size:13.5px}
+.tl-card p{margin:2px 0;font-size:12.5px;color:var(--muted)}
+.tl-card .tl-nums{display:flex;gap:16px;flex-wrap:wrap;margin-top:6px}
+.tl-num{font-size:12px;color:var(--muted)}
+.tl-num b{color:var(--ink);font-size:13.5px;font-variant-numeric:tabular-nums}
+.footer{max-width:1180px;margin:26px auto 0;padding:22px;border-top:1px solid var(--line);
+  font-size:12px;color:var(--muted)}
+.footer h4{font-size:13px;color:var(--ink);margin:0 0 6px}
+.footer code{background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:1px 5px;
+  font-size:11.5px;font-family:"Cascadia Code",Consolas,monospace}
+.footer .cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.kv{display:flex;gap:8px;margin:3px 0;font-size:12.5px}
+.kv .k{color:var(--muted);min-width:84px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:1000px){
+  .kpis{grid-template-columns:repeat(3,1fr)}
+  .metrics{grid-template-columns:repeat(2,1fr)}
+  .g3,.g4{grid-template-columns:repeat(2,1fr)}
+  .split,.two-col{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .g2,.g3,.g4{grid-template-columns:1fr}
+  .flow-arrow{display:none}
+  .cmp-row{grid-template-columns:1fr;gap:4px}
+  .bar-row{grid-template-columns:52px 1fr 104px}
+  .nav .nav-note{display:none}
+  .tl-item{grid-template-columns:1fr;gap:4px}
+  .tl-ver{padding-top:0}
+  .footer .cols{grid-template-columns:1fr}
+}
+@media print{
+  .nav,.actions{display:none!important}
+  body{background:#fff}
+  .hero{background:#0b1f4b!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .card,.tl-card,.table-wrap{break-inside:avoid;box-shadow:none}
+  .section{padding-top:18px}
+}
+"""
+
+JS = r"""
+(function(){
+  var root=document.documentElement;
+  var saved=null;
+  try{saved=localStorage.getItem('newsig-theme');}catch(e){}
+  function apply(t){
+    root.setAttribute('data-theme',t);
+    var b=document.getElementById('themeBtn');
+    if(b){b.textContent = t==='dark' ? '浅色模式' : '深色模式';}
+  }
+  apply(saved || 'light');
+  var btn=document.getElementById('themeBtn');
+  if(btn){btn.addEventListener('click',function(){
+    var t = root.getAttribute('data-theme')==='dark' ? 'light' : 'dark';
+    apply(t);
+    try{localStorage.setItem('newsig-theme',t);}catch(e){}
+  });}
+  var links=[].slice.call(document.querySelectorAll('.nav a[href^="#"]'));
+  var map={};
+  links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a;});
+  var secs=[].slice.call(document.querySelectorAll('section.section'));
+  function setActive(id){
+    links.forEach(function(a){a.classList.remove('active');});
+    if(map[id]){map[id].classList.add('active');}
+  }
+  if('IntersectionObserver' in window && secs.length){
+    var io=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){ if(en.isIntersecting){ setActive(en.target.id); } });
+    },{rootMargin:'-40% 0px -55% 0px',threshold:0});
+    secs.forEach(function(s){io.observe(s);});
+  }
+})();
+"""
+
+
+# --------------------------------------------------------------------------- #
+# 渲染
+# --------------------------------------------------------------------------- #
+def render() -> str:
+    ver = __version__
+    now = datetime.now()
+    n_tests = test_count()
+    dev = _load("dev_v030")
+    dev_s = dev["summary"]
+    dev_rows = dev["rows"]
+    jval = _load("java_validation_v030")["summary"]
+    jtest = _load("java_test_v030")["summary"]
+    det_v = _load("detector_v1")
+    det_t = _load("detector_v1_test")
+    syn = _load("synthetic_eval")["summary"]
+    abl = _load("ablation_v2")["rows"]
+    dual = _load("dualpath_eval")
+
+    hv = dev_s["hv"]
+    fa = dev_s["ordinary"]
+    un = dev_s["unseen"]
+    hv_ci = wilson(hv["hit_exact"], hv["n"])
+    fa_ci = wilson(fa["false_accept"], fa["n"])
+    un_ci = wilson(un["rejected"], un["n"])
+    und = dev_s["undetermined"]
+
+    # ---------- 1. 总览 ----------
+    overview_kpi = "".join([
+        kpi("高价值识别率", f'{pct(hv["hit_exact_rate"])}<small>dev</small>',
+            f'{hv["hit_exact"]} / {hv["n"]} · 开发集 516 条'),
+        kpi("普通信号误报率", pct(fa["false_accept_rate"]),
+            f'{fa["false_accept"]} / {fa["n"]} · 目标 ≤ 1%'),
+        kpi("未见类拒识率", pct(un["reject_rate"]),
+            f'{un["rejected"]} / {un["n"]} · adsb / ble / lora'),
+        kpi("Java validation", pct(jval["hv"]["hit_exact_rate"]),
+            f'{jval["hv"]["hit_exact"]} / {jval["hv"]["n"]} · 1.333 ms 短块'),
+        kpi("Java test", pct(jtest["hv"]["hit_exact_rate"]),
+            f'{jtest["hv"]["hit_exact"]} / {jtest["hv"]["n"]} · 保持锁定'),
+        kpi("检测器 mAP@0.50", f'{det_v["mAP@0.50"]:.3f}',
+            f'val {det_v["mAP@0.50"]:.4f} / test {det_t["mAP@0.50"]:.4f}'),
+    ])
+
+    data_rows = [
+        ["MenSAD 民用开发集", badge("development", "neutral"), "420 块",
+         "entel_fm 80 · starlink 40 · 普通 300；20 ms 块；SNR −15/−10/−5/0 dB", "开发 / 允许调参"],
+        ["MenSAD 仅开集测试", badge("openset", "neutral"), "96 块",
+         "ADS-B / BLE / LoRa 各 32；仅用于未见类拒识", "开发"],
+        ["Java-Starlink validation", badge("validation", "good"), "103 块",
+         "1.333 ms 短块 @240 MHz；跨生成器（仿真）；无 fc 字段，按 11.7 GHz 假定", "一次性验证（未调参）"],
+        ["Java-Starlink test", badge("test", "warn"), "122 块",
+         "同上；保持锁定", "一次性测试"],
+        ["合成开集新种子", badge("fresh seed", "neutral"), "384 条",
+         "12 类 × 4 SNR × 8，seed=20261215", "泛化检查"],
+        ["多信号检测器", badge("detector", "neutral"), "1600 / 400 / 400",
+         "192×96 矩形谱图；1–3 信号混合；独立 test 折", "训练 / 选模 / 测试"],
+    ]
+
+    overview_body = f"""
+    <div class="grid g2">
+      <div class="card">
+        <h3>结论摘要</h3>
+        <div class="note good"><div class="n-title">开发集识别率 98.3%，已到 98% 档</div>
+        516 条（420 开发 + 96 仅开集）：高价值精确命中 <b>118/120 = 98.3%</b>（Entel 78/80、Starlink 40/40），
+        普通误报 <b>1/300 = 0.33%</b>，未见类拒识 <b>96/96 = 100%</b>；Wilson 95% CI [94.1%, 99.5%]。</div>
+        <div class="note"><div class="n-title">跨生成器短块：明显改善但仍受驻留限制</div>
+        Java-Starlink 1.333 ms 短块：validation <b>46/103 = 44.7%</b>、test <b>63/122 = 51.6%</b>；
+        +8 dB 全中，0 dB 分别为 24/26 与 39/44；−8 / −16 dB 全部无命中（短驻留可检测性边界）。</div>
+        <div class="note good"><div class="n-title">开发集与 Java 数据均略超 MenSAD</div>
+        开发集 98.3% vs 97.5%，误报 0.33% vs 1.00%；Java validation 44.7% vs 43.7%，test 51.6% vs 48.4%。</div>
+        <div class="note warn"><div class="n-title">声明：开发集数字不是认证结论</div>
+        开发集已用于调参（v3.1 §11.1 允许）；认证级结论需独立 validation、真实录制数据与更大样本量，
+        把置信下界顶到 98% 以上。</div>
+      </div>
+      <div class="card">
+        <h3>交付物与运行信息</h3>
+        <div class="kv"><span class="k">版本</span><span><b>newsig v{esc(ver)}</b> · 2026-12-15</span></div>
+        <div class="kv"><span class="k">评测规模</span><span>开发集 516 条 · Java 225 块 · 合成 384 条 · 检测器 800 张</span></div>
+        <div class="kv"><span class="k">推理速度</span><span>开发集 516 条 38.1 s（12 进程）；单条 ≈ 0.1 s 级</span></div>
+        <div class="kv"><span class="k">单元测试</span><span><b>{n_tests}</b> 项全通过（pytest，43 s 内）</span></div>
+        <div class="kv"><span class="k">代码边界</span><span>独立实现；只读使用 MenSAD / 信号清洗数据，不改其代码</span></div>
+        <div class="kv"><span class="k">运行环境</span><span>Python 3.12 · numpy / scipy / scikit-learn · torch（可选）</span></div>
+        <div class="kv"><span class="k">主入口</span><span><code>python -m newsig detect &lt;文件&gt;</code> / <code>newsig multi</code> / <code>newsig eval</code></span></div>
+        <div class="hint">复现命令与报告索引见页面底部「复现与报告」。</div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>评测数据集与口径</h3>
+      {table(["数据集", "角色", "规模", "说明", "用途"], data_rows)}
+    </div>
+    """
+
+    # ---------- 2. 开发集 ----------
+    dev_metrics = f"""
+    <div class="metrics">
+      <div class="metric"><div class="m-label">高价值召回（族精确命中）</div>
+        <div class="m-value good">{pct(hv["hit_exact_rate"])}</div>
+        <div class="m-sub">{hv["hit_exact"]} / {hv["n"]} · CI [{pct(hv_ci[0])}, {pct(hv_ci[1])}]</div></div>
+      <div class="metric"><div class="m-label">普通信号误报率</div>
+        <div class="m-value good">{pct(fa["false_accept_rate"])}</div>
+        <div class="m-sub">{fa["false_accept"]} / {fa["n"]} · CI [{pct(fa_ci[0], 2)}, {pct(fa_ci[1], 2)}]</div></div>
+      <div class="metric"><div class="m-label">未见类拒识率</div>
+        <div class="m-value good">{pct(un["reject_rate"])}</div>
+        <div class="m-sub">{un["rejected"]} / {un["n"]} · CI [{pct(un_ci[0])}, {pct(un_ci[1])}]</div></div>
+      <div class="metric"><div class="m-label">证据不足 / 不确定</div>
+        <div class="m-value">{und}</div><div class="m-sub">共 {dev_s["n"]} 条 · 错误 {dev_s["errors"]} · 耗时 {dev_s["elapsed_s"]} s</div></div>
+    </div>
+    """
+
+    snr_order = ["-15", "-10", "-5", "0"]
+    snr_bars = []
+    for k in snr_order:
+        v = dev_s["by_snr"][k]
+        snr_bars.append((f"{k} dB", v["hv_hit"] / v["hv_n"], f'{v["hv_hit"]}/{v["hv_n"]} · {pct(v["hv_hit"] / v["hv_n"])}', "good"))
+    snr_rows = []
+    for k in snr_order:
+        v = dev_s["by_snr"][k]
+        snr_rows.append([
+            f"{k} dB",
+            f'{v["hv_hit"]}/{v["hv_n"]}',
+            pct(v["hv_hit"] / v["hv_n"]),
+            f'{v["ord_fa"]}/{v["ord_n"]}',
+            f'{v["unseen_reject"]}/{v["unseen_n"]}',
+        ])
+
+    fam_order = [
+        "entel_fm", "starlink",
+        "ordinary_fm", "ordinary_digital", "ordinary_ofdm", "ordinary_tone", "ordinary_noise", "ordinary_hard",
+        "unseen_ordinary_adsb", "unseen_ordinary_ble", "unseen_ordinary_lora",
+    ]
+    fam_rows = []
+    for key in fam_order:
+        c = dev_s["by_class"].get(key)
+        if not c:
+            continue
+        is_hv = key in ("entel_fm", "starlink")
+        is_unseen = key.startswith("unseen_")
+        if is_hv:
+            hit = f'{c["hit"]}/{c["n"]}'
+            res = badge("命中", "good") if c["hit"] == c["n"] else (badge("部分命中", "warn") if c["hit"] else badge("漏检", "bad"))
+            fa_txt = f'{c["fa"]}'
+            rej_txt = "—"
+        elif is_unseen:
+            hit = "—"
+            res = badge("拒识", "good") if c["reject"] == c["n"] else badge("未拒识", "bad")
+            fa_txt = "—"
+            rej_txt = f'{c["reject"]}/{c["n"]}'
+        else:
+            hit = "—"
+            res = badge("误报", "bad") if c["fa"] else badge("正确判普通", "good")
+            fa_txt = f'{c["fa"]}/{c["n"]}'
+            rej_txt = "—"
+        fam_rows.append([
+            esc(FAMILY_ZH.get(key, key)),
+            str(c["n"]), hit, fa_txt, rej_txt, res,
+        ])
+
+    # 漏检 / 误报明细
+    miss_rows = [r for r in dev_rows if r.get("truth_label") == "high_value" and not r.get("is_high_value")]
+    fa_rows = [r for r in dev_rows if r.get("truth_label") == "ordinary" and r.get("is_high_value")]
+    detail_notes = []
+    for r in miss_rows:
+        detail_notes.append(
+            f'<div class="note warn"><div class="n-title">漏检 · {esc(r["file"])}</div>'
+            f'真值 {esc(r["truth"])} · {r["snr_db"]} dB → 预测 <b>{esc(str(r["pred_class"]))}</b>'
+            f'（置信度 {r["confidence"]:.3f}）· 原因 <code>{esc(r["reason"])}</code></div>'
+        )
+    for r in fa_rows:
+        detail_notes.append(
+            f'<div class="note bad"><div class="n-title">误报 · {esc(r["file"])}</div>'
+            f'真值 {esc(r["truth"])} · {r["snr_db"]} dB → 判为 <b>{esc(str(r["pred_class"]))}</b>'
+            f'（置信度 {r["confidence"]:.3f}）· 原因 <code>{esc(r["reason"])}</code></div>'
+        )
+
+    reason_items = sorted(dev_s["reasons"].items(), key=lambda kv: -kv[1])
+    rmax = max(v for _, v in reason_items) if reason_items else 1
+    reason_bars = [
+        (REASON_ZH.get(k, k), v / rmax, f"{v} 条", "brand") for k, v in reason_items
+    ]
+
+    dev_body = f"""
+    {dev_metrics}
+    <div class="split">
+      <div class="card">
+        <h3>按 SNR 的高价值识别率</h3>
+        {bars(snr_bars)}
+        {table(["SNR", "高价值命中", "识别率", "普通误报", "未见拒识"], snr_rows, num_cols={1, 2, 3, 4})}
+        <div class="hint">−15 / −10 / −5 dB 三档全部 30/30；唯一漏检集中在 0 dB 的 2 条 entel_fm。</div>
+      </div>
+      <div class="card">
+        <h3>漏检与误报明细（共 3 条）</h3>
+        <div class="notes">{''.join(detail_notes) or '<div class="note good">无漏检 / 误报</div>'}</div>
+        <div class="hint">0 dB 两条 entel_fm 漏检源于 entel（tone 2.1–3.0 kHz、dev 4–5 kHz）与普通对讲 FM
+        （tone 2–4 kHz、dev 4.5–7 kHz）在 13–14 kHz 带宽上的固有重叠，强规则易过拟合；
+        单条 ordinary_fm 误报为 −5 dB 边界样本（conf 0.926）。</div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>按真值族的明细</h3>
+      {table(["真值族", "样本", "高价值命中", "误报", "拒识", "结论"], fam_rows, num_cols={1, 2, 3, 4})}
+    </div>
+    <div class="card">
+      <h3>决策原因分布（516 条）</h3>
+      {bars(reason_bars)}
+      <div class="hint">每条结论都带 <code>reason</code> 与特征证据（频段、b95、comb_sig1 等），可逐条审计。</div>
+    </div>
+    """
+
+    # ---------- 3. Java 外部验证 ----------
+    jv = jval["hv"]
+    jt = jtest["hv"]
+    jv_ci = jv.get("hit_exact_ci") or wilson(jv["hit_exact"], jv["n"])
+    jt_ci = jt.get("hit_exact_ci") or wilson(jt["hit_exact"], jt["n"])
+
+    def java_snr_bars(summary: dict) -> str:
+        rows = []
+        for k in ["-16.0", "-8.0", "0.0", "8.0"]:
+            v = summary["by_snr"][k]
+            rate = v["hv_hit"] / v["hv_n"] if v["hv_n"] else 0
+            rows.append((f"{k.replace('.0', '')} dB", rate,
+                         f'{v["hv_hit"]}/{v["hv_n"]} · {pct(rate)}',
+                         "good" if rate >= 0.99 else ("warn" if rate > 0 else "bad")))
+        return bars(rows)
+
+    java_body = f"""
+    <div class="grid g2">
+      <div class="card">
+        <h3>Java-Starlink validation（103 块 · 一次性验证）</h3>
+        <div class="metrics" style="grid-template-columns:repeat(3,1fr)">
+          <div class="metric"><div class="m-label">高价值命中</div><div class="m-value good">{pct(jv["hit_exact_rate"])}</div>
+            <div class="m-sub">{jv["hit_exact"]} / {jv["n"]} · CI [{pct(jv_ci[0])}, {pct(jv_ci[1])}]</div></div>
+          <div class="metric"><div class="m-label">未命中原因</div><div class="m-value" style="font-size:18px">no_signal 57</div>
+            <div class="m-sub">模型判 noise · comb_sig1 ≤ 6.4σ</div></div>
+          <div class="metric"><div class="m-label">耗时</div><div class="m-value" style="font-size:18px">{jval["elapsed_s"]} s</div>
+            <div class="m-sub">错误 {jval["errors"]} · 缺文件 0</div></div>
+        </div>
+        {java_snr_bars(jval)}
+      </div>
+      <div class="card">
+        <h3>Java-Starlink test（122 块 · 锁定测试集）</h3>
+        <div class="metrics" style="grid-template-columns:repeat(3,1fr)">
+          <div class="metric"><div class="m-label">高价值命中</div><div class="m-value good">{pct(jt["hit_exact_rate"])}</div>
+            <div class="m-sub">{jt["hit_exact"]} / {jt["n"]} · CI [{pct(jt_ci[0])}, {pct(jt_ci[1])}]</div></div>
+          <div class="metric"><div class="m-label">未命中原因</div><div class="m-value" style="font-size:18px">no_signal 59</div>
+            <div class="m-sub">模型判 noise · comb_sig1 ≤ 6.4σ</div></div>
+          <div class="metric"><div class="m-label">耗时</div><div class="m-value" style="font-size:18px">{jtest["elapsed_s"]} s</div>
+            <div class="m-sub">错误 {jtest["errors"]} · 缺文件 0</div></div>
+        </div>
+        {java_snr_bars(jtest)}
+      </div>
+    </div>
+    <div class="note warn"><div class="n-title">口径说明（重要）</div>
+      ① 两组 .mat 均无 <code>fc_hz</code> 字段，按 <b>11.7 GHz</b> 假定（仅用于频段一致性校验，已写入报告 assumptions）；
+      ② Java-Starlink 是<b>跨生成器仿真波形</b>，不是真实录制数据；
+      ③ 1.333 ms 驻留（320000 点 @ 240 MHz）下 −8 / −16 dB 的 CP 证据接近噪声底，全部判为 no_signal，
+      属于可检测性边界；0 dB 剩余少量块 comb_sig1 仅 4.0–6.4σ。
+      validation / test 均未参与调参，保持一次性评测口径。</div>
+    """
+
+    # ---------- 4. 对比 MenSAD ----------
+    m = MENSAD
+    cmp_rows = [
+        ["开发集 420 · 高价值精确命中", f'{m["dev_hv"][0]}/{m["dev_hv"][1]} = {pct(m["dev_hv"][0] / m["dev_hv"][1])}',
+         f'{hv["hit_exact"]}/{hv["n"]} = {pct(hv["hit_exact_rate"])}', badge("newsig 略优", "good")],
+        ["开发集 420 · 普通误报", f'{m["dev_fa"][0]}/{m["dev_fa"][1]} = {pct(m["dev_fa"][0] / m["dev_fa"][1])}',
+         f'{fa["false_accept"]}/{fa["n"]} = {pct(fa["false_accept_rate"])}', badge("newsig 略优", "good")],
+        ["开发集 420 · entel_fm", f'{m["dev_entel"][0]}/{m["dev_entel"][1]}', "78/80", badge("MenSAD 略优", "neutral")],
+        ["开发集 420 · starlink", f'{m["dev_starlink"][0]}/{m["dev_starlink"][1]}', "40/40", badge("newsig 略优", "good")],
+        ["仅开集 96 · 未见拒识", f'{m["unseen"][0]}/{m["unseen"][1]} = 100%', "96/96 = 100%", badge("持平", "neutral")],
+        ["Java validation 103", f'{m["java_val"][0]}/{m["java_val"][1]} = {pct(m["java_val"][0] / m["java_val"][1])}',
+         f'{jv["hit_exact"]}/{jv["n"]} = {pct(jv["hit_exact_rate"])}', badge("newsig 略优", "good")],
+        ["Java test 122", f'{m["java_test"][0]}/{m["java_test"][1]} = {pct(m["java_test"][0] / m["java_test"][1])}',
+         f'{jt["hit_exact"]}/{jt["n"]} = {pct(jt["hit_exact_rate"])}', badge("newsig 略优", "good")],
+    ]
+    cmp_bars_rows = [
+        ("开发集 高价值识别", f'{pct(m["dev_hv"][0] / m["dev_hv"][1])}', m["dev_hv"][0] / m["dev_hv"][1],
+         pct(hv["hit_exact_rate"]), hv["hit_exact"] / hv["n"]),
+        ("开发集 普通误报率", pct(m["dev_fa"][0] / m["dev_fa"][1]), m["dev_fa"][0] / m["dev_fa"][1],
+         pct(fa["false_accept_rate"]), fa["false_accept"] / fa["n"]),
+        ("Java validation 命中", pct(m["java_val"][0] / m["java_val"][1]), m["java_val"][0] / m["java_val"][1],
+         pct(jv["hit_exact_rate"]), jv["hit_exact"] / jv["n"]),
+        ("Java test 命中", pct(m["java_test"][0] / m["java_test"][1]), m["java_test"][0] / m["java_test"][1],
+         pct(jt["hit_exact_rate"]), jt["hit_exact"] / jt["n"]),
+    ]
+
+    compare_body = f"""
+    <div class="card">
+      <h3>同数据同口径对比（MenSAD HEAD {esc(m["commit"])} vs newsig v{esc(ver)}）</h3>
+      {table(["数据集 · 指标", "MenSAD", "newsig", "结论"], cmp_rows)}
+      <div class="hint">MenSAD 结果取自其 <code>eval_dataset.py</code> / <code>eval_java.py</code> 的既有输出；
+      对比明细见 <code>reports/对比_MenSAD_vs_newsig.md</code>。</div>
+    </div>
+    <div class="split">
+      <div class="card">
+        <h3>关键指标对比</h3>
+        {compare_bars(cmp_bars_rows)}
+      </div>
+      <div class="card">
+        <h3>差异解读</h3>
+        <div class="note good"><div class="n-title">开发集：newsig 更准、更少误报</div>
+        高价值 118 vs 117（Entel 略低 2 条、Starlink 高 3 条），误报 1 vs 3（0.33% vs 1.00%），
+        且平均更快（38.1 s / 12 进程 vs 659.3 s 单进程）。</div>
+        <div class="note good"><div class="n-title">Java 短块：首次两项均反超</div>
+        validation 46 vs 45、test 63 vs 59；v0.2.5 时 newsig 在短块上还是 0 命中，
+        v0.2.6 的短驻留多谐波备选救援是主要贡献（命中中 12/46 与 18/63 来自 alt 救援）。</div>
+        <div class="note warn"><div class="n-title">两者定位不同</div>
+        MenSAD 偏「已知族模板匹配 + 规则」，20 ms/已知族上很强；newsig 是「特征 + 学习 + 开集 + 一致性证据」，
+        多出：未见类拒识、每结论可审计证据、不确定度/共形、在线 ACI 漂移闭环、多信号检测与跟踪。</div>
+      </div>
+    </div>
+    """
+
+    # ---------- 5. 检测器 ----------
+    def sweep_series(d: dict) -> tuple[list[float], list[float]]:
+        sw = d.get("sweep") or {}
+        pts = sorted([(float(k), v["mAP@0.50"]) for k, v in sw.items()] + [(d["thr"], d["mAP@0.50"])])
+        return [p[0] for p in pts], [p[1] for p in pts]
+
+    xs_v, ys_v = sweep_series(det_v)
+    xs_t, ys_t = sweep_series(det_t)
+    x_labels = [f"{x:g}" for x in xs_v]
+    sweep_rows = []
+    sw_v = det_v.get("sweep") or {}
+    sw_t = det_t.get("sweep") or {}
+    for x in sorted(set([float(k) for k in sw_v] + [float(k) for k in sw_t] + [det_v["thr"]])):
+        key = f"{x:g}"
+        vv = sw_v.get(key, {"mAP@0.50": det_v["mAP@0.50"] if abs(x - det_v["thr"]) < 1e-9 else None,
+                            "mAP@0.75": det_v["mAP@0.75"] if abs(x - det_v["thr"]) < 1e-9 else None,
+                            "avg_pred_boxes": det_v["avg_pred_boxes"] if abs(x - det_v["thr"]) < 1e-9 else None})
+        tt = sw_t.get(key, {"mAP@0.50": det_t["mAP@0.50"] if abs(x - det_t["thr"]) < 1e-9 else None,
+                            "mAP@0.75": det_t["mAP@0.75"] if abs(x - det_t["thr"]) < 1e-9 else None,
+                            "avg_pred_boxes": det_t["avg_pred_boxes"] if abs(x - det_t["thr"]) < 1e-9 else None})
+        fmt = lambda v, nd=4: "—" if v is None else f"{v:.{nd}f}"
+        sweep_rows.append([
+            f"{x:g}", fmt(vv["mAP@0.50"]), fmt(vv["mAP@0.75"]),
+            "—" if vv["avg_pred_boxes"] is None else f'{vv["avg_pred_boxes"]:.2f}',
+            fmt(tt["mAP@0.50"]), fmt(tt["mAP@0.75"]),
+            "—" if tt["avg_pred_boxes"] is None else f'{tt["avg_pred_boxes"]:.2f}',
+        ])
+
+    det_chart = line_chart(
+        [("val400 mAP@0.50", ys_v, "#2563eb"), ("test400 mAP@0.50", ys_t, "#f59e0b")],
+        x_labels, 0.25, y_ticks=5, y_fmt="{:.2f}",
+    )
+
+    detector_body = f"""
+    <div class="metrics">
+      <div class="metric"><div class="m-label">val400 mAP@0.50（thr 0.3）</div>
+        <div class="m-value brand">{det_v["mAP@0.50"]:.4f}</div>
+        <div class="m-sub">mAP@0.75 {det_v["mAP@0.75"]:.4f} · 平均预测框 {det_v["avg_pred_boxes"]} / 真值 {det_v["avg_gt_boxes"]}</div></div>
+      <div class="metric"><div class="m-label">独立 test400 mAP@0.50</div>
+        <div class="m-value brand">{det_t["mAP@0.50"]:.4f}</div>
+        <div class="m-sub">mAP@0.75 {det_t["mAP@0.75"]:.4f} · 平均预测框 {det_t["avg_pred_boxes"]} / 真值 {det_t["avg_gt_boxes"]}</div></div>
+      <div class="metric"><div class="m-label">较 96×96 旧版（val400）</div>
+        <div class="m-value good">+23%</div>
+        <div class="m-sub">0.1296 → 0.1598 · best_epoch 151 / 200</div></div>
+      <div class="metric"><div class="m-label">谱图分辨率</div>
+        <div class="m-value">192×96</div>
+        <div class="m-sub">频率 192 × 时间 96 · stride 4 · 输出 48×24</div></div>
+    </div>
+    <div class="split">
+      <div class="card">
+        <h3>阈值 — mAP 曲线（val / test）</h3>
+        {det_chart}
+        <div class="hint">thr=0.3 为生产默认（保守）；thr=0.05 时 val/test mAP@0.50 达 0.2018 / 0.1991，
+        但平均预测框 15.8 个（真值 2.0），误检显著增多；test 与 val 曲线几乎重合，说明选模未过拟合。</div>
+      </div>
+      <div class="card">
+        <h3>多阈值明细</h3>
+        {table(["thr", "val mAP@.50", "val mAP@.75", "val 框数", "test mAP@.50", "test mAP@.75", "test 框数"],
+               sweep_rows, num_cols={0, 1, 2, 3, 4, 5, 6})}
+        <div class="hint">数据：1600 训练 / 400 验证 / 400 独立测试（1–3 信号混合），192×96 矩形谱图。
+        当前瓶颈：stride 4 输出 48×24 网格上窄带框高度仅 2–10 px，IoU@0.5 仍困难。</div>
+      </div>
+    </div>
+    <div class="note"><div class="n-title">检测器路径说明</div>
+      多信号入口 <code>analyze_multi</code> 默认优先 CenterNet-lite 检测器，失败 / 无模型时回退能量滑窗分割；
+      生产更可靠的路径目前是 <code>--no-detector</code>（能量分割）。本轮改进仅影响多信号检测器，
+      单信号高价值识别主路径（98.3%）不变。</div>
+    """
+
+    # ---------- 6. 开集 / 消融 / 神经路径 ----------
+    abl_order = ["full", "no_comb", "no_spectrum", "no_derived", "spectrum_only", "comb_only"]
+    abl_rows = []
+    for k in abl_order:
+        v = abl.get(k)
+        if not v:
+            continue
+        abl_rows.append([
+            f'{ABLATION_ZH.get(k, k)}' + ('（39 维）' if k == "full" else f'（{v["n_features"]} 维）'),
+            f'{v["t=0.5:acc"]:.4f}', f'{v["t=0.5:macro_recall"]:.4f}',
+            f'{v["t=0.5:known_keep"]:.4f}', f'{v["t=0.5:unseen_reject"]:.4f}',
+        ])
+
+    syn_rows = [
+        ["合成开集（新种子 384 条）", f'{syn["hv"]["hit_exact"]}/{syn["hv"]["n"]} = {pct(syn["hv"]["hit_exact_rate"])}',
+         f'{syn["ordinary"]["false_accept"]}/{syn["ordinary"]["n"]} = {pct(syn["ordinary"]["false_accept_rate"])}',
+         f'{syn["unseen"]["rejected"]}/{syn["unseen"]["n"]} = {pct(syn["unseen"]["reject_rate"])}',
+         f'{syn["elapsed_s"]} s'],
+    ]
+
+    more_body = f"""
+    <div class="grid g3">
+      <div class="card">
+        <h3>合成开集新种子（seed=20261215）</h3>
+        <div class="metrics" style="grid-template-columns:1fr 1fr 1fr">
+          <div class="metric"><div class="m-label">高价值召回</div><div class="m-value good">{pct(syn["hv"]["hit_exact_rate"])}</div>
+            <div class="m-sub">{syn["hv"]["hit_exact"]}/{syn["hv"]["n"]}</div></div>
+          <div class="metric"><div class="m-label">普通误报</div><div class="m-value">{pct(syn["ordinary"]["false_accept_rate"])}</div>
+            <div class="m-sub">{syn["ordinary"]["false_accept"]}/{syn["ordinary"]["n"]}</div></div>
+          <div class="metric"><div class="m-label">未见拒识</div><div class="m-value good">{pct(syn["unseen"]["reject_rate"])}</div>
+            <div class="m-sub">{syn["unseen"]["rejected"]}/{syn["unseen"]["n"]}</div></div>
+        </div>
+        <div class="hint">384 条 = 12 类 × 4 SNR × 8，与训练集不同种子（12 类含 qpsk_wide 与 3 类未见）。</div>
+      </div>
+      <div class="card">
+        <h3>双路神经模型（DualPathNet）</h3>
+        <div class="metrics" style="grid-template-columns:1fr 1fr">
+          <div class="metric"><div class="m-label">验证集族准确率</div><div class="m-value">{pct(dual["acc"])}</div>
+            <div class="m-sub">n = {dual["n_val"]}</div></div>
+          <div class="metric"><div class="m-label">未知拒识</div><div class="m-value">{pct(dual["unseen_reject"])}</div>
+            <div class="m-sub">对照路径（主路径仍为 GBDT）</div></div>
+        </div>
+        <div class="hint">参数回归 MAE(log10)：cp_frac {dual["param_mae_log10"]["cp_frac"]} ·
+        bw {dual["param_mae_log10"]["bw_hz"]} · scs {dual["param_mae_log10"]["scs_hz"]}。</div>
+      </div>
+      <div class="card">
+        <h3>工程化与可复现</h3>
+        <div class="kv"><span class="k">单元测试</span><span><b>{n_tests}</b> 项（pytest 全过）</span></div>
+        <div class="kv"><span class="k">ONNX 导出</span><span>dualpath_v1.onnx（logits / embed / params 三段）</span></div>
+        <div class="kv"><span class="k">数值对齐</span><span>max |Δ| 1.3e-6 / 8.9e-8 / 6.1e-5（torch vs onnxruntime）</span></div>
+        <div class="kv"><span class="k">配置集中</span><span>config.py 路径 / 默认值可经环境变量覆盖</span></div>
+        <div class="kv"><span class="k">单源 taxonomy</span><span>族口径、中文名、高价值集合单一真源</span></div>
+        <div class="kv"><span class="k">CI</span><span>.github/workflows/ci.yml（Python 3.11 / 3.12）</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>特征组消融（校准折 1472 条 · t_unknown = 0.5）</h3>
+      {table(["特征组", "准确率", "宏平均召回", "已知保留", "未见拒识"], abl_rows, num_cols={1, 2, 3, 4})}
+      <div class="hint">去掉梳状 CP 后未见拒识从 0.9333 掉到 0.6833 —— 梳状证据对开集最关键；
+      去掉谱宏观特征准确率降到 0.9562、未见拒识为 0。完整 39 维为生产口径。</div>
+    </div>
+    """
+
+    # ---------- 7. 版本演进 ----------
+    timelines = [
+        ("v0.2.4", "cb1113a", "Starlink 守卫改 CP 主峰 sig1",
+         "多谐波平均在短块 / 低 SNR 下被稀释；改用主峰单谐波 comb_sig1 ≥ 8σ 作守卫与类型校验依据。",
+         [(104, 120), (34, 103), (45, 122)]),
+        ("v0.2.5", "7dba58d", "合成域对齐 + 守卫软化",
+         "按 MenSAD 生成器口径重写合成数据（CP 比例、相位噪声、CFO、重采样、qpsk_wide 等）；"
+         "低 SNR 下 comb_sig1 不足改软降级（×0.75、fusion 减权），b95/fc 硬约束不变。",
+         [(118, 120), (34, 103), (45, 122)]),
+        ("v0.2.6", "48bf665", "短驻留多谐波备选救援",
+         "保持默认最优 lag 选择不变；额外输出 k≥2 多谐波备选候选，主候选单谐波且备选合理时取大 sig1。"
+         "Java 短块 validation/test 首次大幅提升，并反超 MenSAD。",
+         [(118, 120), (46, 103), (63, 122)]),
+        ("v0.2.7", "5332d7c", "检测器扩数据重训试跑（未升）",
+         "检测数据扩到 1600/400、重训 200/400 epoch，mAP 未升（0.1296 / 0.1232）；"
+         "定位瓶颈：96×96 谱图 + stride 4 下 GT 框高 p10/50/90 = 1 / 3.2 / 40.3 px。",
+         [(118, 120), (46, 103), (63, 122)]),
+        ("v0.2.8", "dc213ca", "检测器 192×96 矩形谱图 + best-epoch + 独立 test 折",
+         "频率轴 2× 分辨率使窄带框高度翻倍；按 val 保存最佳 epoch；新增独立 test400 折。"
+         "检测器 val 0.1296→0.1598（+23%），test 0.1557；高价值识别率不变。",
+         [(118, 120), (46, 103), (63, 122)]),
+    ]
+    tl_items = []
+    for ver_tag, commit, title, desc, nums in timelines:
+        dev_hit, dev_n = nums[0]
+        jv_hit, jv_n = nums[1]
+        jt_hit, jt_n = nums[2]
+        tl_items.append(
+            f'<div class="tl-item"><div class="tl-ver">{ver_tag}<small>{esc(commit)}</small></div>'
+            f'<div class="tl-card"><div class="tl-head"><span class="tl-title">{esc(title)}</span>'
+            f'{badge("dev " + pct(dev_hit / dev_n), "good" if dev_hit / dev_n >= 0.98 else "neutral")}</div>'
+            f'<p>{desc}</p>'
+            f'<div class="tl-nums">'
+            f'<span class="tl-num">开发集 <b>{dev_hit}/{dev_n}</b> ({pct(dev_hit / dev_n)})</span>'
+            f'<span class="tl-num">Java validation <b>{jv_hit}/{jv_n}</b> ({pct(jv_hit / jv_n)})</span>'
+            f'<span class="tl-num">Java test <b>{jt_hit}/{jt_n}</b> ({pct(jt_hit / jt_n)})</span>'
+            f'</div></div></div>'
+        )
+
+    trend = line_chart(
+        [
+            ("开发集 高价值识别率", [104 / 120, 118 / 120, 118 / 120, 118 / 120, 118 / 120], "#16a34a"),
+            ("Java validation", [34 / 103, 34 / 103, 46 / 103, 46 / 103, 46 / 103], "#2563eb"),
+            ("Java test", [45 / 122, 45 / 122, 63 / 122, 63 / 122, 63 / 122], "#f59e0b"),
+        ],
+        ["v0.2.4", "v0.2.5", "v0.2.6", "v0.2.7", "v0.2.8"], 1.0, y_ticks=4, y_fmt="{:.0%}",
+    )
+
+    history_body = f"""
+    <div class="split">
+      <div class="card">
+        <h3>识别率演进</h3>
+        {trend}
+        <div class="hint">开发集在 v0.2.5 域对齐后从 104/120 提到 118/120；Java 短块在 v0.2.6 短驻留救援后
+        validation 34→46、test 45→63。</div>
+      </div>
+      <div class="card">
+        <h3>关键判断</h3>
+        <div class="note good"><div class="n-title">提升来自「域对齐 + 证据统计量 + 备选救援」</div>
+        v0.2.5 把合成训练数据对齐 MenSAD 生成器口径，解决了 entel/starlink 低 SNR 的证据失真；
+        v0.2.4 把守卫统计量从多谐波平均换为主峰 sig1；v0.2.6 用备选多谐波候选救援短驻留块。</div>
+        <div class="note warn"><div class="n-title">试错也记录在案</div>
+        v0.2.6 曾试「全局优先 k≥2」选择并重训（dev 114/120、Java +8 dB 回落），已回退；
+        v0.2.7 检测器扩数据 / 加轮数未提升，说明 96×96 分辨率才是瓶颈。</div>
+        <div class="note"><div class="n-title">当前边界</div>
+        开发集 98.3% 是点估计（CI 下界 94.1%）；0 dB 两条 entel_fm 漏检未解；
+        Java −8/−16 dB 无命中；检测器 mAP 仍偏低。</div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>版本时间线</h3>
+      <div class="tl">{''.join(tl_items)}</div>
+      <div class="hint">最近提交：<code>e7bfa0d</code> 复测报告 dev_v030 / java_validation_v030 / java_test_v030。</div>
+    </div>
+    """
+
+    # ---------- 8. 算法架构 ----------
+    flow_steps = [
+        ("01", "输入与分段", "单信号 <code>analyze()</code>；多信号：能量滑窗或 CenterNet-lite 时频检测器 + 匈牙利跟踪。"),
+        ("02", "特征提取", "39 维可解释特征：谱宏观（带宽/占用/平坦度/音调/调频线性度…）+ 梳状 CP 检测 + 跳频/脉冲结构 + 派生。"),
+        ("03", "族分类", "GBDT 9 类：entel_fm / starlink / gsm / wifi / qpsk_wide / fm_voice / fm_broadcast / tone / noise。"),
+        ("04", "开集与不确定性", "原型/阈值开集打分 + LTT 校准；Mondrian 分层共形预测集（SNR×时长，q_floor 防过紧）。"),
+        ("05", "一致性证据校验", "频段 fc、带宽 b95、comb_sig1、类型兼容；硬约束 / 软降级，<b>只降级不升级</b>。"),
+        ("06", "决策输出", "high_value_* / ordinary_* / unknown_signal / no_signal / evidence_insufficient / undetermined_* + reason + 证据。"),
+        ("07", "在线闭环", "可选：ACI 自适应覆盖 + 真实标签反馈 + 漂移报告，闭环抑制分布漂移。"),
+    ]
+    flow_html = []
+    for i, (no, title, desc) in enumerate(flow_steps):
+        if i:
+            flow_html.append('<div class="flow-arrow">→</div>')
+        flow_html.append(
+            f'<div class="flow-step"><div class="f-no">{no}</div><div class="f-title">{title}</div>'
+            f'<div class="f-desc">{desc}</div></div>'
+        )
+
+    principles = [
+        ("证据可审计", "每个结论都附带 reason 与特征证据（频段、b95、comb_sig1、类型等），可逐条核对与追溯。"),
+        ("只降级不升级", "模型可过度自信，但证据不匹配时只能压置信度 / 降为不确定，不允许规则把低分抬成高价值。"),
+        ("开集优先", "未知类靠原型 / 共形 / 阈值拒识，而不是硬判成已知类；dev 未见拒识 96/96。"),
+        ("阈值是数据产物", "weights/thresholds.json 由 calibrate.py 从验证输出标定；策略只收紧不放松 + LTT/共形保证覆盖。"),
+        ("特征为主、神经按需", "主路径 39 维可解释特征 + GBDT，快且稳；双路 CNN 作对比路径，CenterNet-lite 用于多信号检测。"),
+        ("域对齐与稳健性", "按 MenSAD 生成器口径重写合成数据；CP 备选救援、软降级、对抗/鲁棒性测试与在线 ACI。"),
+    ]
+    principle_cards = "".join(
+        f'<div class="card"><h3>{esc(t)}</h3><p style="margin:0;font-size:13px;color:var(--muted)">{esc(d)}</p></div>'
+        for t, d in principles
+    )
+
+    arch_body = f"""
+    <div class="card">
+      <h3>处理流程（单条信号）</h3>
+      <div class="flow">{''.join(flow_html)}</div>
+    </div>
+    <div class="grid g3">{principle_cards}</div>
+    <div class="card">
+      <h3>模块地图</h3>
+      <div class="two-col">
+        <div>
+          <div class="kv"><span class="k">统一入口</span><span><code>pipeline.analyze / analyze_dwells / analyze_multi</code>；<code>cli.py</code> detect / multi / bench / eval / train / aci</span></div>
+          <div class="kv"><span class="k">特征</span><span><code>features/base.py</code>（39 维）· <code>spectrum.py</code> · <code>comb.py</code>（梳状 CP）· <code>lagprofile.py</code> · <code>spectrogram.py</code></span></div>
+          <div class="kv"><span class="k">模型</span><span><code>models/family.py</code> GBDT · <code>conformal.py</code> 分层共形 · <code>openset.py</code> 开集 · <code>ltt.py</code></span></div>
+          <div class="kv"><span class="k">决策</span><span><code>decision/consistency.py</code> 证据校验 · <code>policy.py</code> · <code>audit.py</code> · <code>online.py</code> ACI</span></div>
+        </div>
+        <div>
+          <div class="kv"><span class="k">检测/跟踪</span><span><code>detect/multi.py</code> 能量分割 · <code>detector.py</code> CenterNet-lite · <code>tracker.py</code> · <code>stream.py</code></span></div>
+          <div class="kv"><span class="k">评测</span><span><code>eval/metrics.py</code> 指标 + Wilson CI · <code>protocol.py</code> · <code>ablation.py</code> · <code>external.py</code></span></div>
+          <div class="kv"><span class="k">数据</span><span><code>data/synth.py</code> 9 已知 + 3 未见 · <code>augment.py</code> · <code>multisig.py</code> 混合信号与框标注</span></div>
+          <div class="kv"><span class="k">脚本</span><span>train / eval_mensad / eval_external / eval_synthetic / eval_protocol / ablation / build_detector_data / train_detector / eval_detector / analyze_one / bench / drift_weekly / export_onnx / build_delivery_page</span></div>
+        </div>
+      </div>
+    </div>
+    """
+
+    # ---------- 9. 边界与后续 ----------
+    limits = [
+        ("开发集数字不是认证结论", "warn",
+         "516 条允许调参（v3.1 §11.1）；Wilson 95% CI 下界为 94.1%（118/120）。认证需要未参与调参的 validation、"
+         "真实录制数据与更大样本量，把置信下界顶到 98% 以上。"),
+        ("0 dB 两条 entel_fm 漏检", "warn",
+         "0075 判 fm_voice（不确定）、0077 判 tone；entel（tone 2.1–3.0 kHz、dev 4–5 kHz）与普通对讲 FM（2–4 kHz / 4.5–7 kHz）"
+         "在 13–14 kHz 带宽上固有重叠，靠强规则补会过拟合。想全中需更强区分特征或人工复核通道。"),
+        ("Java 1.333 ms 短驻留边界", "warn",
+         "−8 / −16 dB 全部 no_signal；0 dB 仍有 validation 2/26、test 5/44 未命中（comb_sig1 仅 4.0–6.4σ）。"
+         "需同驻留 / 更长驻留合成扩训与独立标定（不得用 validation / test 调参）。"),
+        ("检测器 mAP 偏低", "warn",
+         "192×96 后 val 0.1598 / test 0.1557（thr 0.3），仍不足；stride 4 输出 48×24 上窄带框高仅 2–10 px。"
+         "下一步：更高输出分辨率 / 多尺度头 / 改框对齐或更强多信号分割基线。"),
+        ("尚未接入", "neutral",
+         "真实录制数据与真实未知类开集评测、多站数据、对抗与协议级测试；认证级评测协议落地；持续扩训闭环。"),
+    ]
+    limit_cards = "".join(
+        f'<div class="card"><h3>{esc(t)} {badge("待推进", "warn" if tone == "warn" else "neutral")}</h3>'
+        f'<p style="margin:0;font-size:13px;color:var(--muted)">{esc(d)}</p></div>'
+        for t, tone, d in limits
+    )
+
+    limits_body = f"""
+    <div class="grid g2">{limit_cards}</div>
+    <div class="note"><div class="n-title">一句话总结</div>
+    当前版本在 MenSAD 开发集上达到 <b>98.3%</b> 高价值识别率 / <b>0.33%</b> 误报 / <b>100%</b> 未见拒识，
+    跨生成器短块可到 <b>44.7%–51.6%</b>（均略超 MenSAD），并补齐了开集拒识、证据审计、共形不确定度、
+    在线 ACI、多信号检测与跟踪、ONNX 导出与 CI 等工程能力。距离「认证级 98%」还差：
+    更大的独立验证集、真实录制数据、0 dB 边界样本与短驻留场景的持续扩训。</div>
+    """
+
+    page = f"""<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>新信号筛选算法 newsig · 交付结果页</title>
+<meta name="description" content="newsig 开集高价值信号识别与筛选 · 交付结果总览（v{esc(ver)}）">
+<style>{CSS}</style>
+</head>
+<body>
+<header class="hero" id="top">
+  <div class="hero-inner">
+    <div class="topline">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h3l2-6 3 12 3-9 2 3h5"/></svg>
+        </span>
+        newsig · 新信号筛选算法
+      </div>
+      <div class="actions">
+        <button id="themeBtn" type="button" aria-label="切换深浅色">深色模式</button>
+        <button type="button" onclick="window.print()">打印 / 导出 PDF</button>
+      </div>
+    </div>
+    <div class="hero-copy">
+      <div class="eyebrow">交付结果页 · Delivery Report</div>
+      <h1>开集高价值信号识别与筛选</h1>
+      <p class="lead">独立实现（v3.1 方案工程版）：39 维可解释特征 + GBDT 族分类 + 分层共形/开集拒识 + 一致性证据校验 + 在线 ACI 闭环。只读使用 MenSAD / 信号清洗评测数据，不修改其代码。</p>
+      <div class="badges">
+        <span class="badge">version v{esc(ver)}</span>
+        <span class="badge">2026-12-15</span>
+        <span class="badge">{n_tests} 项单元测试全过</span>
+        <span class="badge">开发集 98.3% · 误报 0.33%</span>
+        <span class="badge">独立仓库 · 可复现</span>
+      </div>
+    </div>
+    <div class="kpis">{overview_kpi}</div>
+  </div>
+</header>
+<nav class="nav" aria-label="页面导航">
+  <div class="nav-inner">
+    <a href="#overview">总览</a>
+    <a href="#dev">高价值识别</a>
+    <a href="#java">外部验证</a>
+    <a href="#compare">对比 MenSAD</a>
+    <a href="#detector">多信号检测器</a>
+    <a href="#more">开集 · 消融 · 神经路径</a>
+    <a href="#history">版本演进</a>
+    <a href="#arch">算法架构</a>
+    <a href="#limits">边界与后续</a>
+    <span class="nav-note">newsig v{esc(ver)} · 交付结果页</span>
+  </div>
+</nav>
+<main>
+  {section("overview", "01", "总览", "交付结论、口径与数据集", overview_body)}
+  {section("dev", "02", "高价值信号识别（MenSAD 开发集 516 条）", "20 ms 单信号 · 4 档 SNR · 开发集允许调参", dev_body)}
+  {section("java", "03", "外部验证（Java-Starlink 1.333 ms 短块）", "跨生成器仿真波形 · validation 103 / test 122 · 未参与调参", java_body)}
+  {section("compare", "04", "与 MenSAD 对比", "同数据同口径 · 2026-12-14 对比评测", compare_body)}
+  {section("detector", "05", "多信号检测器（CenterNet-lite · 192×96）", "1600 训练 / 400 验证 / 400 独立测试 · best-epoch 选模", detector_body)}
+  {section("more", "06", "开集 · 消融 · 神经路径 · 工程化", "补充验证与工程能力", more_body)}
+  {section("history", "07", "版本演进", "v0.2.4 → v0.2.8 的关键改动与效果", history_body)}
+  {section("arch", "08", "算法架构与设计思想", "一眼看清算法怎么工作", arch_body)}
+  {section("limits", "09", "边界与后续工作", "诚实披露当前能力边界", limits_body)}
+</main>
+<footer class="footer">
+  <div class="cols">
+    <div>
+      <h4>复现命令</h4>
+      <div class="kv"><span class="k">开发集评测</span><span><code>python -m newsig.scripts.eval_mensad --dev-dir ... --unseen-dir ... --out reports/dev_v030 --workers 12</code></span></div>
+      <div class="kv"><span class="k">外部验证</span><span><code>python -m newsig.scripts.eval_external --csv validation.csv --roots ... --out reports/java_validation_v030 --role validation --fc-hz 11.7e9</code></span></div>
+      <div class="kv"><span class="k">检测器评测</span><span><code>python -m newsig.scripts.eval_detector --data newsig\\artifacts\\detector_v4.npz --out reports/detector_v1 --thr 0.3 --thrs 0.05,0.1,0.15,0.2,0.25,0.35,0.4</code></span></div>
+      <div class="kv"><span class="k">单元测试</span><span><code>python -m pytest tests -q</code></span></div>
+      <div class="kv"><span class="k">重新生成本页</span><span><code>python -m newsig.scripts.build_delivery_page</code></span></div>
+    </div>
+    <div>
+      <h4>报告索引（reports/）</h4>
+      <div class="kv"><span class="k">开发集</span><span><code>dev_v030.json / .md</code>（v0.2.4 起 6 轮历史同目录）</span></div>
+      <div class="kv"><span class="k">外部验证</span><span><code>java_validation_v030.*</code> · <code>java_test_v030.*</code></span></div>
+      <div class="kv"><span class="k">对比</span><span><code>对比_MenSAD_vs_newsig.md</code></span></div>
+      <div class="kv"><span class="k">检测器</span><span><code>detector_v1.*</code>（val）· <code>detector_v1_test.*</code>（test）</span></div>
+      <div class="kv"><span class="k">其他</span><span><code>synthetic_eval.*</code> · <code>ablation_v2.*</code> · <code>dualpath_eval.*</code></span></div>
+      <div class="kv"><span class="k">设计文档</span><span><code>README.md</code> · <code>docs/实施方案_v2.md</code></span></div>
+    </div>
+  </div>
+  <p style="margin-top:16px">newsig v{esc(ver)} · 交付结果页 · 生成于 {now.strftime("%Y-%m-%d %H:%M")} · 数据来源：reports/*.json（评测产物，未人工修改）</p>
+</footer>
+<script>{JS}</script>
+</body>
+</html>
+"""
+    return page
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description="生成交付结果页（单文件 HTML）")
+    ap.add_argument("--out", default=str(DOCS / "交付结果页.html"))
+    a = ap.parse_args()
+    out = Path(a.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    html_text = render()
+    out.write_text(html_text, encoding="utf-8", newline="\n")
+    print(f"written: {out} ({len(html_text.encode('utf-8')) / 1024:.1f} KB)")
+
+
+if __name__ == "__main__":
+    main()

@@ -3,6 +3,8 @@
 按 `D:\MenSAD\docs\设计方案_v3.1_开集识别.md`（v3.1）落地的一套**独立、可运行**的开集高价值信号识别实现。
 不修改 MenSAD 与信号清洗项目任何代码，只只读使用它们的评测数据。
 
+**交付结果页**：[docs/交付结果页.html](docs/交付结果页.html)（单文件离线，9 节：总览 / 高价值识别 / 外部验证 / 对比 MenSAD / 多信号检测器 / 开集·消融·神经路径 / 版本演进 / 算法架构 / 边界与后续；重新生成：`& $py -m newsig.scripts.build_delivery_page`）。
+
 ## 快速开始
 
 ```powershell
@@ -195,9 +197,10 @@ newsig/
   eval/drift.py        漂移报告
   scripts/             train / eval_mensad / eval_external / eval_synthetic / eval_protocol / ablation / build_repr /
                        build_detector_data / train_detector / eval_detector / train_dualpath /
-                       eval_dualpath / analyze_one / bench / drift_weekly / mine_hardneg / export_onnx
+                       eval_dualpath / analyze_one / bench / drift_weekly / mine_hardneg / export_onnx /
+                       build_delivery_page
 tests/                 45 条单元测试（core / extended / neural / engineering / taxonomy / online / adversarial）
-docs/                  实施方案_v1.md、实施方案_v2.md
+docs/                  交付结果页.html、实施方案_v1.md、实施方案_v2.md
 reports/               dev_v2、dev_v027、dev_v029、eval_dev、ablation_v2、dualpath_eval、
                        detector_v1、detector_v1_test、java_validation_v027、java_validation_v029、
                        java_test_v027、java_test_v029（json+md）
