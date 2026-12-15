@@ -1,10 +1,11 @@
-"""本机分析服务测试：目录浏览、真值推断、路径展开、系统文件夹选择、HTTP 端到端、交付页「自选数据」视图。
+"""本机分析服务测试：目录浏览、真值推断、路径展开、系统文件夹选择、HTTP 端到端、交付页「自选数据」视图（数据驱动）。
 
 数据无关：只用 tmp_path 合成文件与噪声 IQ；CI（无 torch / 无 MenSAD 数据）可运行。
 """
 from __future__ import annotations
 
 import json
+import re
 import threading
 import urllib.parse
 import urllib.request
@@ -199,24 +200,51 @@ def test_launcher_bat_and_offline_guide():
     assert "runScheduleReconnect" in html
 
 
-def test_page_data_first_and_no_compare():
-    """数据优先与视图收敛（v0.2.11 回归防线）：默认落在自选数据空态、无「对比 MenSAD」、推理演示不自动运行。"""
+def test_page_data_first_no_preloaded_results():
+    """数据驱动回归防线（v0.2.12）：不预置任何评测结果；默认落「自选数据」；结果只来自本次运行。"""
     from newsig.scripts import build_delivery_page
 
     html = build_delivery_page.render()
-    # 1) 移除「对比 MenSAD」视图与对比表述（仅保留数据来源说明）
+    # 1) 不再有静态评测数字 / 预置报告 / 对比视图
+    assert "wbData" not in html and "reports/*.json" not in html
     assert "对比 MenSAD" not in html
-    assert 'href="#compare"' not in html and 'id="compare"' not in html and 'data-view="compare"' not in html
-    assert "对比_MenSAD_vs_newsig" not in html
-    assert "均略超 MenSAD" not in html and "反超 MenSAD" not in html
-    # 2) 默认落地「自选数据」空态：无 hash 时进入 run；侧栏把自选数据排在总览之前
+    assert 'data-view="compare"' not in html and 'href="#compare"' not in html and 'id="compare"' not in html
+    for token in ("98.3%", "117/120", "46/103", "63/122", "开发集高价值识别率", "516 条"):
+        assert token not in html, f"页面不应预置评测数字：{token}"
+    # 2) 默认落地「自选数据」；侧栏把自选数据排在结果视图之前；静态评测视图全部移除
     assert "return VIEWS[h]?h:'run'" in html
-    assert "return VIEWS[h]?h:'overview'" not in html
     assert 'id="crumbNow">自选数据' in html
     assert html.index('data-view="run"') < html.index('data-view="overview"')
-    # 3) 推理演示不自动选样本 / 自动运行；未选样本点运行时提示先选样本
+    for vid in ("dev", "java", "detector", "more", "history", "arch", "limits", "repro"):
+        assert f'data-view="{vid}"' not in html, f"不应再有静态评测视图：{vid}"
+    # 3) 结果视图默认空态；唯一数据源是本次运行（RUN.rows / aggregate）；跑完才自动跳到总览
+    assert 'id="ovContent" hidden' in html and 'id="exContent" hidden' in html
+    assert 'id="wbContent" class="wb-layout" hidden' in html
+    for token in (
+        'id="ovEmpty"', 'id="exEmpty"', 'id="wbEmpty"', "尚未运行分析", "function aggregate(",
+        "function renderOverview(", "RUN.rows", "function updateEmptyStates", 'data-goto="run"',
+        "if(current()==='run') show('overview')",
+    ):
+        assert token in html, f"缺少数据驱动约定：{token}"
+    # 4) 推理演示不自动选样本 / 自动运行；未选样本点运行时提示先选样本
     assert "if(!wbBusy) runWB(); }, 220" not in html
     assert "请先从左侧选择一条样本" in html
-    # 4) 侧栏底部不再常驻预置评测 KPI（结果只在用户操作后出现）
+    # 5) 侧栏底部不预置评测 KPI
+    assert "评测样本" in html and "不预置" in html and "结果仅来自本次运行" in html
     assert "开发集高价值识别率" not in html
-    assert "本机服务" in html and "自动检测" in html
+    assert "本机服务" in html and "检测中" in html
+
+
+def test_page_doc_view_has_no_eval_numbers():
+    """「算法说明」只讲方法与工程实现，不含评测数字；metaData 只含展示映射。"""
+    from newsig.scripts import build_delivery_page
+
+    html = build_delivery_page.render()
+    assert 'id="doc"' in html and "处理流程（单条信号）" in html and "模块地图" in html
+    m = re.search(r'<script id="metaData" type="application/json">(.*?)</script>', html, re.S)
+    assert m is not None
+    meta = json.loads(m.group(1))
+    assert set(meta) == {"reason", "family", "short"}
+    assert "high_value_starlink" in meta["reason"] and "starlink" in meta["family"]
+    for token in ("98.3%", "117/120", "46/103", "63/122", "开发集高价值识别率"):
+        assert token not in html, f"算法说明 / 页面不应出现评测数字：{token}"

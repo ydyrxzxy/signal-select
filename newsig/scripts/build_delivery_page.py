@@ -1,6 +1,9 @@
-"""生成交付结果页（单文件 HTML，离线可开）→ docs/交付结果页.html
+"""生成交付工作台（单文件 HTML，数据驱动）→ docs/交付结果页.html
 
-数据全部来自 reports/*.json（评测产物）与仓库元信息，不修改任何评测数据。
+工作台不预置任何评测结果：页面打开后默认进入「自选数据」空态，只有用户上传 / 选择数据并点
+「开始分析」后，结果与指标才由本次运行产生（结果总览 / 结果明细 / 推理演示均基于本次运行）；
+「算法说明」仅展示方法与工程实现，不含评测数字。需要本机分析服务（newsig serve）做推理。
+
 用法:
     python -m newsig.scripts.build_delivery_page
     python -m newsig.scripts.build_delivery_page --out docs/交付结果页.html
@@ -17,10 +20,11 @@ from pathlib import Path
 from newsig import __version__
 
 ROOT = Path(__file__).resolve().parents[2]
-REPORTS = ROOT / "reports"
 DOCS = ROOT / "docs"
 TESTS = ROOT / "tests"
+OUT_DEFAULT = DOCS / "交付结果页.html"
 
+# 仅用于展示映射（不是评测结果）
 FAMILY_ZH = {
     "entel_fm": "Entel DX544 25 kHz FM（高价值）",
     "starlink": "Starlink 卫星下行（高价值）",
@@ -56,40 +60,18 @@ REASON_ZH = {
     "multi_frame": "多帧复核通过",
 }
 
-ABLATION_ZH = {
-    "full": "全部特征",
-    "no_comb": "去梳状 CP",
-    "no_spectrum": "去谱宏观",
-    "no_derived": "去派生特征",
-    "spectrum_only": "仅谱宏观",
-    "comb_only": "仅梳状 CP",
+FAMILY_SHORT = {
+    "entel_fm": "Entel FM", "starlink": "Starlink", "fm_broadcast": "FM 广播", "fm_voice": "FM 对讲",
+    "gsm": "GSM", "wifi": "WiFi", "tone": "单/多音", "noise": "噪声", "qpsk_wide": "宽带 QPSK",
+    "ordinary_fm": "普通 FM", "ordinary_digital": "GSM 数字", "ordinary_ofdm": "普通 OFDM",
+    "ordinary_tone": "单/多音", "ordinary_noise": "白噪声", "ordinary_hard": "Ku QPSK",
+    "unseen_ordinary_adsb": "ADS-B", "unseen_ordinary_ble": "BLE", "unseen_ordinary_lora": "LoRa",
 }
 
 
 # --------------------------------------------------------------------------- #
 # 工具函数
 # --------------------------------------------------------------------------- #
-def _load(name: str) -> dict:
-    p = REPORTS / f"{name}.json"
-    return json.loads(p.read_text(encoding="utf-8"))
-
-
-def pct(x: float | None, digits: int = 1) -> str:
-    if x is None:
-        return "—"
-    return f"{x * 100:.{digits}f}%"
-
-
-def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
-    if n <= 0:
-        return (0.0, 0.0)
-    p = k / n
-    den = 1 + z * z / n
-    centre = (p + z * z / (2 * n)) / den
-    half = z * ((p * (1 - p) + z * z / (4 * n)) / n) ** 0.5 / den
-    return (max(0.0, centre - half), min(1.0, centre + half))
-
-
 def test_count() -> int:
     n = 0
     for p in sorted(TESTS.glob("test_*.py")):
@@ -102,132 +84,23 @@ def esc(s) -> str:
 
 
 # --------------------------------------------------------------------------- #
-# HTML 片段
+# 侧栏与视图
 # --------------------------------------------------------------------------- #
-def badge(text: str, tone: str = "") -> str:
-    return f'<span class="pill {tone}">{esc(text)}</span>'
-
-
-def kpi(label: str, value: str, sub: str = "") -> str:
-    sub_html = f'<div class="kpi-sub">{sub}</div>' if sub else ""
-    return (
-        f'<div class="kpi"><div class="kpi-label">{label}</div>'
-        f'<div class="kpi-value">{value}</div>{sub_html}</div>'
-    )
-
-
-def bars(rows: list[tuple], *, fill_cls: str = "good") -> str:
-    """rows: [(label, frac, text, tone), ...]；tone 可覆盖 fill_cls。"""
-    out = []
-    for label, frac, text, *rest in rows:
-        tone = rest[0] if rest else fill_cls
-        w = max(0.0, min(1.0, float(frac))) * 100
-        out.append(
-            f'<div class="bar-row"><div class="bar-label">{esc(label)}</div>'
-            f'<div class="bar-track"><div class="bar-fill {tone}" style="width:{w:.1f}%"></div></div>'
-            f'<div class="bar-val">{esc(text)}</div></div>'
-        )
-    return '<div class="bars">' + "".join(out) + "</div>"
-
-
-def table(headers: list[str], rows: list[list[str]], *, num_cols: set[int] | None = None,
-          cls: str = "") -> str:
-    num_cols = num_cols or set()
-    ths = "".join(
-        f'<th class="{"num" if i in num_cols else ""}">{h}</th>' for i, h in enumerate(headers)
-    )
-    trs = []
-    for r in rows:
-        tds = "".join(
-            f'<td class="{"num" if i in num_cols else ""}">{c}</td>' for i, c in enumerate(r)
-        )
-        trs.append(f"<tr>{tds}</tr>")
-    return (
-        f'<div class="table-wrap"><table class="tbl {cls}"><thead><tr>{ths}</tr></thead>'
-        f"<tbody>{''.join(trs)}</tbody></table></div>"
-    )
-
-
-def line_chart(series: list[tuple], x_labels: list[str], y_max: float, *, width: int = 680,
-               height: int = 250, y_ticks: int = 5, y_fmt: str = "{:.0%}") -> str:
-    """series: [(name, ys, color)]"""
-    pad_l, pad_r, pad_t, pad_b = 52, 20, 18, 34
-    pw = width - pad_l - pad_r
-    ph = height - pad_t - pad_b
-    n = len(x_labels)
-
-    def x_at(i: int) -> float:
-        return pad_l + (pw * i / (n - 1) if n > 1 else pw / 2)
-
-    def y_at(v: float) -> float:
-        return pad_t + ph * (1 - min(max(float(v), 0.0), y_max) / y_max)
-
-    parts = [f'<svg class="chart" viewBox="0 0 {width} {height}" role="img" aria-label="折线图">']
-    for k in range(y_ticks + 1):
-        v = y_max * k / y_ticks
-        y = y_at(v)
-        parts.append(f'<line class="grid" x1="{pad_l}" y1="{y:.1f}" x2="{width - pad_r}" y2="{y:.1f}"/>')
-        parts.append(f'<text x="{pad_l - 8}" y="{y + 4:.1f}" text-anchor="end">{y_fmt.format(v)}</text>')
-    for i, lab in enumerate(x_labels):
-        parts.append(f'<text x="{x_at(i):.1f}" y="{height - 10}" text-anchor="middle">{esc(lab)}</text>')
-    for name, ys, color in series:
-        pts = " ".join(f"{x_at(i):.1f},{y_at(v):.1f}" for i, v in enumerate(ys))
-        parts.append(
-            f'<polyline points="{pts}" fill="none" stroke="{color}" stroke-width="2.6" '
-            f'stroke-linejoin="round" stroke-linecap="round"/>'
-        )
-        for i, v in enumerate(ys):
-            parts.append(f'<circle class="dot" cx="{x_at(i):.1f}" cy="{y_at(v):.1f}" r="4" fill="{color}"/>')
-    parts.append("</svg>")
-    legend = "".join(
-        f'<span class="legend-item"><i style="background:{c}"></i>{esc(nm)}</span>' for nm, _, c in series
-    )
-    return f'<div class="chart-wrap">{"".join(parts)}<div class="legend">{legend}</div></div>'
-
-
-def view(sec_id: str, body: str) -> str:
-    """渲染一个应用视图（由侧栏路由切换，一次只显示一个 view）。"""
-    return f'<section class="view section" id="{sec_id}">{body}</section>'
-
-
-FAMILY_SHORT = {
-    "entel_fm": "Entel FM", "starlink": "Starlink", "fm_broadcast": "FM 广播", "fm_voice": "FM 对讲",
-    "gsm": "GSM", "wifi": "WiFi", "tone": "单/多音", "noise": "噪声", "qpsk_wide": "宽带 QPSK",
-    "ordinary_fm": "普通 FM", "ordinary_digital": "GSM 数字", "ordinary_ofdm": "普通 OFDM",
-    "ordinary_tone": "单/多音", "ordinary_noise": "白噪声", "ordinary_hard": "Ku QPSK",
-    "unseen_ordinary_adsb": "ADS-B", "unseen_ordinary_ble": "BLE", "unseen_ordinary_lora": "LoRa",
-}
-
 ICONS = {
-    "grid": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
-    "play": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l6 3.5-6 3.5v-7z"/></svg>',
-    "table": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 4v16"/></svg>',
-    "target": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>',
-    "globe": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 2.6 2.8 15.4 0 18M12 3c-2.8 2.6-2.8 15.4 0 18"/></svg>',
-    "scale": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h7v10H4zM13 7h7v10h-7z"/></svg>',
-    "wave": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h3l2-6 3 12 3-9 2 3h5"/></svg>',
-    "layers": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5M3 17l9 5 9-5"/></svg>',
-    "clock": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
-    "nodes": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M6.8 7.2l3.6 9M17.2 7.2l-3.6 9M7 6h10"/></svg>',
-    "shield": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M12 8v5M12 16.5v.5"/></svg>',
-    "terminal": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 10l3 2.5L7 15M13 15h4"/></svg>',
     "upload": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg>',
+    "grid": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+    "table": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 4v16"/></svg>',
+    "play": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l6 3.5-6 3.5v-7z"/></svg>',
+    "nodes": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M6.8 7.2l3.6 9M17.2 7.2l-3.6 9M7 6h10"/></svg>',
 }
 
 # (view_id, 侧栏标题, 顶栏副标题, 分组, 图标)
 VIEW_SPEC = [
-    ("run", "自选数据", "上传文件或选择本机目录 · 本机服务实时推理 · 导出结果", "工作台", "upload"),
-    ("overview", "总览", "交付结论、口径与数据集", "工作台", "grid"),
-    ("wb", "推理演示", "选一条评测样本 · 逐步运行分析流水线", "工作台", "play"),
-    ("explorer", "结果浏览器", "516 条开发集逐条结果 · 筛选、搜索与决策详情", "工作台", "table"),
-    ("dev", "高价值信号识别", "MenSAD 开发集 516 条 · 20 ms 单信号 · 4 档 SNR", "评测结果", "target"),
-    ("java", "外部验证", "Java-Starlink 1.333 ms 短块 · validation 103 / test 122 · 未参与调参", "评测结果", "globe"),
-    ("detector", "多信号检测器", "CenterNet-lite · 192×96 矩形谱图 · 1600 / 400 / 400", "评测结果", "wave"),
-    ("more", "开集 · 消融 · 神经路径", "合成开集新种子 / 特征组消融 / DualPathNet / 工程化", "能力与演进", "layers"),
-    ("history", "版本演进", "v0.2.4 → v0.2.11 的关键改动与效果", "能力与演进", "clock"),
-    ("arch", "算法架构", "处理流程、设计原则与模块地图", "能力与演进", "nodes"),
-    ("limits", "边界与后续", "诚实披露当前能力边界与下一步", "能力与演进", "shield"),
-    ("repro", "复现与报告", "复现命令与 reports/ 报告索引", "收尾", "terminal"),
+    ("run", "自选数据", "上传文件或选择本机目录 · 在本机完成推理 · 结果仅来自本次运行", "工作台", "upload"),
+    ("overview", "结果总览", "本次运行的命中 / 漏检 / 误报 / 拒识与分布统计", "工作台", "grid"),
+    ("explorer", "结果明细", "本次运行逐条判定 · 筛选、搜索与决策详情", "工作台", "table"),
+    ("wb", "推理演示", "从本次运行结果中选一条样本 · 逐步展开分析流水线", "工作台", "play"),
+    ("doc", "算法说明", "方法、设计原则与模块地图（不含评测数字）", "说明", "nodes"),
 ]
 
 
@@ -249,76 +122,324 @@ def _sidebar() -> str:
     return "".join(out)
 
 
-def _trim_rows(rows: list[dict]) -> list[dict]:
-    """把 dev_v030 的 516 条结果压缩成页面内嵌 JSON（去掉重复的大字段）。"""
-    out = []
-    for r in rows:
-        ev = r.get("evidence") or {}
-        osd = r.get("open_set") or {}
-        ev_os = ev.get("openset") if isinstance(ev.get("openset"), dict) else {}
-        fusion = {}
-        for k, f in (ev.get("fusion") or {}).items():
-            if isinstance(f, dict):
-                fusion[k] = {
-                    "raw": round(float(f.get("raw") or 0.0), 4),
-                    "consistency": f.get("consistency"),
-                    "type_ok": bool(f.get("type_ok", True)),
-                    "type_bad": list(f.get("type_bad") or []),
-                    "factor": f.get("factor"),
-                }
-        probs = {k: round(float(v), 4) for k, v in (r.get("probs") or {}).items()}
-        out.append({
-            "f": r.get("file"), "t": r.get("truth"), "tl": r.get("truth_label"),
-            "snr": r.get("snr_db"), "hv": bool(r.get("is_high_value")),
-            "fam": r.get("family"), "conf": round(float(r.get("confidence") or 0.0), 4),
-            "reason": r.get("reason"), "pred": r.get("pred_class"),
-            "pset": list(r.get("prediction_set") or []), "probs": probs,
-            "b95": round(float(ev.get("b95_khz") or r.get("b95_khz") or 0.0), 1),
-            "snr_est": round(float(ev.get("snr_est_db") or 0.0), 2),
-            "cs": round(float(ev.get("comb_sig") or 0.0), 2),
-            "cs1": round(float(ev.get("comb_sig1") or 0.0), 2),
-            "cs3": round(float(ev.get("comb_sig_top3") or 0.0), 2),
-            "kflat": round(float(ev.get("comb_kflat") or 0.0), 3),
-            "stratum": ev.get("stratum") or r.get("stratum") or "",
-            "fusion": fusion,
-            "pcomb": round(float(ev_os.get("p_combined", osd.get("p_combined", 0.0)) or 0.0), 5),
-            "unk": bool(ev_os.get("is_unknown", osd.get("is_unknown", False))),
-            "pmax": round(float(ev_os.get("p_maxprob", osd.get("p_maxprob", 0.0)) or 0.0), 5),
-            "smax": round(float(ev_os.get("score_maxprob", osd.get("score_maxprob", 0.0)) or 0.0), 5),
-            "el": round(float(r.get("elapsed_s") or 0.0), 2),
-        })
-    return out
-
-
-def _wb_payload(dev_rows: list[dict], n_tests: int, ver: str) -> str:
-    rows = _trim_rows(dev_rows)
-
-    def cnt(fn) -> int:
-        return sum(1 for r in dev_rows if fn(r))
-
-    counts = {
-        "all": len(dev_rows),
-        "miss": cnt(lambda r: r["truth_label"] == "high_value" and not r.get("is_high_value")),
-        "fa": cnt(lambda r: r["truth_label"] != "high_value" and r.get("is_high_value")),
-        "hit": cnt(lambda r: r["truth_label"] == "high_value" and r.get("is_high_value")),
-        "unseen": cnt(lambda r: r["truth_label"] == "unseen" and not r.get("is_high_value")),
-        "ord": cnt(lambda r: r["truth_label"] in ("ordinary", "noise") and not r.get("is_high_value")),
-    }
-    payload = {
-        "rows": rows,
-        "counts": counts,
-        "reason": REASON_ZH,
-        "family": FAMILY_ZH,
-        "familyShort": FAMILY_SHORT,
-        "views": {vid: {"t": label, "d": desc, "g": group} for vid, label, desc, group, _ in VIEW_SPEC},
-        "meta": {"ver": ver, "tests": n_tests},
-    }
-    return json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+def view(sec_id: str, body: str) -> str:
+    """渲染一个应用视图（由侧栏路由切换，一次只显示一个 view）。"""
+    return f'<section class="view section" id="{sec_id}">{body}</section>'
 
 
 # --------------------------------------------------------------------------- #
-# 样式 / 脚本（原始字符串，不参与 f-string 转义）
+# 静态 HTML 片段（列表、结果均由前端 JS 按「本次运行」动态生成）
 # --------------------------------------------------------------------------- #
+EMPTY_TPL = (
+    '<div class="empty-state" id="{eid}">'
+    '<div class="empty-ico">{ico}</div>'
+    '<h3>{title}</h3>'
+    '<p>{desc}</p>'
+    '<button class="btn primary" type="button" data-goto="run">去「自选数据」选择数据 →</button>'
+    '</div>'
+)
+
+RUN_BODY = r"""
+<div class="note" style="margin-bottom:12px"><b>数据驱动：</b>本工作台不预置任何评测结果。请上传或选择数据，点「<b>▶ 开始分析</b>」后，结果与指标只反映<b>本次运行</b>；「结果总览」「结果明细」「推理演示」会基于本次运行填充，未运行时为空。</div>
+<div class="run-off-panel" id="runOffline">
+  <b>本机分析服务未连接。</b>交付页本身是离线静态文件；「自选数据」需要本机服务读取目录并实时推理：
+  <div class="run-cmdline"><code>python -m newsig serve --open</code><button class="btn" id="runCopyCmd" type="button">复制命令</button></div>
+  <div class="run-off-actions">
+    <span>或在项目目录双击 <code>启动交付工作台.bat</code>（自动启动服务并打开 <code>http://127.0.0.1:8765/</code>）。</span>
+    <button class="btn" id="runRecheck" type="button">重新检测服务</button>
+    <a class="btn" id="runOpenLive" href="http://127.0.0.1:8765/" target="_blank" rel="noopener">打开实时工作台 ↗</a>
+  </div>
+  <div class="run-off-note">已启动服务？本页每 2 秒自动重连；连接后直接点「选择数据目录…」或「选择本机目录 / 文件」即可。离线查看其它视图不受影响。</div>
+</div>
+<div class="run-grid">
+  <div class="card run-src">
+    <h3>1 · 选择数据</h3>
+    <div class="run-svc" id="runSvc"><span class="sb-dot"></span> 正在连接本机分析服务…</div>
+    <div class="run-opt-grid">
+      <label class="run-cardbtn" for="runFile">
+        <b>⇧ 上传文件</b>
+        <span>从本机选择 .mat / .npy / .npz（支持多选；浏览器上传后由本机服务分析，临时文件用完即删）</span>
+        <input id="runFile" type="file" accept=".mat,.npy,.npz" multiple hidden>
+      </label>
+      <button class="run-cardbtn pick" id="runPickDirBtn" type="button">
+        <b>📂 选择数据目录…</b>
+        <span>弹出系统文件夹选择框（本机服务端）；选中的目录会直接加入待分析，并打开浏览列表供继续挑选</span>
+      </button>
+      <button class="run-cardbtn" id="runBrowseBtn" type="button">
+        <b>▤ 选择本机目录 / 文件</b>
+        <span>在服务端浏览目录：点目录进入、点文件加入；可「✓ 选择当前目录」或「＋整目录」批量加入（最多 300 个）</span>
+      </button>
+    </div>
+    <div class="run-upload-list" id="runUploadList"></div>
+    <div class="run-pathbox" id="runPathBox" hidden>
+      <div class="run-row">
+        <input id="runPath" type="text" placeholder="目录或文件路径，例如 D:\MenSAD\_data\civil\MenSAD\数据\开发与测试\starlink">
+        <button class="btn" id="runGo" type="button">浏览</button>
+        <button class="btn" id="runAdd" type="button">加入待分析</button>
+      </div>
+      <div class="run-shortcuts" id="runShortcuts"></div>
+      <div class="run-browser-head">
+        <code id="runCrumb">—</code>
+        <div class="run-bh-actions">
+          <button class="btn" id="runAddDir" type="button" disabled>✓ 选择当前目录</button>
+          <button class="btn" id="runUp" type="button">↑ 上级</button>
+        </div>
+      </div>
+      <div class="run-browser" id="runBrowser"><div class="run-hint" style="padding:10px">正在读取目录…</div></div>
+    </div>
+    <div class="run-picked-head">待分析清单</div>
+    <div class="run-picked" id="runPicked"></div>
+  </div>
+  <div class="card run-opts-card">
+    <h3>2 · 分析选项</h3>
+    <div class="run-opts">
+      <label>模式
+        <select id="runMode">
+          <option value="single">单信号（整段直接 analyze）</option>
+          <option value="multi">多信号（检测器 / 能量分割 + 逐事件）</option>
+        </select>
+      </label>
+      <label>检测阈值（多信号）<input id="runThr" type="number" step="0.05" min="0.05" max="0.95" value="0.3"></label>
+      <label>采样率 fs（Hz，可选）<input id="runFs" type="number" placeholder="默认读取文件内 fs_hz"></label>
+      <label>中心频率 fc（Hz，可选）<input id="runFc" type="number" placeholder="默认读取文件内 fc_hz / 留空"></label>
+      <label>最多文件数（服务端上限 300）<input id="runMax" type="number" min="1" max="300" value="100"></label>
+      <label class="chk"><input id="runDetector" type="checkbox" checked> 多信号启用学习式检测器（不可用 / 失败时回退能量分割）</label>
+      <label class="chk"><input id="runTruth" type="checkbox" checked> 自动推断真值（MenSAD 索引 / 路径约定；仅用于统计命中与误报，不参与识别）</label>
+    </div>
+    <div class="run-actions">
+      <button class="btn primary" id="runRun" type="button">▶ 开始分析</button>
+      <button class="btn" id="runClear" type="button">清空</button>
+      <span class="run-status" id="runStatus">就绪</span>
+    </div>
+    <div class="run-errors" id="runErrors"></div>
+  </div>
+</div>
+<div class="card run-res" id="runResCard">
+  <h3>3 · 本次运行 <span class="run-hint" style="font-weight:400;margin-left:6px">结果只来自本次运行；完成后会自动跳到「结果总览」</span></h3>
+  <div class="run-kpis" id="runKpis"></div>
+  <div class="run-links" id="runLinks" hidden>
+    <button class="btn primary" type="button" data-goto="overview">查看结果总览 →</button>
+    <button class="btn" type="button" data-goto="explorer">逐条明细</button>
+    <button class="btn" type="button" data-goto="wb">推理演示</button>
+    <button class="btn" type="button" data-goto="doc">算法说明</button>
+  </div>
+</div>
+"""
+
+OV_BODY = (
+    EMPTY_TPL.format(eid="ovEmpty", ico="▦", title="尚未运行分析",
+                     desc="结果总览只展示<b>本次运行</b>的命中 / 漏检 / 误报 / 拒识与分布统计。请先到「自选数据」上传文件或选择本机目录，点「▶ 开始分析」。")
+    + r"""
+<div id="ovContent" hidden>
+  <div class="card"><div class="ov-meta-row">
+    <div class="ex-stats" id="ovMeta"></div>
+    <div class="run-actions"><button class="btn" id="ovCsv" type="button">导出 CSV</button><button class="btn" id="ovJson" type="button">导出 JSON</button></div>
+  </div></div>
+  <div class="ov-kpis" id="ovKpis"></div>
+  <div class="card">
+    <h3>漏检与误报明细 <span class="run-hint" style="font-weight:400;margin-left:6px">仅统计有真值标注的样本</span></h3>
+    <div id="ovErrors"></div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><h3>按 SNR 的高价值识别率</h3><div id="ovSnr"></div></div>
+    <div class="card"><h3>判定依据分布（原因）</h3><div id="ovReasons"></div></div>
+  </div>
+  <div class="card"><h3>按真值族的明细</h3><div id="ovFamily"></div></div>
+  <div class="grid g2">
+    <div class="card"><h3>置信度分布</h3><div id="ovConf"></div></div>
+    <div class="card"><h3>本次运行口径</h3>
+      <ul class="doc-list">
+        <li><b>唯一数据源</b>：所有卡片、表格与明细均来自本次运行（本机服务实时推理 + 你上传 / 选择的数据），不含任何预置评测数字。</li>
+        <li><b>命中</b>：真值高价值且判为高价值（族需一致才算「命中（正确族）」）；<b>漏检</b>：真值高价值但未判为高价值。</li>
+        <li><b>误报</b>：真值普通 / 噪声 / 未见类却被判为高价值；<b>拒识</b>：真值未见类且未判为高价值。</li>
+        <li><b>未标注</b>：无法从 MenSAD 索引或路径约定推断真值（如 high_value/、ordinary/、noise/、unseen_*）时，仅统计判定与证据，不计命中 / 误报率。</li>
+        <li><b>SNR</b>：优先取数据索引 / 文件名约定；未提供时按「未知 SNR」汇总。</li>
+        <li><b>证据不足 / 待复核</b>：一致性证据或类型校验不足、或高价值与普通族难以区分时的保守输出，建议人工复核。</li>
+      </ul>
+    </div>
+  </div>
+</div>
+"""
+)
+
+EX_BODY = (
+    EMPTY_TPL.format(eid="exEmpty", ico="▤", title="尚未运行分析",
+                     desc="结果明细只列出<b>本次运行</b>的逐条判定。请先到「自选数据」上传文件或选择本机目录，点「▶ 开始分析」。")
+    + r"""
+<div id="exContent" hidden>
+  <div class="card">
+    <div class="ex-filters">
+      <input id="exSearch" type="search" placeholder="搜索文件 / 真值 / 预测族 / 依据…" autocomplete="off">
+      <select id="exTruth"><option value="">真值：全部</option></select>
+      <select id="exSnr"><option value="">SNR：全部</option></select>
+      <select id="exOutcome">
+        <option value="">结果：全部</option>
+        <option value="hit">高价值命中</option><option value="miss">漏检</option>
+        <option value="fa">误报</option><option value="ord">正确判普通</option>
+        <option value="unseen">未见拒识</option><option value="unknown">未标注</option>
+      </select>
+      <button class="btn" id="exReset" type="button">重置</button>
+    </div>
+    <div class="ex-stats" id="exStats"></div>
+    <div class="ex-detail" id="exDetail"></div>
+  </div>
+  <div class="card">
+    <div class="table-wrap">
+      <table class="tbl ex-table">
+        <thead><tr><th>文件</th><th>真值族</th><th class="num">SNR</th><th>系统判定</th><th>预测族</th><th class="num">置信度</th><th>依据</th><th class="num">耗时</th></tr></thead>
+        <tbody id="exBody"></tbody>
+      </table>
+    </div>
+    <div class="ex-pager">
+      <button class="btn" id="exPrev" type="button">‹ 上一页</button>
+      <span id="exPageInfo"></span>
+      <button class="btn" id="exNext" type="button">下一页 ›</button>
+    </div>
+  </div>
+</div>
+"""
+)
+
+_WB_STEPS = [
+    ("输入与分段", "读取单信号 IQ · 功率谱 / 时频图预处理"),
+    ("特征提取", "39 维可解释特征：谱宏观（带宽 / 占用 / 平坦度 / 音调 / 调频线形 / 熵…）+ 梳状 CP 检测 + 跳频 / 脉冲结构 + 派生"),
+    ("族分类", "GBDT 9 类：entel_fm / starlink / gsm / wifi / qpsk_wide / fm_voice / fm_broadcast / tone / noise"),
+    ("开集与不确定性", "原型 / 阈值开集打分 + LTT 校准；Mondrian 分层共形预测集（SNR×时长，q_floor 防过紧）"),
+    ("一致性证据校验", "频段 fc、带宽 b95、comb_sig1、类型兼容；硬约束 / 软降级，只降级不升级"),
+    ("决策输出", "high_value_* / ordinary_* / unknown_signal / no_signal / evidence_insufficient / undetermined_* + reason + 证据"),
+]
+_WB_STEPS_HTML = "".join(
+    f'<div class="step"><span class="step-dot">{i}</span><div><div class="step-t">{esc(t)}</div>'
+    f'<div class="step-d">等待运行</div></div></div>'
+    for i, (t, _d) in enumerate(_WB_STEPS, 1)
+)
+
+WB_BODY = (
+    EMPTY_TPL.format(eid="wbEmpty", ico="▶", title="尚未运行分析",
+                     desc="推理演示只从<b>本次运行</b>的结果里选样本。请先到「自选数据」上传文件或选择本机目录，点「▶ 开始分析」。")
+    + f"""
+<div id="wbContent" class="wb-layout" hidden>
+  <div class="card wb-list-card">
+    <div class="wb-tools">
+      <input id="wbSearch" type="search" placeholder="搜索样本 / 真值 / 预测 / 依据…" autocomplete="off">
+      <div class="chips" id="wbChips"></div>
+    </div>
+    <div class="wb-list" id="wbList"></div>
+    <div class="wb-list-foot" id="wbListHint">共 0 条</div>
+  </div>
+  <div class="card wb-run-card">
+    <div class="wb-run-head">
+      <div><div class="wb-file" id="wbFile">—</div><div class="wb-meta" id="wbMeta">从左侧选择一条样本</div></div>
+      <div class="wb-run-right"><button class="btn primary" id="wbRun" type="button">▶ 运行分析</button></div>
+    </div>
+    <div class="wb-steps" id="wbSteps">{_WB_STEPS_HTML}</div>
+    <div class="wb-result" id="wbResult"><div class="wb-hint">从左侧选择一条样本，点击「▶ 运行分析」查看完整决策链路</div></div>
+    <div class="wb-status" id="wbStatus">就绪</div>
+  </div>
+</div>
+"""
+)
+
+DOC_BODY = r"""
+<div class="card"><div class="note"><b>说明：</b>本页仅说明方法与工程实现，<b>不含任何评测数字</b>。工作台的所有指标与逐条结果均来自你在「自选数据」中上传 / 选择并点「开始分析」后的本次运行；未运行前各结果视图为空。</div></div>
+<div class="card">
+  <h3>处理流程（单条信号）</h3>
+  <div class="flow">
+    <div class="flow-step"><div class="f-no">01</div><div class="f-title">输入与分段</div><div class="f-desc">单信号 analyze()；多信号：能量分割或 CenterNet-lite 时频检测器 + 匈牙利跟踪</div></div>
+    <div class="flow-step"><div class="f-no">02</div><div class="f-title">特征提取</div><div class="f-desc">39 维可解释特征：谱宏观（带宽 / 占用 / 平坦度 / 音调 / 调频线宽…）+ 梳状 CP 检测 + 跳频 / 脉冲结构 + 派生</div></div>
+    <div class="flow-step"><div class="f-no">03</div><div class="f-title">族分类</div><div class="f-desc">GBDT 9 类：entel_fm / starlink / gsm / wifi / qpsk_wide / fm_voice / fm_broadcast / tone / noise</div></div>
+    <div class="flow-step"><div class="f-no">04</div><div class="f-title">开集与不确定性</div><div class="f-desc">原型 / 阈值开集打分 + LTT 校准；Mondrian 分层共形预测集（SNR×时长，q_floor 防过密）</div></div>
+    <div class="flow-step"><div class="f-no">05</div><div class="f-title">一致性证据校验</div><div class="f-desc">频段 fc、带宽 b95、comb_sig1、类型兼容；硬约束 / 软降级，只降级不升级</div></div>
+    <div class="flow-step"><div class="f-no">06</div><div class="f-title">决策输出</div><div class="f-desc">high_value_* / ordinary_* / unknown_signal / no_signal / evidence_insufficient / undetermined_* + reason + 证据</div></div>
+    <div class="flow-step"><div class="f-no">07</div><div class="f-title">在线闭环（可选）</div><div class="f-desc">ACI 自适应覆盖 + 真实标签反馈 + 漂移报告，闭环抑制分布漂移</div></div>
+  </div>
+</div>
+<div class="card">
+  <h3>设计原则</h3>
+  <div class="grid g3">
+    <div class="note"><div class="n-title">证据可审计</div>每个结论都附带 reason 与特征证据（频段、b95、comb_sig1、类型等），可逐条核对与追溯。</div>
+    <div class="note"><div class="n-title">只降级不升级</div>模型可过度自信，但证据不匹配时只能压置信度 / 降为不确定，不允许规则把低分抬成高价值。</div>
+    <div class="note"><div class="n-title">开集优先</div>未知类靠原型 / 共形 / 阈值拒识，而不是硬判成已知类。</div>
+    <div class="note"><div class="n-title">阈值是数据产物</div>weights/thresholds.json 由 calibrate.py 从验证输出标定；策略只收紧不放松 + LTT / 共形保证覆盖。</div>
+    <div class="note"><div class="n-title">特征为主、神经按需</div>39 维可解释特征 + GBDT 快且稳；双路 CNN 可对比路径，CenterNet-lite 用于多信号检测。</div>
+    <div class="note"><div class="n-title">域对齐与稳健性</div>按 MenSAD 生成器口径重写合成数据；CP 备选数据、软降级、对抗 / 鲁棒性测试与在线 ACI。</div>
+  </div>
+</div>
+<div class="card">
+  <h3>模块地图</h3>
+  <div class="table-wrap"><table class="tbl">
+    <thead><tr><th>层</th><th>模块</th><th>层</th><th>模块</th></tr></thead>
+    <tbody>
+      <tr><td>统一入口</td><td><code>pipeline.py</code> analyze / analyze_dwells / analyze_multi；<code>cli.py</code> detect / multi / bench / eval / train / serve / aci</td><td>检测·跟踪</td><td><code>detect/multi.py</code> 能量分割 · <code>detector.py</code> CenterNet-lite · <code>tracker.py</code> · <code>stream.py</code></td></tr>
+      <tr><td>特征</td><td><code>features/base.py</code>（39 维）· <code>spectrum.py</code> · <code>comb.py</code>（梳状 CP）· <code>lagprofile.py</code> · <code>spectrogram.py</code></td><td>评测</td><td><code>eval/metrics.py</code> 指标 + Wilson CI · <code>protocol.py</code> · <code>ablation.py</code> · <code>external.py</code></td></tr>
+      <tr><td>模型</td><td><code>models/family.py</code> GBDT · <code>conformal.py</code> 分层共形 · <code>openset.py</code> 开集 · <code>ltt.py</code></td><td>数据</td><td><code>data/synth.py</code> 已知 + 未见 · <code>augment.py</code> · <code>multisig.py</code> 混合信号与框标注</td></tr>
+      <tr><td>决策</td><td><code>decision/consistency.py</code> 证据校验 · <code>policy.py</code> · <code>audit.py</code> · <code>online.py</code> ACI</td><td>脚本</td><td><code>train</code> / <code>eval_mensad</code> / <code>eval_external</code> / <code>eval_synthetic</code> / <code>eval_protocol</code> / <code>ablation</code> / <code>build_detector_data</code> / <code>train_detector</code> / <code>eval_detector</code> / <code>analyze_one</code> / <code>bench</code> / <code>drift_weekly</code> / <code>export_onnx</code> / <code>build_delivery_page</code> · <code>serve.py</code></td></tr>
+    </tbody>
+  </table></div>
+</div>
+<div class="card">
+  <h3>使用边界</h3>
+  <ul class="doc-list">
+    <li><b>结果只反映本次输入</b>：本次运行的指标取决于你提供的数据（生成器、采集链路、驻留时长、SNR 分布、标注方式）；换数据后请重新评估，不要外推。</li>
+    <li><b>未标注不计算命中 / 误报率</b>：无法推断真值时只给出判定、证据与分布；命中 / 漏检 / 误报 / 拒识统计需要真值标注。</li>
+    <li><b>已知难点</b>：短驻留（如 1.333 ms 级）、极低 SNR、窄带重叠、未见类与已知类相似时，系统会更保守（证据不足 / 待复核），建议人工复核。</li>
+    <li><b>不替代人工复核与认证级评测</b>：本工作台用于初筛与证据审计；认证级结论需要独立验证集、真实录制数据与更大样本量。</li>
+  </ul>
+</div>
+<div class="card">
+  <h3>运行与复现</h3>
+  <div class="table-wrap"><table class="tbl">
+    <thead><tr><th>用途</th><th>命令 / 入口</th></tr></thead>
+    <tbody>
+      <tr><td>启动本机分析服务（推荐）</td><td><code>python -m newsig serve --open</code>；或双击项目根目录 <code>启动交付工作台.bat</code></td></tr>
+      <tr><td>单条命令行识别</td><td><code>python -m newsig detect &lt;文件&gt;</code></td></tr>
+      <tr><td>多信号混合识别</td><td><code>python -m newsig multi &lt;文件&gt;</code></td></tr>
+      <tr><td>单元测试</td><td><code>python -m pytest tests -q</code></td></tr>
+      <tr><td>重新生成本页</td><td><code>python -m newsig.scripts.build_delivery_page</code></td></tr>
+      <tr><td>训练 / 评测脚本</td><td>见 <code>README.md</code> 与 <code>docs/实施方案_v2.md</code>（<code>python -m newsig.scripts.&lt;name&gt;</code>）</td></tr>
+    </tbody>
+  </table></div>
+  <p class="hint">推理使用 <code>newsig/artifacts</code> 下的预训练产物；<code>reports/</code> 中的历史评测报告仅作离线参考，不作为本页或本次运行的依据。数据只读使用 MenSAD / 信号清洗，不修改其代码。</p>
+</div>
+"""
+
+# 应用外壳相关样式之外的新增样式（结果总览 / 空态 / 算法说明等）
+EXTRA_CSS = r"""
+/* ================= 数据驱动工作台补充样式 ================= */
+[hidden]{display:none!important}
+.empty-state{border:1px dashed var(--line);background:var(--surface);border-radius:14px;padding:46px 26px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+.empty-ico{width:52px;height:52px;border-radius:14px;background:var(--chip);color:var(--brand);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800}
+.empty-state h3{font-size:17px;margin:6px 0 0}
+.empty-state p{max-width:560px;margin:0 0 8px;font-size:13px;color:var(--muted);line-height:1.8}
+.ov-kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:0 0 12px}
+.ov-kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px 13px;display:flex;flex-direction:column;gap:1px}
+.ov-kpi span{font-size:11.5px;color:var(--muted);font-weight:600}
+.ov-kpi b{font-size:23px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1.25}
+.ov-kpi i{font-style:normal;font-size:11px;color:var(--muted);line-height:1.5}
+.ov-kpi.good b{color:var(--good)}.ov-kpi.bad b{color:var(--bad)}.ov-kpi.warn b{color:var(--warn)}
+.ov-meta-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ov-meta-row .ex-stats{margin:0}
+.ov-meta-row .ex-stats b{color:var(--ink)}
+.run-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.run-picked-head{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.03em;margin:14px 0 2px}
+.run-res{margin-top:14px}
+.run-res .run-kpis{grid-template-columns:repeat(6,1fr);margin-bottom:0}
+.run-res .run-errors{margin-top:8px}
+.run-opts-card .run-errors{margin-top:8px}
+.err-list{display:flex;flex-direction:column;gap:8px}
+.err-row{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);padding:9px 11px;font-size:12.5px}
+.err-row code{font-family:"Cascadia Code",Consolas,monospace;font-size:11.5px;background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:1px 5px;word-break:break-all}
+.err-detail{flex:1 1 320px;color:var(--muted);line-height:1.7}
+.doc-list{margin:0;padding-left:20px;font-size:13px;color:var(--muted);line-height:1.9}
+.doc-list li{margin:4px 0}
+.doc-list b{color:var(--ink)}
+.sb-note{font-size:10.5px;color:var(--muted);padding:4px 6px 2px;text-align:center;letter-spacing:.02em}
+@media (max-width:1100px){.ov-kpis{grid-template-columns:repeat(3,1fr)}.run-res .run-kpis{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:700px){.ov-kpis{grid-template-columns:repeat(2,1fr)}.run-res .run-kpis{grid-template-columns:repeat(2,1fr)}}
+@media print{.empty-state,.run-links{display:none!important}}
+"""
+
+
 CSS = r"""
 :root{
   --bg:#f3f5fa;--surface:#ffffff;--surface-2:#f8fafc;--ink:#0f172a;--muted:#64748b;
@@ -500,6 +621,7 @@ html[data-theme="dark"] .pill.bad{background:#3b1216;color:#fca5a5}
   .section{padding-top:18px}
 }
 """
+
 
 APP_CSS = r"""
 /* ================= 应用外壳（软件式布局） ================= */
@@ -775,20 +897,25 @@ APP_JS = r"""(function(){
   var themeBtn=document.getElementById('themeBtn');
   if(themeBtn){ themeBtn.addEventListener('click',function(){ var t=root.getAttribute('data-theme')==='dark'?'light':'dark'; applyTheme(t); try{ localStorage.setItem('newsig-theme',t); }catch(e){} }); }
 
-  var payload={rows:[],reason:{},family:{},familyShort:{},views:{},counts:{}};
-  var dataEl=document.getElementById('wbData');
-  if(dataEl){ try{ payload=JSON.parse(dataEl.textContent); }catch(e){} }
-  var ROWS=payload.rows||[];
-  var REASON_ZH=payload.reason||{};
-  var FAMILY_ZH=payload.family||{};
-  var FAMILY_SHORT=payload.familyShort||{};
-  var VIEWS=payload.views||{};
-  var COUNTS=payload.counts||{};
+  var REASON_ZH={}, FAMILY_ZH={}, FAMILY_SHORT={};
+  var metaEl=document.getElementById('metaData');
+  if(metaEl){ try{ var mt=JSON.parse(metaEl.textContent); REASON_ZH=mt.reason||{}; FAMILY_ZH=mt.family||{}; FAMILY_SHORT=mt.short||{}; }catch(e){} }
+
+  var VIEWS={
+    run:{t:'自选数据',d:'上传文件或选择本机目录 · 在本机完成推理 · 结果仅来自本次运行'},
+    overview:{t:'结果总览',d:'本次运行的命中 / 漏检 / 误报 / 拒识与分布统计'},
+    explorer:{t:'结果明细',d:'本次运行逐条判定 · 筛选、搜索与决策详情'},
+    wb:{t:'推理演示',d:'从本次运行结果中选一条样本 · 逐步展开分析流水线'},
+    doc:{t:'算法说明',d:'方法、设计原则与模块地图（不含评测数字）'}
+  };
 
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
-  function famShort(k){ return FAMILY_SHORT[k]||k||'—'; }
+  function famShort(k){ return FAMILY_SHORT[k]||FAMILY_ZH[k]||k||'—'; }
   function fmtBw(khz){ if(khz==null) return '—'; return khz>=1000 ? (khz/1000).toFixed(1)+' MHz' : khz.toFixed(1)+' kHz'; }
+  function fmtPct(x){ return (x*100).toFixed(1)+'%'; }
   function tlTxt(tl){ return tl==='high_value'?'高价值':tl==='ordinary'?'普通':tl==='noise'?'噪声':tl==='unseen'?'未见类':tl==='unknown'?'未标注':(tl||'未标注'); }
+  function fmtNum(v,n){ if(v==null||isNaN(v)) return '—'; return Number(v).toFixed(n); }
+
   function outcome(r){
     if(r.tl==='unknown'||!r.tl) return {t:'未标注',s:'未标注',c:'neutral'};
     if(r.tl==='high_value'){ if(!r.hv) return {t:'漏检',s:'漏检',c:'bad'}; return r.fam===r.t ? {t:'命中（正确族）',s:'命中',c:'good'} : {t:'命中（族错）',s:'族错',c:'warn'}; }
@@ -805,9 +932,19 @@ APP_JS = r"""(function(){
     if((r.reason||'').indexOf('ordinary_')===0) return {t:'普通 · '+famShort(r.pred), c:'neutral'};
     return {t:REASON_ZH[r.reason]||r.reason||'—', c:'neutral'};
   }
+  function reasonLabel(r){
+    if(r.hv) return '高价值 · '+famShort(r.fam);
+    if(r.reason==='no_signal') return '无信号（判为噪声）';
+    if(r.reason==='unknown_signal') return '未知 / 开集拒识';
+    if((r.reason||'').indexOf('evidence_insufficient')===0) return '证据不足';
+    if((r.reason||'').indexOf('undetermined')===0) return '不确定 / 待复核';
+    if((r.reason||'').indexOf('ordinary_')===0) return '普通 · '+famShort(r.pred);
+    return REASON_ZH[r.reason]||r.reason||'其他';
+  }
   function topProbs(r,n){ return Object.keys(r.probs||{}).map(function(k){ return [k,r.probs[k]]; }).sort(function(a,b){ return b[1]-a[1]; }).slice(0,n||4); }
   function probsBars(r,n){
     var arr=topProbs(r,n||4); var mx=Math.max.apply(null,arr.map(function(p){return p[1];}).concat([0.0001]));
+    if(!arr.length) return '<div class="hint">无类别概率</div>';
     return arr.map(function(p){
       var hv=(p[0]==='entel_fm'||p[0]==='starlink')?'hv':'';
       return '<div class="pb-row"><span class="pb-name" title="'+esc(famShort(p[0]))+'">'+esc(famShort(p[0]))+'</span>'+
@@ -847,27 +984,253 @@ APP_JS = r"""(function(){
     chip('stratum', esc(r.stratum||'—'));
     chip('耗时', (r.el!=null? r.el.toFixed(2)+' s':'—'));
     var pset=(r.pset||[]).map(function(k){ return '<span class="pill neutral">'+esc(famShort(k))+'</span>'; }).join(' ');
+    var truthTxt=r.t?esc(famShort(r.t)):'未标注';
     return ''+
     '<div class="res-head">'+
       '<div><div class="res-kicker">系统判定</div>'+
       '<div class="res-verdict"><span class="vdot '+v.c+'"></span><span class="vtext">'+esc(v.t)+'</span><span class="eval-chip '+o.c+'">'+esc(o.t)+'</span></div>'+
-      '<div class="res-sub"><code>'+esc(r.reason)+'</code> · '+esc(REASON_ZH[r.reason]||'')+' · 真值 '+(r.t?esc(famShort(r.t)):'未标注')+'（'+esc(tlTxt(r.tl))+(r.snr!=null?('，'+r.snr+' dB'):'')+'）</div></div>'+
+      '<div class="res-sub"><code>'+esc(r.reason)+'</code> · '+esc(REASON_ZH[r.reason]||'')+' · 真值 '+truthTxt+'（'+esc(tlTxt(r.tl))+(r.snr!=null?('，'+r.snr+' dB'):'')+'）</div></div>'+
       '<div class="res-conf"><div class="res-conf-v">'+(r.conf!=null? r.conf.toFixed(3):'—')+'</div><div class="res-conf-l">置信度</div></div>'+
     '</div>'+
     '<div class="res-grid">'+
       '<div><div class="res-col-t">类别概率（Top 4）</div><div class="prob-bars">'+probsBars(r,4)+'</div>'+
         '<div class="res-col-t" style="margin-top:12px">证据摘要</div><div class="ev-grid">'+ev+'</div></div>'+
-      '<div><div class="res-col-t">共形预测集（'+(r.pset||[]).length+' 类）</div><div class="pset">'+pset+'</div>'+
+      '<div><div class="res-col-t">共形预测集（'+(r.pset||[]).length+' 类）</div><div class="pset">'+(pset||'<span class="hint">—</span>')+'</div>'+
         '<div class="res-col-t" style="margin-top:12px">一致性 / 融合证据</div>'+fusionTable(r)+'</div>'+
     '</div>'+
     '<details class="raw"><summary>查看原始结果 JSON（当前记录）</summary><pre>'+esc(JSON.stringify(r,null,1))+'</pre></details>';
   }
+  function barRow(label, frac, text, cls){
+    var p=Math.max(0,Math.min(100,(isFinite(frac)?frac:0)*100));
+    return '<div class="bar-row"><span class="bar-label" title="'+esc(label)+'">'+esc(label)+'</span><div class="bar-track"><div class="bar-fill '+(cls||'')+'" style="width:'+p.toFixed(1)+'%"></div></div><span class="bar-val">'+esc(text)+'</span></div>';
+  }
+  function truthKey(r){ if(r.t) return r.t; var tl=r.tl||'unknown'; return tl==='unknown' ? 'unknown' : ('__'+tl); }
+  function truthLabel(r){ if(r.t) return (FAMILY_ZH[r.t]||famShort(r.t)); if(r.tl==='unknown'||!r.tl) return '未标注'; return tlTxt(r.tl)+'（未分族）'; }
 
-  /* ---------------- 推理演示 ---------------- */
+  /* ================= 本次运行结果（唯一数据源） ================= */
+  var RUN={rows:[],errors:[],meta:null,sel:null,page:0,busy:false};
+  var RUN_PAGE=50;
+  function hasRun(){ return RUN.rows.length>0; }
+  function aggregate(rows){
+    var a={total:rows.length,hv:0,hit:0,hit_wrong:0,miss:0,fa:0,fa_unseen:0,ord:0,rej:0,unknown:0,
+      truth_hv:0,truth_ord:0,truth_unseen:0,undet:0,nosig:0,conf_sum:0,conf_n:0,el_sum:0,el_n:0,
+      snr:{},fam:{},reason:{},conf:[0,0,0,0,0,0,0,0,0,0],errs:[]};
+    rows.forEach(function(r){
+      var tl=(r.tl||'unknown');
+      if(r.hv) a.hv++;
+      if(r.conf!=null){ a.conf_sum+=(+r.conf||0); a.conf_n++; a.conf[Math.max(0,Math.min(9,Math.floor((+r.conf||0)*10)))]++; }
+      if(r.el!=null){ a.el_sum+=(+r.el||0); a.el_n++; }
+      if(tl==='high_value'){ a.truth_hv++; if(r.hv){ a.hit++; if(r.fam!==r.t) a.hit_wrong++; } else { a.miss++; a.errs.push(r); } }
+      else if(tl==='ordinary'||tl==='noise'){ a.truth_ord++; if(r.hv){ a.fa++; a.errs.push(r); } else a.ord++; }
+      else if(tl==='unseen'){ a.truth_unseen++; if(r.hv){ a.fa_unseen++; a.errs.push(r); } else a.rej++; }
+      else { a.unknown++; }
+      if(r.reason==='no_signal') a.nosig++;
+      if((r.reason||'').indexOf('evidence_insufficient')===0 || (r.reason||'').indexOf('undetermined')===0) a.undet++;
+      var sk=(r.snr==null?'未知':String(r.snr));
+      var g=a.snr[sk]||(a.snr[sk]={n:0,truth_hv:0,hit:0,truth_ord:0,fa:0,truth_unseen:0,rej:0,unknown:0,hv:0});
+      g.n++; if(r.hv) g.hv++;
+      if(tl==='high_value'){ g.truth_hv++; if(r.hv) g.hit++; }
+      else if(tl==='ordinary'||tl==='noise'){ g.truth_ord++; if(r.hv) g.fa++; }
+      else if(tl==='unseen'){ g.truth_unseen++; if(r.hv) g.fa++; else g.rej++; }
+      else { g.unknown++; }
+      var fk=(tl==='unknown')?'__unknown':(r.t||('__'+tl));
+      var gf=a.fam[fk]||(a.fam[fk]={n:0,tl:tl,t:r.t||null,hit:0,fa:0,rej:0,hv:0});
+      gf.n++; if(r.hv) gf.hv++;
+      if(tl==='high_value'){ if(r.hv) gf.hit++; }
+      else if(tl==='ordinary'||tl==='noise'){ if(r.hv) gf.fa++; }
+      else if(tl==='unseen'){ if(r.hv) gf.fa++; else gf.rej++; }
+      var rk=reasonLabel(r);
+      a.reason[rk]=(a.reason[rk]||0)+1;
+    });
+    return a;
+  }
+  function updateEmptyStates(){
+    var has=hasRun();
+    [['ovEmpty','ovContent'],['exEmpty','exContent'],['wbEmpty','wbContent']].forEach(function(p){
+      var e=document.getElementById(p[0]), c=document.getElementById(p[1]);
+      if(e) e.hidden=has; if(c) c.hidden=!has;
+    });
+  }
+
+  /* ================= 结果总览 ================= */
+  function snrLabel(k){ return k==='未知' ? '未知 SNR' : (k+' dB'); }
+  function famConclusion(g){
+    if(g.tl==='high_value'){ if(g.hit===g.n) return {t:'命中',c:'good'}; if(g.hit>0) return {t:'部分命中',c:'warn'}; return {t:'漏检',c:'bad'}; }
+    if(g.tl==='ordinary'||g.tl==='noise'){ return g.fa ? {t:'误报',c:'bad'} : {t:'正确判普通',c:'good'}; }
+    if(g.tl==='unseen'){ return g.fa ? {t:'误判',c:'bad'} : {t:'拒识',c:'good'}; }
+    return {t:'未标注',c:'neutral'};
+  }
+  function renderOverview(){
+    if(!hasRun()) return;
+    var a=aggregate(RUN.rows), m=RUN.meta||{};
+    var src=[]; if(m.uploads) src.push(m.uploads+' 个上传文件'); if(m.paths) src.push(m.paths+' 个路径');
+    var labeled=(a.truth_hv+a.truth_ord+a.truth_unseen)>0;
+    var metaEl=document.getElementById('ovMeta');
+    if(metaEl) metaEl.innerHTML='<b>本次运行</b><span>来源：'+esc(src.join(' + ')||'本次输入')+'</span><span>模式：'+(m.mode==='multi'?'多信号':'单信号')+'</span><span>记录：'+a.total+' 条</span><span>用时：'+(m.elapsed!=null?m.elapsed.toFixed(1)+' s':'—')+'</span><span>完成于：'+esc(m.finishedAt||'—')+'</span>'+(RUN.errors.length?'<span class="warn-txt">警告 '+RUN.errors.length+' 条</span>':'')+(labeled?'':'<span class="warn-txt">未标注：不计算命中 / 误报率</span>')+'</div>';
+    var cards=[];
+    cards.push({l:'记录数',v:String(a.total),s:'本次运行'});
+    cards.push({l:'判为高价值',v:String(a.hv),s:'占 '+(a.total?fmtPct(a.hv/a.total):'—')});
+    if(a.truth_hv){ cards.push({l:'高价值命中',v:String(a.hit),s:'召回 '+fmtPct(a.hit/a.truth_hv)+'（'+a.hit+'/'+a.truth_hv+'）',c:'good'}); cards.push({l:'高价值漏检',v:String(a.miss),s:a.hit_wrong?('含族错 '+a.hit_wrong+' 条'):'未命中',c:a.miss?'bad':''}); }
+    else { cards.push({l:'高价值命中',v:'—',s:'未提供高价值标注'}); }
+    if(a.truth_ord){ cards.push({l:'普通误报',v:String(a.fa),s:'误报率 '+fmtPct(a.fa/a.truth_ord)+'（'+a.fa+'/'+a.truth_ord+'）',c:a.fa?'bad':'good'}); }
+    else { cards.push({l:'普通误报',v:'—',s:'未提供普通 / 噪声标注'}); }
+    if(a.truth_unseen){ cards.push({l:'未见拒识',v:String(a.rej),s:'拒识率 '+fmtPct(a.rej/a.truth_unseen)+'（'+a.rej+'/'+a.truth_unseen+'）',c:'good'}); }
+    if(a.fa_unseen){ cards.push({l:'未见类误判',v:String(a.fa_unseen),s:'未见样本被判为高价值',c:'bad'}); }
+    if(a.undet){ cards.push({l:'证据不足 / 待复核',v:String(a.undet),s:'需人工复核',c:'warn'}); }
+    if(a.unknown){ cards.push({l:'未标注',v:String(a.unknown),s:'不计命中 / 误报'}); }
+    cards.push({l:'平均置信度',v:a.conf_n?(a.conf_sum/a.conf_n).toFixed(3):'—',s:'n='+a.conf_n});
+    cards.push({l:'累计耗时',v:a.el_sum.toFixed(1)+' s',s:(a.el_n?(a.el_sum/a.el_n).toFixed(2)+' s/条':'—')});
+    var kbox=document.getElementById('ovKpis');
+    if(kbox) kbox.innerHTML=cards.map(function(c){ return '<div class="ov-kpi '+(c.c||'')+'"><span>'+esc(c.l)+'</span><b>'+esc(c.v)+'</b><i>'+esc(c.s)+'</i></div>'; }).join('');
+    renderOvSnr(a); renderOvFamily(a); renderOvReasons(a); renderOvConf(a); renderOvErrors(a, labeled);
+  }
+  function renderOvSnr(a){
+    var box=document.getElementById('ovSnr'); if(!box) return;
+    var keys=Object.keys(a.snr);
+    var real=keys.filter(function(k){ return k!=='未知'; });
+    if(!real.length){ box.innerHTML='<div class="run-hint">本次数据未提供 SNR（无 snr_db 字段或未能解析），仅按总体统计。</div>'; return; }
+    keys.sort(function(x,y){ if(x==='未知') return 1; if(y==='未知') return -1; return Number(x)-Number(y); });
+    var bars='', rows='';
+    keys.forEach(function(k){
+      var g=a.snr[k];
+      if(g.truth_hv) bars+=barRow(snrLabel(k), g.hit/g.truth_hv, g.hit+'/'+g.truth_hv+' · '+fmtPct(g.hit/g.truth_hv), 'good');
+      rows+='<tr><td>'+esc(snrLabel(k))+'</td><td class="num">'+g.n+'</td>'+(g.truth_hv?'<td class="num">'+g.hit+'/'+g.truth_hv+'</td><td class="num">'+fmtPct(g.hit/g.truth_hv)+'</td>':'<td class="num">—</td><td class="num">—</td>')+(g.truth_ord?'<td class="num">'+g.fa+'</td>':'<td class="num">—</td>')+(g.truth_unseen?'<td class="num">'+g.rej+'/'+g.truth_unseen+'</td>':'<td class="num">—</td>')+'</tr>';
+    });
+    box.innerHTML=(bars?'<div class="bars">'+bars+'</div>':'<div class="run-hint">本次数据没有高价值真值标注，无法计算按 SNR 的召回；下方仅显示计数。</div>')+
+      '<div class="table-wrap"><table class="tbl"><thead><tr><th>SNR</th><th class="num">记录数</th><th class="num">高价值命中</th><th class="num">识别率</th><th class="num">普通误报</th><th class="num">未见拒识</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+  }
+  function renderOvFamily(a){
+    var box=document.getElementById('ovFamily'); if(!box) return;
+    var order={high_value:0,ordinary:1,noise:1,unseen:2,unknown:3};
+    var arr=Object.keys(a.fam).map(function(k){ return a.fam[k]; });
+    arr.sort(function(x,y){ var o=(order[x.tl]===undefined?9:order[x.tl])-(order[y.tl]===undefined?9:order[y.tl]); if(o) return o; return y.n-x.n; });
+    var rows=arr.map(function(g){
+      var lab=g.t?(FAMILY_ZH[g.t]||famShort(g.t)):(g.tl==='unknown'?'未标注':tlTxt(g.tl)+'（未分族）');
+      var c=famConclusion(g);
+      var hitc=(g.tl==='high_value')?(g.hit+'/'+g.n):'—';
+      var fac=(g.tl==='ordinary'||g.tl==='noise'||g.tl==='unseen')?String(g.fa):'—';
+      var rejc=(g.tl==='unseen')?(g.rej+'/'+g.n):'—';
+      return '<tr><td>'+esc(lab)+'</td><td class="num">'+g.n+'</td><td class="num">'+hitc+'</td><td class="num">'+fac+'</td><td class="num">'+rejc+'</td><td><span class="mini-tag '+c.c+'">'+esc(c.t)+'</span></td></tr>';
+    }).join('');
+    box.innerHTML='<div class="table-wrap"><table class="tbl"><thead><tr><th>真值族</th><th class="num">样本</th><th class="num">高价值命中</th><th class="num">误报</th><th class="num">拒识</th><th>结论</th></tr></thead><tbody>'+(rows||'<tr><td colspan="6">—</td></tr>')+'</tbody></table></div>';
+  }
+  function renderOvReasons(a){
+    var box=document.getElementById('ovReasons'); if(!box) return;
+    var arr=Object.keys(a.reason).map(function(k){ return [k,a.reason[k]]; }).sort(function(x,y){ return y[1]-x[1]; });
+    var total=a.total||1;
+    box.innerHTML='<div class="bars">'+arr.map(function(p){ return barRow(p[0], p[1]/total, p[1]+' 条 · '+fmtPct(p[1]/total), 'alt'); }).join('')+'</div>';
+  }
+  function renderOvConf(a){
+    var box=document.getElementById('ovConf'); if(!box) return;
+    if(!a.conf_n){ box.innerHTML='<div class="run-hint">本次结果未包含置信度字段。</div>'; return; }
+    var bars='';
+    for(var i=0;i<10;i++){
+      var n=a.conf[i];
+      bars+=barRow((i/10).toFixed(1)+' – '+((i+1)/10).toFixed(1), n/a.conf_n, n+' 条 · '+fmtPct(n/a.conf_n), i>=6?'good':(i>=3?'':'alt'));
+    }
+    box.innerHTML='<div class="bars">'+bars+'</div>';
+  }
+  function renderOvErrors(a, labeled){
+    var box=document.getElementById('ovErrors'); if(!box) return;
+    if(!labeled){ box.innerHTML='<div class="run-hint">未标注数据：无法判定漏检 / 误报。若数据按目录约定存放（high_value/、ordinary/、noise/、unseen_*/）或提供标注，重新运行后会在此列出漏检与误报明细。</div>'; return; }
+    if(!a.errs.length){ box.innerHTML='<div class="note good">本次运行未出现漏检或误报。</div>'; return; }
+    var rows=a.errs.map(function(r){
+      var isMiss=(r.tl==='high_value');
+      var tag=isMiss?'漏检':(r.tl==='unseen'?'未见类误判':'误报');
+      var tagc=isMiss?'warn':(r.tl==='unseen'?'bad':'bad');
+      var v=verdict(r);
+      return '<div class="err-row"><span class="mini-tag '+tagc+'">'+tag+'</span> <code>'+esc(r.f)+'</code><div class="err-detail">真值 '+esc(truthLabel(r))+(r.snr!=null?(' · '+r.snr+' dB'):'')+' → '+esc(v.t)+'（置信度 '+(r.conf!=null?r.conf.toFixed(3):'—')+'）· 原因 <code>'+esc(r.reason)+'</code></div></div>';
+    }).join('');
+    box.innerHTML='<div class="err-list">'+rows+'</div>';
+  }
+
+  /* ================= 结果明细 ================= */
+  var exReady=false, exPage=0, EX_PAGE=50, exView=[], exSel=null;
+  function exFilter(){
+    var q=(document.getElementById('exSearch').value||'').trim().toLowerCase();
+    var truth=document.getElementById('exTruth').value;
+    var snr=document.getElementById('exSnr').value;
+    var outc=document.getElementById('exOutcome').value;
+    exView=RUN.rows.filter(function(r){
+      if(truth && truthKey(r)!==truth) return false;
+      if(snr!=='' && String(r.snr==null?'null':r.snr)!==snr) return false;
+      if(outc){
+        if(outc==='hit' && !(r.tl==='high_value'&&r.hv)) return false;
+        if(outc==='miss' && !(r.tl==='high_value'&&!r.hv)) return false;
+        if(outc==='fa' && !((r.tl==='ordinary'||r.tl==='noise'||r.tl==='unseen')&&r.hv)) return false;
+        if(outc==='ord' && !((r.tl==='ordinary'||r.tl==='noise')&&!r.hv)) return false;
+        if(outc==='unseen' && !(r.tl==='unseen'&&!r.hv)) return false;
+        if(outc==='unknown' && !(r.tl==='unknown'||!r.tl)) return false;
+      }
+      if(q){ var hay=(r.f+' '+r.t+' '+r.pred+' '+r.reason+' '+famShort(r.t)+' '+famShort(r.pred)).toLowerCase(); if(hay.indexOf(q)<0) return false; }
+      return true;
+    });
+  }
+  function exStats(){
+    var a=aggregate(exView);
+    var el=document.getElementById('exStats'); if(!el) return;
+    el.innerHTML='<span>筛选结果 <b>'+exView.length+'</b> / '+RUN.rows.length+' 条</span>'+
+      '<span>高价值命中 <b>'+a.hit+'</b> / '+a.truth_hv+'</span><span>普通误报 <b>'+a.fa+'</b> / '+a.truth_ord+'</span><span>未见拒识 <b>'+a.rej+'</b> / '+a.truth_unseen+'</span>'+((a.unknown||a.fa_unseen)?'<span>未标注 <b>'+a.unknown+'</b> · 未见误判 <b>'+a.fa_unseen+'</b></span>':'');
+  }
+  function exRow(r,i){
+    var v=verdict(r);
+    return '<tr data-i="'+i+'"'+(exSel===r?' class="sel"':'')+'><td><code style="font-size:11.5px">'+esc(r.f)+'</code></td><td>'+esc(truthLabel(r))+'</td><td class="num">'+(r.snr!=null?r.snr:'—')+'</td>'+
+      '<td><span class="mini-tag '+v.c+'">'+esc(v.t)+'</span></td><td>'+esc(r.pred?famShort(r.pred):'—')+'</td><td class="num">'+(r.conf!=null?r.conf.toFixed(3):'—')+'</td>'+
+      '<td><code style="font-size:11px">'+esc(r.reason)+'</code></td><td class="num">'+(r.el!=null?r.el.toFixed(2)+' s':'—')+'</td></tr>';
+  }
+  function renderEx(){
+    if(!exReady) return;
+    exFilter(); exStats();
+    var pages=Math.max(1,Math.ceil(exView.length/EX_PAGE));
+    if(exPage>=pages) exPage=pages-1; if(exPage<0) exPage=0;
+    var start=exPage*EX_PAGE, slice=exView.slice(start,start+EX_PAGE);
+    var body=document.getElementById('exBody'); if(body) body.innerHTML=slice.length?slice.map(function(r,i){ return exRow(r,start+i); }).join(''):'<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:18px">没有匹配的样本</td></tr>';
+    var info=document.getElementById('exPageInfo'); if(info) info.textContent='第 '+(exPage+1)+' / '+pages+' 页 · 本页 '+slice.length+' 条 · 共 '+exView.length+' 条';
+    var prev=document.getElementById('exPrev'), next=document.getElementById('exNext');
+    if(prev) prev.disabled=exPage<=0; if(next) next.disabled=exPage>=pages-1;
+  }
+  function rebuildExFilters(){
+    var tsel=document.getElementById('exTruth'); var ssel=document.getElementById('exSnr');
+    if(!tsel||!ssel) return;
+    var cur=tsel.value, scur=ssel.value;
+    var keys=[], seen={}, first={};
+    RUN.rows.forEach(function(r){ var k=truthKey(r); if(!seen[k]){ seen[k]=1; keys.push(k); first[k]=r; } });
+    tsel.innerHTML='<option value="">真值：全部</option>'+keys.map(function(k){ var r0=first[k]; var lab=(r0&&r0.t)?(FAMILY_ZH[r0.t]||famShort(r0.t)):(k==='unknown'?'未标注':tlTxt(r0?r0.tl:'unknown')+'（未分族）'); return '<option value="'+esc(k)+'">真值：'+esc(lab)+'</option>'; }).join('');
+    tsel.value=seen[cur]?cur:'';
+    var vals=[], sd={};
+    RUN.rows.forEach(function(r){ var k=(r.snr==null?'null':String(r.snr)); if(!sd[k]){ sd[k]=1; vals.push(k); } });
+    vals.sort(function(x,y){ if(x==='null') return 1; if(y==='null') return -1; return Number(x)-Number(y); });
+    ssel.innerHTML='<option value="">SNR：全部</option>'+vals.map(function(v){ return '<option value="'+v+'">SNR：'+(v==='null'?'未知':v+' dB')+'</option>'; }).join('');
+    ssel.value=sd[scur]?scur:'';
+  }
+  function initExplorer(){
+    if(exReady) return; exReady=true;
+    ['exSearch','exTruth','exSnr','exOutcome'].forEach(function(id){
+      var el=document.getElementById(id); if(!el) return;
+      el.addEventListener('input',function(){ exPage=0; renderEx(); });
+      el.addEventListener('change',function(){ exPage=0; renderEx(); });
+    });
+    var rs=document.getElementById('exReset');
+    if(rs) rs.addEventListener('click',function(){ ['exSearch','exTruth','exSnr','exOutcome'].forEach(function(id){ var e=document.getElementById(id); if(e) e.value=''; }); exPage=0; exSel=null; var d=document.getElementById('exDetail'); if(d) d.innerHTML=''; renderEx(); });
+    var prev=document.getElementById('exPrev'), next=document.getElementById('exNext');
+    if(prev) prev.addEventListener('click',function(){ if(exPage>0){ exPage--; renderEx(); } });
+    if(next) next.addEventListener('click',function(){ exPage++; renderEx(); });
+    var eb=document.getElementById('exBody');
+    if(eb) eb.addEventListener('click',function(e){
+      var tr=e.target.closest('tr'); if(!tr) return;
+      var i=parseInt(tr.getAttribute('data-i'),10);
+      var slice=exView.slice(exPage*EX_PAGE,exPage*EX_PAGE+EX_PAGE); var r=slice[i]; if(!r) return;
+      exSel=r; renderEx();
+      var d=document.getElementById('exDetail'); if(d){ d.innerHTML=renderDetail(r); try{ d.scrollIntoView({behavior:'smooth',block:'nearest'}); }catch(err){} }
+    });
+    renderEx();
+  }
+
+  /* ================= 推理演示（仅使用本次运行结果） ================= */
   var wbReady=false, wbSel=null, wbFilter='all', wbBusy=false;
   function stepEls(){ return [].slice.call(document.querySelectorAll('#wbSteps .step')); }
   function stepText(r){
-    var top3=topProbs(r,3).map(function(p){ return famShort(p[0])+' '+p[1].toFixed(4); }).join('，');
+    var top3=topProbs(r,3).map(function(p){ return famShort(p[0])+' '+p[1].toFixed(4); }).join('，')||'—';
     var fu=r.fusion||{}; var fk=Object.keys(fu);
     var ftxt = fk.length ? fk.map(function(k){
       var f=fu[k]||{};
@@ -875,7 +1238,7 @@ APP_JS = r"""(function(){
       return famShort(k)+'：一致性 level '+(f.consistency!=null?f.consistency.toFixed(2):'—')+' × 类型校验 '+(f.type_ok?'通过':'不通过（'+tb+'）')+' → 融合系数 '+(f.factor!=null?f.factor.toFixed(3):'—');
     }).join('；') : '无高价值候选族';
     return {
-      1:'文件 '+r.f+' · SNR '+r.snr+' dB · 20 ms 单信号 · 真值 '+famShort(r.t)+'（'+r.tl+'）',
+      1:'文件 '+r.f+(r.snr!=null?(' · SNR '+r.snr+' dB'):'')+' · 真值 '+(r.t?famShort(r.t):'未标注')+'（'+tlTxt(r.tl)+'）',
       2:'b95 '+fmtBw(r.b95)+' · snr_est '+(r.snr_est!=null?r.snr_est.toFixed(2)+' dB':'—')+' · comb_sig1 '+(r.cs1!=null?r.cs1.toFixed(2)+'σ':'—')+' · comb_sig '+(r.cs!=null?r.cs.toFixed(2)+'σ':'—')+' · kflat '+(r.kflat!=null?r.kflat.toFixed(3):'—'),
       3:'Top3：'+top3,
       4:'p_combined='+(r.pcomb!=null?r.pcomb.toFixed(4):'—')+' · is_unknown='+(r.unk?'true':'false')+' · 预测集 '+(r.pset||[]).length+' 类 ['+(r.pset||[]).map(famShort).join(', ')+']',
@@ -886,14 +1249,35 @@ APP_JS = r"""(function(){
   function resetSteps(){
     stepEls().forEach(function(el){ el.classList.remove('run','done'); var d=el.querySelector('.step-d'); if(d) d.textContent='等待运行'; });
   }
+  function wbCounts(){
+    var c={all:RUN.rows.length,miss:0,fa:0,hit:0,unseen:0,ord:0,unknown:0};
+    RUN.rows.forEach(function(r){
+      var tl=r.tl||'unknown';
+      if(tl==='high_value'){ if(r.hv) c.hit++; else c.miss++; }
+      else if(tl==='unseen'){ if(!r.hv) c.unseen++; else c.fa++; }
+      else if(tl==='ordinary'||tl==='noise'){ if(r.hv) c.fa++; else c.ord++; }
+      else c.unknown++;
+    });
+    return c;
+  }
+  function renderWbChips(){
+    var cbox=document.getElementById('wbChips'); if(!cbox) return;
+    var c=wbCounts();
+    var defs=[['all','全部 '+c.all],['hit','高价值命中 '+c.hit],['miss','漏检 '+c.miss],['fa','误报 '+c.fa],['unseen','未见拒识 '+c.unseen],['ord','普通正确 '+c.ord]];
+    if(c.unknown) defs.push(['unknown','未标注 '+c.unknown]);
+    var ok=defs.some(function(d){ return d[0]===wbFilter; }); if(!ok) wbFilter='all';
+    cbox.innerHTML=defs.map(function(d){ return '<button type="button" class="chip'+(d[0]===wbFilter?' active':'')+'" data-f="'+d[0]+'">'+esc(d[1])+'</button>'; }).join('');
+  }
   function listRows(){
     var q=(document.getElementById('wbSearch')||{}).value||''; q=q.trim().toLowerCase();
-    return ROWS.filter(function(r){
-      if(wbFilter==='miss' && !(r.tl==='high_value' && !r.hv)) return false;
-      if(wbFilter==='fa' && !(r.tl!=='high_value' && r.hv)) return false;
-      if(wbFilter==='hit' && !(r.tl==='high_value' && r.hv)) return false;
-      if(wbFilter==='unseen' && !(r.tl==='unseen' && !r.hv)) return false;
-      if(wbFilter==='ord' && !((r.tl==='ordinary'||r.tl==='noise') && !r.hv)) return false;
+    return RUN.rows.filter(function(r){
+      var tl=r.tl||'unknown';
+      if(wbFilter==='miss' && !(tl==='high_value' && !r.hv)) return false;
+      if(wbFilter==='fa' && !(((tl==='ordinary'||tl==='noise'||tl==='unseen') && r.hv))) return false;
+      if(wbFilter==='hit' && !(tl==='high_value' && r.hv)) return false;
+      if(wbFilter==='unseen' && !(tl==='unseen' && !r.hv)) return false;
+      if(wbFilter==='ord' && !((tl==='ordinary'||tl==='noise') && !r.hv)) return false;
+      if(wbFilter==='unknown' && tl!=='unknown') return false;
       if(q){ var hay=(r.f+' '+r.t+' '+r.pred+' '+r.reason+' '+famShort(r.t)+' '+famShort(r.pred)).toLowerCase(); if(hay.indexOf(q)<0) return false; }
       return true;
     });
@@ -902,17 +1286,17 @@ APP_JS = r"""(function(){
     var arr=listRows();
     var hint=document.getElementById('wbListHint'); if(hint) hint.textContent='共 '+arr.length+' 条';
     var list=document.getElementById('wbList'); if(!list) return;
-    if(!arr.length){ list.innerHTML='<div class="hint" style="padding:14px">没有匹配的样本</div>'; return; }
+    if(!arr.length){ list.innerHTML='<div class="hint" style="padding:14px">没有匹配的样本</div>'; list._rows=[]; return; }
     list.innerHTML=arr.map(function(r){
       var o=outcome(r);
-      return '<button type="button" class="wb-item'+(wbSel===r?' active':'')+'" data-i="'+arr.indexOf(r)+'"><span class="wb-item-name">'+esc(r.f)+'</span><span class="wb-item-meta"><span class="mini-tag '+o.c+'">'+esc(o.s)+'</span><span>'+r.snr+' dB</span></span></button>';
+      return '<button type="button" class="wb-item'+(wbSel===r?' active':'')+'" data-i="'+arr.indexOf(r)+'"><span class="wb-item-name">'+esc(r.f)+'</span><span class="wb-item-meta"><span class="mini-tag '+o.c+'">'+esc(o.s)+'</span>'+(r.snr!=null?('<span>'+r.snr+' dB</span>'):'')+'</span></button>';
     }).join('');
     list._rows=arr;
   }
   function setFile(r){
     var f=document.getElementById('wbFile'), m=document.getElementById('wbMeta');
     if(f) f.textContent=r? r.f : '—';
-    if(m) m.textContent=r? ('SNR '+r.snr+' dB · 真值 '+famShort(r.t)+'（'+r.tl+'）· 依据 '+r.reason):'从左侧选择一条样本';
+    if(m) m.textContent=r? ((r.snr!=null?('SNR '+r.snr+' dB · '):'')+'真值 '+(r.t?famShort(r.t):'未标注')+'（'+tlTxt(r.tl)+'）· 依据 '+r.reason):'从左侧选择一条样本';
   }
   function selectWB(r, doRun){
     if(!r) return;
@@ -950,117 +1334,48 @@ APP_JS = r"""(function(){
     }
     tick();
   }
+  function renderWb(){
+    var cb=document.getElementById('wbChips');
+    if(!RUN.rows.length){ if(cb) cb.innerHTML=''; var l=document.getElementById('wbList'); if(l){ l.innerHTML=''; l._rows=[]; } var h=document.getElementById('wbListHint'); if(h) h.textContent='共 0 条'; return; }
+    renderWbChips(); renderWBList();
+  }
   function initWB(){
     if(wbReady) return; wbReady=true;
-    var chips=[['all','全部 '+COUNTS.all],['miss','漏检 '+COUNTS.miss],['fa','误报 '+COUNTS.fa],['hit','高价值命中 '+COUNTS.hit],['unseen','未见拒识 '+COUNTS.unseen],['ord','普通正确 '+COUNTS.ord]];
     var cbox=document.getElementById('wbChips');
-    cbox.innerHTML=chips.map(function(c){ return '<button type="button" class="chip'+(c[0]==='all'?' active':'')+'" data-f="'+c[0]+'">'+esc(c[1])+'</button>'; }).join('');
-    cbox.addEventListener('click',function(e){
+    if(cbox) cbox.addEventListener('click',function(e){
       var b=e.target.closest('.chip'); if(!b) return;
       wbFilter=b.getAttribute('data-f');
       [].slice.call(cbox.querySelectorAll('.chip')).forEach(function(x){ x.classList.toggle('active', x===b); });
       renderWBList();
     });
-    document.getElementById('wbSearch').addEventListener('input',renderWBList);
-    document.getElementById('wbList').addEventListener('click',function(e){
+    var si=document.getElementById('wbSearch');
+    if(si) si.addEventListener('input',renderWBList);
+    var wl=document.getElementById('wbList');
+    if(wl) wl.addEventListener('click',function(e){
       var b=e.target.closest('.wb-item'); if(!b) return;
       var arr=this._rows||[]; var r=arr[parseInt(b.getAttribute('data-i'),10)];
       if(r) selectWB(r,false);
     });
-    document.getElementById('wbRun').addEventListener('click',runWB);
-    renderWBList();
+    var rb=document.getElementById('wbRun');
+    if(rb) rb.addEventListener('click',runWB);
+    renderWb();
   }
 
-  /* ---------------- 结果浏览器 ---------------- */
-  var exReady=false, exPage=0, EX_PAGE=50, exView=[], exSel=null;
-  function exFilter(){
-    var q=(document.getElementById('exSearch').value||'').trim().toLowerCase();
-    var truth=document.getElementById('exTruth').value;
-    var snr=document.getElementById('exSnr').value;
-    var outc=document.getElementById('exOutcome').value;
-    exView=ROWS.filter(function(r){
-      if(truth && r.t!==truth) return false;
-      if(snr!=='' && String(r.snr)!==snr) return false;
-      if(outc){
-        if(outc==='hit' && !(r.tl==='high_value'&&r.hv)) return false;
-        if(outc==='miss' && !(r.tl==='high_value'&&!r.hv)) return false;
-        if(outc==='fa' && !(r.tl!=='high_value'&&r.hv)) return false;
-        if(outc==='ord' && !((r.tl==='ordinary'||r.tl==='noise')&&!r.hv)) return false;
-        if(outc==='unseen' && !(r.tl==='unseen'&&!r.hv)) return false;
-      }
-      if(q){ var hay=(r.f+' '+r.t+' '+r.pred+' '+r.reason+' '+famShort(r.t)+' '+famShort(r.pred)).toLowerCase(); if(hay.indexOf(q)<0) return false; }
-      return true;
-    });
-  }
-  function exStats(){
-    var hv=exView.filter(function(r){return r.tl==='high_value';});
-    var hit=hv.filter(function(r){return r.hv;}).length;
-    var od=exView.filter(function(r){return r.tl==='ordinary'||r.tl==='noise';});
-    var fa=od.filter(function(r){return r.hv;}).length;
-    var un=exView.filter(function(r){return r.tl==='unseen';});
-    var rej=un.filter(function(r){return !r.hv;}).length;
-    document.getElementById('exStats').innerHTML='<span>筛选结果 <b>'+exView.length+'</b> / '+ROWS.length+' 条</span>'+
-      '<span>高价值命中 <b>'+hit+'</b> / '+hv.length+'</span><span>普通误报 <b>'+fa+'</b> / '+od.length+'</span><span>未见拒识 <b>'+rej+'</b> / '+un.length+'</span>';
-  }
-  function exRow(r,i){
-    var v=verdict(r);
-    return '<tr data-i="'+i+'"'+(exSel===r?' class="sel"':'')+'><td><code style="font-size:11.5px">'+esc(r.f)+'</code></td><td>'+esc(famShort(r.t))+'</td><td class="num">'+r.snr+'</td>'+
-      '<td><span class="mini-tag '+v.c+'">'+esc(v.t)+'</span></td><td>'+esc(r.pred?famShort(r.pred):'—')+'</td><td class="num">'+(r.conf!=null?r.conf.toFixed(3):'—')+'</td>'+
-      '<td><code style="font-size:11px">'+esc(r.reason)+'</code></td><td class="num">'+(r.el!=null?r.el.toFixed(2)+' s':'—')+'</td></tr>';
-  }
-  function renderEx(){
-    exFilter(); exStats();
-    var pages=Math.max(1,Math.ceil(exView.length/EX_PAGE));
-    if(exPage>=pages) exPage=pages-1; if(exPage<0) exPage=0;
-    var start=exPage*EX_PAGE, slice=exView.slice(start,start+EX_PAGE);
-    document.getElementById('exBody').innerHTML=slice.map(function(r,i){ return exRow(r,i); }).join('')||'<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:18px">没有匹配的样本</td></tr>';
-    document.getElementById('exPageInfo').textContent='第 '+(exPage+1)+' / '+pages+' 页 · 本页 '+slice.length+' 条 · 共 '+exView.length+' 条';
-    document.getElementById('exPrev').disabled=exPage<=0;
-    document.getElementById('exNext').disabled=exPage>=pages-1;
-  }
-  function initExplorer(){
-    if(exReady) return; exReady=true;
-    var truths=[]; ROWS.forEach(function(r){ if(truths.indexOf(r.t)<0) truths.push(r.t); });
-    var tsel=document.getElementById('exTruth');
-    truths.forEach(function(t){ var o=document.createElement('option'); o.value=t; o.textContent='真值：'+(FAMILY_ZH[t]||famShort(t)); tsel.appendChild(o); });
-    ['exSearch','exTruth','exSnr','exOutcome'].forEach(function(id){
-      var el=document.getElementById(id);
-      el.addEventListener('input',function(){ exPage=0; renderEx(); });
-      el.addEventListener('change',function(){ exPage=0; renderEx(); });
-    });
-    document.getElementById('exReset').addEventListener('click',function(){ document.getElementById('exSearch').value=''; document.getElementById('exTruth').value=''; document.getElementById('exSnr').value=''; document.getElementById('exOutcome').value=''; exPage=0; exSel=null; document.getElementById('exDetail').innerHTML=''; renderEx(); });
-    document.getElementById('exPrev').addEventListener('click',function(){ if(exPage>0){ exPage--; renderEx(); } });
-    document.getElementById('exNext').addEventListener('click',function(){ exPage++; renderEx(); });
-    document.getElementById('exBody').addEventListener('click',function(e){
-      var tr=e.target.closest('tr'); if(!tr) return;
-      var i=parseInt(tr.getAttribute('data-i'),10);
-      var slice=exView.slice(exPage*EX_PAGE,exPage*EX_PAGE+EX_PAGE); var r=slice[i]; if(!r) return;
-      exSel=r; renderEx();
-      document.getElementById('exDetail').innerHTML=renderDetail(r);
-    });
-    renderEx();
-  }
-
-  /* ---------------- 自选数据（本机分析服务） ---------------- */
-  var runReady=false, runUploads=[], runPicked=[], runRows=[], runSel=null, runPage=0, RUN_PAGE=50, runBusy=false;
-  var runErrs=[], runParent=null, runBrowseInit=false;
-  var runOnline=null, runDirState='idle', runWantDir='', runDirInfo=null, runReconnectTimer=null;
+  /* ================= 自选数据（本机分析服务） ================= */
+  var runReady=false, runUploads=[], runPicked=[];
+  var runParent=null, runOnline=null, runDirState='idle', runWantDir='', runDirInfo=null, runReconnectTimer=null;
   var RUN_BASE=(location.protocol==='http:'||location.protocol==='https:')?location.origin:'http://127.0.0.1:8765';
   function apiUrl(p){ return (location.protocol==='http:'||location.protocol==='https:')?p:(RUN_BASE+p); }
   function numOrNull(el){ if(!el) return null; var v=(el.value||'').trim(); if(v==='') return null; var n=Number(v); return isFinite(n)?n:null; }
+  function setReady(msg){ var e=document.getElementById('sbReady'); if(e) e.textContent=msg||'就绪'; }
   function runSetStatus(msg, cls){
     var st=document.getElementById('runStatus');
     if(st){ st.textContent=msg||'就绪'; st.className='run-status'+(cls?(' '+cls):''); }
   }
-  function runErrsSet(arr){
-    runErrs=arr||[];
-    var el=document.getElementById('runErrors'); if(!el) return;
-    el.innerHTML=runErrs.map(function(e){ return '<div>⚠ '+esc(e)+'</div>'; }).join('');
-  }
   function runAddErr(e){
-    if(!e) return; if(runErrs.indexOf(e)<0) runErrs.push(e);
+    if(!e) return; if(RUN.errors.indexOf(e)<0) RUN.errors.push(e);
     var el=document.getElementById('runErrors'); if(!el) return;
-    el.innerHTML=runErrs.map(function(x){ return '<div>⚠ '+esc(x)+'</div>'; }).join('');
+    el.innerHTML=RUN.errors.map(function(x){ return '<div>⚠ '+esc(x)+'</div>'; }).join('');
   }
   function runOfflineBrowserHtml(){
     return '<div class="run-offline"><b>本机分析服务未连接</b><br>请在上方点「重新检测服务」，或运行 <code>python -m newsig serve --open</code> / 双击 <code>启动交付工作台.bat</code>；连接后这里会自动加载目录。</div>';
@@ -1079,7 +1394,7 @@ APP_JS = r"""(function(){
     runOnline=null; runHealth();
   }
   function runHealth(){
-    var box=document.getElementById('runSvc'), sb=document.getElementById('svcStatus');
+    var box=document.getElementById('runSvc'), sb=document.getElementById('svcStatus'), sbs=document.getElementById('sbSvc');
     if(runOnline===null && box){ box.className='run-svc'; box.innerHTML='<span class="sb-dot"></span> 正在连接本机分析服务…'; }
     fetch(apiUrl('/api/health')).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(function(h){
       var wasOffline=(runOnline===false);
@@ -1089,12 +1404,14 @@ APP_JS = r"""(function(){
       var detail=miss.length?(' · 缺失 artifact：'+esc(miss.join('、'))+(miss.indexOf('family')>=0||miss.indexOf('policy')>=0?'（请先运行训练 / 标定脚本）':'')):' · 主路径 artifact 齐全';
       if(box){ box.className='run-svc on'; box.innerHTML='<span>●</span> 本机分析服务已连接 · newsig v'+esc(h.version)+detail; }
       if(sb) sb.textContent='本机服务：已连接 v'+h.version;
+      if(sbs) sbs.textContent='已连接 v'+h.version;
       updateRunOfflineUI();
       if(wasOffline && runDirState==='offline'){ runDirState='loading'; runLoadDir(runWantDir); }
     }).catch(function(){
       runOnline=false;
       if(box){ box.className='run-svc off'; box.innerHTML='<span>●</span> 未连接本机分析服务：请运行 <code>python -m newsig serve --open</code>（或双击 <code>启动交付工作台.bat</code>）；本页每 2 秒自动重连，离线查看其它视图不受影响。'; }
       if(sb) sb.textContent='本机服务：未连接';
+      if(sbs) sbs.textContent='未连接';
       if(runDirState!=='loaded'){
         runDirState='offline';
         var cr=document.getElementById('runCrumb'); if(cr) cr.textContent='—';
@@ -1126,7 +1443,7 @@ APP_JS = r"""(function(){
     var el=document.getElementById('runPicked'); if(!el) return;
     el.innerHTML=runPicked.length?runPicked.map(function(p,i){
       return '<div class="pk"><span title="'+esc(p)+'">'+esc(p)+'</span><i data-rmp="'+i+'" title="移除">✕</i></div>';
-    }).join(''):'<span class="hint">未加入路径：点「📂 选择数据目录…」直接选文件夹，或点「选择本机目录 / 文件」进入目录后点「✓ 选择当前目录」/「＋整目录」/ 文件名加入</span>';
+    }).join(''):'<span class="hint">未加入路径：点「📂 选择数据目录…」直接选文件夹，或展开「选择本机目录 / 文件」浏览后点「✓ 选择当前目录」/「＋整目录」/ 文件名加入。</span>';
   }
   function runPick(path, isDir){
     if(!path) return;
@@ -1134,10 +1451,191 @@ APP_JS = r"""(function(){
     renderPicked();
     runSetStatus('已加入 '+(isDir?'目录':'文件')+' · 待分析 '+runPicked.length+' 项');
   }
+  function updateRunStat(){
+    var el=document.getElementById('runStat'); if(!el) return;
+    el.textContent=hasRun()? ('本次运行：'+RUN.rows.length+' 条 · 用时 '+(RUN.meta&&RUN.meta.elapsed!=null?RUN.meta.elapsed.toFixed(1)+' s':'—')) : '本次运行：尚未运行';
+  }
+  function renderRunKpis(){
+    var el=document.getElementById('runKpis'); if(!el) return;
+    var links=document.getElementById('runLinks');
+    if(!RUN.rows.length){
+      el.innerHTML='<div class="run-hint" style="grid-column:1/-1">分析完成后，这里显示本次运行的 KPI 与结果入口；点「▶ 开始分析」后才会产出结果与指标。</div>';
+      if(links) links.hidden=true;
+      return;
+    }
+    if(links) links.hidden=false;
+    var a=aggregate(RUN.rows);
+    var parts=[['记录数',String(a.total),''],['判为高价值',String(a.hv),'']];
+    if(a.truth_hv){ parts.push(['高价值命中',String(a.hit),'good']); parts.push(['高价值漏检',String(a.miss),a.miss?'bad':'']); }
+    if(a.truth_ord){ parts.push(['普通误报',String(a.fa),a.fa?'bad':'']); }
+    if(a.fa_unseen){ parts.push(['未见类误判',String(a.fa_unseen),'bad']); }
+    if(a.unknown){ parts.push(['未标注（不计命中/误报）',String(a.unknown),'']); }
+    parts.push(['累计耗时',a.el_sum.toFixed(1)+' s','']);
+    el.innerHTML=parts.map(function(p){ return '<div class="run-kpi '+p[2]+'"><b>'+esc(p[1])+'</b><span>'+esc(p[0])+'</span></div>'; }).join('');
+  }
+  function runDirFail(msg){
+    runOnline=false; runDirState='offline'; runDirInfo=null; runParent=null;
+    var cr=document.getElementById('runCrumb'); if(cr) cr.textContent='—';
+    var br=document.getElementById('runBrowser'); if(br) br.innerHTML=runOfflineBrowserHtml();
+    var addDir=document.getElementById('runAddDir'); if(addDir){ addDir.disabled=true; addDir.textContent='✓ 选择当前目录'; }
+    runSetStatus('本机分析服务未连接','bad');
+    if(msg) runAddErr(msg);
+    updateRunOfflineUI();
+    runScheduleReconnect();
+  }
+  function runPickDir(){
+    runSetStatus('正在打开文件夹选择框…','busy');
+    fetch(apiUrl('/api/pickdir')).then(function(r){ return r.json(); }).then(function(d){
+      if(d && d.error){ runSetStatus('无法打开文件夹选择框','bad'); runAddErr('选择目录失败：'+d.error); return; }
+      if(d && d.cancelled){ runSetStatus('已取消选择'); return; }
+      if(d && d.path){
+        runOnline=true; updateRunOfflineUI();
+        runPick(d.path,true);
+        var pb=document.getElementById('runPathBox'); if(pb) pb.hidden=false;
+        runLoadDir(d.path);
+      }
+    }).catch(function(e){
+      runSetStatus('本机分析服务未连接','bad');
+      runAddErr('选择目录失败：'+e+'（请先运行 python -m newsig serve --open 或双击 启动交付工作台.bat）');
+      runDirFail('');
+    });
+  }
+  function runLoadDir(path){
+    path=path||''; runWantDir=path; runDirState='loading';
+    runSetStatus('正在读取目录…','busy');
+    var br0=document.getElementById('runBrowser');
+    if(br0 && runOnline!==true) br0.innerHTML=runOfflineBrowserHtml();
+    fetch(apiUrl('/api/ls'+(path?('?path='+encodeURIComponent(path)):''))).then(function(r){
+      return r.json().then(function(j){ if(!r.ok){ throw new Error((j&&j.error)?j.error:('HTTP '+r.status)); } return j; });
+    }).then(function(d){
+      if(!d || d.error){ runDirFail(d&&d.error?d.error:'目录读取失败'); return; }
+      runOnline=true; runDirState='loaded'; runDirInfo=d; runParent=d.parent;
+      if(runReconnectTimer){ clearTimeout(runReconnectTimer); runReconnectTimer=null; }
+      var cr=document.getElementById('runCrumb'); if(cr) cr.textContent=d.path;
+      var pe=document.getElementById('runPath'); if(pe) pe.value=d.path;
+      var sc=document.getElementById('runShortcuts');
+      if(sc) sc.innerHTML=(d.shortcuts||[]).map(function(s){ return '<button type="button" data-path="'+esc(s.path)+'">'+esc(s.label)+'</button>'; }).join('');
+      var ad=document.getElementById('runAddDir');
+      if(ad){
+        ad.disabled=!(d.n_files>0||d.n_dirs>0);
+        ad.textContent='✓ 选择当前目录'+(d.n_files>0?('（'+d.n_files+' 文件）'):(d.n_dirs>0?('（'+d.n_dirs+' 子目录）'):''));
+        ad.title='把当前目录 '+d.path+' 加入待分析（递归收集 IQ 文件）';
+      }
+      var b=document.getElementById('runBrowser');
+      if(b){
+        var arr=d.entries||[], dirs=arr.filter(function(e){return e.dir;}), files=arr.filter(function(e){return !e.dir;});
+        var h='';
+        dirs.forEach(function(e){ h+='<div class="run-brow"><span class="rn dir" data-dir="1" data-path="'+esc(e.path)+'" title="'+esc(e.path)+'">📁 '+esc(e.name)+'</span><span class="rd">目录</span><button type="button" class="ra" data-adddir="'+esc(e.path)+'">＋整目录</button></div>'; });
+        files.forEach(function(e){ h+='<div class="run-brow"><span class="rn" data-file="1" data-path="'+esc(e.path)+'" title="'+esc(e.path)+'">▤ '+esc(e.name)+'</span><span class="rd">'+(e.size!=null?((e.size/1024).toFixed(0)+' KB'):'')+'</span><button type="button" class="ra" data-addfile="'+esc(e.path)+'">＋加入</button></div>'; });
+        b.innerHTML=h||'<div class="run-hint" style="padding:10px">此目录下没有支持的 IQ 文件（.mat / .npy / .npz）</div>';
+      }
+      runSetStatus('目录：子目录 '+d.n_dirs+' · IQ 文件 '+d.n_files+(d.truncated?'+（列表已截断）':''),'');
+      updateRunOfflineUI();
+    }).catch(function(e){
+      runDirFail('读取目录失败：'+e+'（请确认已运行 python -m newsig serve --open）');
+    });
+  }
+  function runClear(){
+    runUploads=[]; runPicked=[]; RUN.rows=[]; RUN.errors=[]; RUN.meta=null; RUN.sel=null; RUN.page=0;
+    renderUploads(); renderPicked();
+    var d=document.getElementById('runDetail'); if(d) d.innerHTML='';
+    runSetStatus('已清空');
+    refreshResultViews(true);
+    setReady('就绪');
+  }
+  function finishRun(t0){
+    RUN.busy=false;
+    var btn=document.getElementById('runRun'); if(btn) btn.disabled=false;
+    var secs=((Date.now()-t0)/1000);
+    if(RUN.meta){ RUN.meta.elapsed=secs; RUN.meta.finishedAt=new Date().toLocaleTimeString('zh-CN',{hour12:false}); RUN.meta.errors=RUN.errors.slice(); }
+    refreshResultViews(true);
+    setReady('就绪');
+    runSetStatus('分析完成 · 记录 '+RUN.rows.length+' 条 · 用时 '+secs.toFixed(1)+' s'+(RUN.errors.length?(' · 警告 '+RUN.errors.length+' 条'):''), RUN.errors.length?'bad':'');
+    if(RUN.rows.length){ setTimeout(function(){ if(current()==='run') show('overview'); }, 400); }
+  }
+  function runStart(){
+    if(RUN.busy) return;
+    var uploads=runUploads.slice(), paths=runPicked.slice();
+    if(!uploads.length && !paths.length){ runSetStatus('请先上传文件，或浏览本机目录选择文件 / 目录','bad'); return; }
+    var mode=(document.getElementById('runMode')||{}).value||'single';
+    var fs=numOrNull(document.getElementById('runFs'));
+    var fc=numOrNull(document.getElementById('runFc'));
+    var thr=numOrNull(document.getElementById('runThr')); if(thr==null) thr=0.3;
+    var maxf=parseInt((document.getElementById('runMax')||{}).value||'100',10); if(!isFinite(maxf)) maxf=100;
+    var useDet=!(document.getElementById('runDetector')&&!document.getElementById('runDetector').checked);
+    var truthAuto=!(document.getElementById('runTruth')&&!document.getElementById('runTruth').checked);
+    RUN.busy=true; RUN.rows=[]; RUN.errors=[]; RUN.sel=null; RUN.page=0;
+    RUN.meta={uploads:uploads.length,paths:paths.length,mode:mode,startedAt:Date.now()};
+    var el=document.getElementById('runErrors'); if(el) el.innerHTML='';
+    refreshResultViews(true);
+    setReady('分析中…');
+    var btn=document.getElementById('runRun'); if(btn) btn.disabled=true;
+    var t0=Date.now();
+    var jobs=[];
+    uploads.forEach(function(u){
+      jobs.push(function(){
+        var q='/api/analyze_upload?name='+encodeURIComponent(u.name)+'&mode='+encodeURIComponent(mode)+'&thr='+encodeURIComponent(String(thr))+'&use_detector='+(useDet?'1':'0');
+        if(fs!=null) q+='&fs_hz='+encodeURIComponent(String(fs));
+        if(fc!=null) q+='&fc_hz='+encodeURIComponent(String(fc));
+        return fetch(apiUrl(q),{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:u.file}).then(function(r){ return r.json(); });
+      });
+    });
+    if(paths.length){
+      jobs.push(function(){
+        var body={paths:paths,mode:mode,thr:thr,use_detector:useDet,max_files:maxf,truth:truthAuto?'auto':'off'};
+        if(fs!=null) body.fs_hz=fs; if(fc!=null) body.fc_hz=fc;
+        return fetch(apiUrl('/api/analyze'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){ return r.json(); });
+      });
+    }
+    runSetStatus('分析中… 0 / '+jobs.length,'busy');
+    var done=0, p=Promise.resolve();
+    jobs.forEach(function(job){
+      p=p.then(function(){
+        return job().then(function(res){
+          done++;
+          if(res && res.error){ runAddErr(res.error); }
+          else if(res){
+            (res.rows||[]).forEach(function(r){ RUN.rows.push(r); });
+            (res.errors||[]).forEach(function(e){ runAddErr(e); });
+          }
+        }).catch(function(e){
+          done++; runAddErr('请求失败：'+e+'（请确认已运行 python -m newsig serve --open）');
+          runOnline=false; updateRunOfflineUI(); runScheduleReconnect();
+        }).then(function(){ runSetStatus('分析中… '+done+' / '+jobs.length,'busy'); });
+      });
+    });
+    p.then(function(){ finishRun(t0); });
+  }
+  function csvCell(v){ v=String(v==null?'':v); return /[",\r\n]/.test(v) ? ('"'+v.replace(/"/g,'""')+'"') : v; }
+  function downloadFile(name, text, mime){
+    try{
+      var blob=new Blob([text],{type:mime});
+      var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name;
+      document.body.appendChild(a); a.click();
+      setTimeout(function(){ try{ URL.revokeObjectURL(a.href); a.remove(); }catch(e){} }, 300);
+    }catch(e){ runSetStatus('导出失败：'+e,'bad'); }
+  }
+  function runCsv(){
+    if(!RUN.rows.length){ runSetStatus('还没有结果可导出：请先运行分析','bad'); return; }
+    var head=['文件','真值族','真值标签','SNR(dB)','系统判定','判为高价值','预测族','置信度','依据','预测集','耗时(s)'];
+    var lines=[head.map(csvCell).join(',')];
+    RUN.rows.forEach(function(r){
+      var v=verdict(r);
+      lines.push([r.f, r.t?famShort(r.t):'', tlTxt(r.tl), (r.snr!=null?r.snr:''), v.t, (r.hv?'是':'否'), (r.pred?famShort(r.pred):''), (r.conf!=null?r.conf.toFixed(4):''), (r.reason||''), (r.pset||[]).map(famShort).join(' / '), (r.el!=null?r.el.toFixed(2):'')].map(csvCell).join(','));
+    });
+    downloadFile('newsig_运行结果.csv','\ufeff'+lines.join('\r\n'),'text/csv;charset=utf-8');
+    runSetStatus('已导出 CSV（'+RUN.rows.length+' 条）');
+  }
+  function runJson(){
+    if(!RUN.rows.length){ runSetStatus('还没有结果可导出：请先运行分析','bad'); return; }
+    var out={generated:new Date().toISOString(), source:'newsig 自选数据（本机分析服务）', n_rows:RUN.rows.length, elapsed_s:(RUN.meta&&RUN.meta.elapsed!=null?RUN.meta.elapsed:null), errors:RUN.errors.slice(), rows:RUN.rows};
+    downloadFile('newsig_运行结果.json',JSON.stringify(out,null,1),'application/json;charset=utf-8');
+    runSetStatus('已导出 JSON（'+RUN.rows.length+' 条）');
+  }
   function initRun(){
     if(runReady) return; runReady=true;
-    runHealth();
-    renderUploads(); renderPicked(); renderRunKpis(); renderRunTable();
+    if(runOnline===null) runHealth();
+    renderUploads(); renderPicked(); renderRunKpis();
     var fi=document.getElementById('runFile');
     if(fi) fi.addEventListener('change',function(){
       var fs=[].slice.call(fi.files||[]);
@@ -1193,212 +1691,28 @@ APP_JS = r"""(function(){
     });
     var runBtn=document.getElementById('runRun'); if(runBtn) runBtn.addEventListener('click',runStart);
     var clr=document.getElementById('runClear'); if(clr) clr.addEventListener('click',runClear);
-    var cs=document.getElementById('runCsv'); if(cs) cs.addEventListener('click',runCsv);
-    var js=document.getElementById('runJson'); if(js) js.addEventListener('click',runJson);
-    var body=document.getElementById('runBody');
-    if(body) body.addEventListener('click',function(e){
-      var tr=e.target.closest('tr'); if(!tr) return;
-      var i=parseInt(tr.getAttribute('data-i'),10); var r=runRows[i]; if(!r) return;
-      runSel=r; renderRunTable(); var d=document.getElementById('runDetail'); if(d) d.innerHTML=renderDetail(r);
+    ['runCsv','runJson','ovCsv','ovJson'].forEach(function(id){
+      var b=document.getElementById(id);
+      if(b) b.addEventListener('click',function(){ if(id==='runCsv'||id==='ovCsv') runCsv(); else runJson(); });
     });
-    var prev=document.getElementById('runPrev'), next=document.getElementById('runNext');
-    if(prev) prev.addEventListener('click',function(){ if(runPage>0){ runPage--; renderRunTable(); } });
-    if(next) next.addEventListener('click',function(){ runPage++; renderRunTable(); });
-  }
-  function runDirFail(msg){
-    runOnline=false; runDirState='offline'; runDirInfo=null; runParent=null;
-    var cr=document.getElementById('runCrumb'); if(cr) cr.textContent='—';
-    var br=document.getElementById('runBrowser'); if(br) br.innerHTML=runOfflineBrowserHtml();
-    var addDir=document.getElementById('runAddDir'); if(addDir){ addDir.disabled=true; addDir.textContent='✓ 选择当前目录'; }
-    runSetStatus('本机分析服务未连接','bad');
-    if(msg) runAddErr(msg);
-    updateRunOfflineUI();
-    runScheduleReconnect();
-  }
-  function runPickDir(){
-    runSetStatus('正在打开文件夹选择框…','busy');
-    fetch(apiUrl('/api/pickdir')).then(function(r){ return r.json(); }).then(function(d){
-      if(d && d.error){ runSetStatus('无法打开文件夹选择框','bad'); runAddErr('选择目录失败：'+d.error); return; }
-      if(d && d.cancelled){ runSetStatus('已取消选择'); return; }
-      if(d && d.path){
-        runOnline=true; updateRunOfflineUI();
-        runPick(d.path,true);
-        runLoadDir(d.path);
-      }
-    }).catch(function(e){
-      runSetStatus('本机分析服务未连接','bad');
-      runAddErr('选择目录失败：'+e+'（请先运行 python -m newsig serve --open 或双击 启动交付工作台.bat）');
-      runDirFail('');
-    });
-  }
-  function runLoadDir(path){
-    path=path||''; runWantDir=path; runDirState='loading';
-    runSetStatus('正在读取目录…','busy');
-    var br0=document.getElementById('runBrowser');
-    if(br0 && runOnline!==true) br0.innerHTML=runOfflineBrowserHtml();
-    fetch(apiUrl('/api/ls'+(path?('?path='+encodeURIComponent(path)):''))).then(function(r){
-      return r.json().then(function(j){ if(!r.ok){ throw new Error((j&&j.error)?j.error:('HTTP '+r.status)); } return j; });
-    }).then(function(d){
-      if(!d || d.error){ runDirFail(d&&d.error?d.error:'目录读取失败'); return; }
-      runOnline=true; runDirState='loaded'; runDirInfo=d; runParent=d.parent; runBrowseInit=true;
-      if(runReconnectTimer){ clearTimeout(runReconnectTimer); runReconnectTimer=null; }
-      var cr=document.getElementById('runCrumb'); if(cr) cr.textContent=d.path;
-      var pe=document.getElementById('runPath'); if(pe) pe.value=d.path;
-      var sc=document.getElementById('runShortcuts');
-      if(sc) sc.innerHTML=(d.shortcuts||[]).map(function(s){ return '<button type="button" data-path="'+esc(s.path)+'">'+esc(s.label)+'</button>'; }).join('');
-      var ad=document.getElementById('runAddDir');
-      if(ad){
-        ad.disabled=!(d.n_files>0||d.n_dirs>0);
-        ad.textContent='✓ 选择当前目录'+(d.n_files>0?('（'+d.n_files+' 文件）'):(d.n_dirs>0?('（'+d.n_dirs+' 子目录）'):''));
-        ad.title='把当前目录 '+d.path+' 加入待分析（递归收集 IQ 文件）';
-      }
-      var b=document.getElementById('runBrowser');
-      if(b){
-        var arr=d.entries||[], dirs=arr.filter(function(e){return e.dir;}), files=arr.filter(function(e){return !e.dir;});
-        var h='';
-        dirs.forEach(function(e){ h+='<div class="run-brow"><span class="rn dir" data-dir="1" data-path="'+esc(e.path)+'" title="'+esc(e.path)+'">📁 '+esc(e.name)+'</span><span class="rd">目录</span><button type="button" class="ra" data-adddir="'+esc(e.path)+'">＋整目录</button></div>'; });
-        files.forEach(function(e){ h+='<div class="run-brow"><span class="rn" data-file="1" data-path="'+esc(e.path)+'" title="'+esc(e.path)+'">▤ '+esc(e.name)+'</span><span class="rd">'+(e.size!=null?((e.size/1024).toFixed(0)+' KB'):'')+'</span><button type="button" class="ra" data-addfile="'+esc(e.path)+'">＋加入</button></div>'; });
-        b.innerHTML=h||'<div class="run-hint" style="padding:10px">此目录下没有支持的 IQ 文件（.mat / .npy / .npz）</div>';
-      }
-      runSetStatus('目录：子目录 '+d.n_dirs+' · IQ 文件 '+d.n_files+(d.truncated?'+':'')+(d.truncated?'（列表已截断）':''),'');
-      updateRunOfflineUI();
-    }).catch(function(e){
-      runDirFail('读取目录失败：'+e+'（请确认已运行 python -m newsig serve --open）');
-    });
-  }
-  function renderRunKpis(){
-    var el=document.getElementById('runKpis'); if(!el) return;
-    if(!runRows.length){ el.innerHTML='<div class="run-hint" style="grid-column:1/-1">分析结果会显示在这里：KPI、逐条判定与决策详情。可上传文件，或浏览本机目录批量分析。</div>'; return; }
-    var hv=runRows.filter(function(r){return r.hv;}).length;
-    var hit=runRows.filter(function(r){return r.tl==='high_value'&&r.hv;}).length;
-    var miss=runRows.filter(function(r){return r.tl==='high_value'&&!r.hv;}).length;
-    var fa=runRows.filter(function(r){return (r.tl==='ordinary'||r.tl==='noise'||r.tl==='unseen')&&r.hv;}).length;
-    var unk=runRows.filter(function(r){return r.tl==='unknown'||!r.tl;}).length;
-    var elsum=runRows.reduce(function(a,r){return a+(r.el||0);},0);
-    var parts=[['记录数',String(runRows.length),''],['判为高价值',String(hv),''],['高价值命中',String(hit),'good'],['漏检',String(miss),'bad'],['误报（未标注不计）',String(fa),'bad']];
-    if(unk) parts.push(['未标注（不计命中/误报）',String(unk),'']);
-    parts.push(['累计耗时',elsum.toFixed(1)+' s','']);
-    el.innerHTML=parts.map(function(p){ return '<div class="run-kpi '+p[2]+'"><b>'+esc(p[1])+'</b><span>'+esc(p[0])+'</span></div>'; }).join('');
-  }
-  function runRow(r,i){
-    var v=verdict(r);
-    var tcell=(r.tl==='unknown'||!r.tl)?'<span class="mini-tag neutral">未标注</span>':esc(famShort(r.t));
-    return '<tr data-i="'+i+'"'+(runSel===r?' class="sel"':'')+'><td><code style="font-size:11.5px">'+esc(r.f)+'</code></td><td>'+tcell+'</td><td class="num">'+(r.snr!=null?r.snr:'—')+'</td>'+
-      '<td><span class="mini-tag '+v.c+'">'+esc(v.t)+'</span></td><td>'+esc(r.pred?famShort(r.pred):'—')+'</td><td class="num">'+(r.conf!=null?r.conf.toFixed(3):'—')+'</td>'+
-      '<td><code style="font-size:11px">'+esc(r.reason)+'</code></td><td class="num">'+(r.el!=null?r.el.toFixed(2)+' s':'—')+'</td></tr>';
-  }
-  function renderRunTable(){
-    var body=document.getElementById('runBody'); if(!body) return;
-    var pages=Math.max(1,Math.ceil(runRows.length/RUN_PAGE));
-    if(runPage>=pages) runPage=pages-1; if(runPage<0) runPage=0;
-    var start=runPage*RUN_PAGE, slice=runRows.slice(start,start+RUN_PAGE);
-    body.innerHTML=slice.length?slice.map(function(r,i){ return runRow(r,start+i); }).join(''):'<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:18px">还没有结果：选择数据后点「▶ 开始分析」</td></tr>';
-    var info=document.getElementById('runPageInfo'); if(info) info.textContent='第 '+(runPage+1)+' / '+pages+' 页 · 本页 '+slice.length+' 条 · 共 '+runRows.length+' 条';
-    var prev=document.getElementById('runPrev'), next=document.getElementById('runNext');
-    if(prev) prev.disabled=runPage<=0; if(next) next.disabled=runPage>=pages-1;
-  }
-  function renderRunErrors(){
-    var el=document.getElementById('runErrors'); if(!el) return;
-    el.innerHTML=runErrs.map(function(e){ return '<div>⚠ '+esc(e)+'</div>'; }).join('');
-  }
-  function runClear(){
-    runUploads=[]; runPicked=[]; runRows=[]; runSel=null; runPage=0; runErrs=[];
-    renderUploads(); renderPicked(); renderRunKpis(); renderRunTable(); renderRunErrors();
-    var d=document.getElementById('runDetail'); if(d) d.innerHTML='';
-    ['runCsv','runJson'].forEach(function(id){ var b=document.getElementById(id); if(b) b.disabled=true; });
-    runSetStatus('已清空');
-  }
-  function finishRun(t0){
-    runBusy=false;
-    var btn=document.getElementById('runRun'); if(btn) btn.disabled=false;
-    renderRunKpis(); renderRunTable(); renderRunErrors();
-    if(runRows.length){
-      runSel=runRows[0]; renderRunTable();
-      var d=document.getElementById('runDetail'); if(d) d.innerHTML=renderDetail(runRows[0]);
-    }
-    var secs=((Date.now()-t0)/1000);
-    ['runCsv','runJson'].forEach(function(id){ var b=document.getElementById(id); if(b) b.disabled=!runRows.length; });
-    runSetStatus('分析完成 · 记录 '+runRows.length+' 条 · 用时 '+secs.toFixed(1)+' s'+(runErrs.length?(' · 警告 '+runErrs.length+' 条'):''), runErrs.length?'bad':'');
-  }
-  function runStart(){
-    if(runBusy) return;
-    var uploads=runUploads.slice(), paths=runPicked.slice();
-    if(!uploads.length && !paths.length){ runSetStatus('请先上传文件，或浏览本机目录选择文件 / 目录','bad'); return; }
-    var mode=(document.getElementById('runMode')||{}).value||'single';
-    var fs=numOrNull(document.getElementById('runFs'));
-    var fc=numOrNull(document.getElementById('runFc'));
-    var thr=numOrNull(document.getElementById('runThr')); if(thr==null) thr=0.3;
-    var maxf=parseInt((document.getElementById('runMax')||{}).value||'100',10); if(!isFinite(maxf)) maxf=100;
-    var useDet=!(document.getElementById('runDetector')&&!document.getElementById('runDetector').checked);
-    var truthAuto=!(document.getElementById('runTruth')&&!document.getElementById('runTruth').checked);
-    runBusy=true; runRows=[]; runSel=null; runPage=0; runErrs=[];
-    renderRunKpis(); renderRunTable(); renderRunErrors();
-    var dd=document.getElementById('runDetail'); if(dd) dd.innerHTML='<div class="run-hint">正在分析，请稍候…</div>';
-    var btn=document.getElementById('runRun'); if(btn) btn.disabled=true;
-    var t0=Date.now();
-    var jobs=[];
-    uploads.forEach(function(u){
-      jobs.push(function(){
-        var q='/api/analyze_upload?name='+encodeURIComponent(u.name)+'&mode='+encodeURIComponent(mode)+'&thr='+encodeURIComponent(String(thr))+'&use_detector='+(useDet?'1':'0');
-        if(fs!=null) q+='&fs_hz='+encodeURIComponent(String(fs));
-        if(fc!=null) q+='&fc_hz='+encodeURIComponent(String(fc));
-        return fetch(apiUrl(q),{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:u.file}).then(function(r){ return r.json(); });
-      });
-    });
-    if(paths.length){
-      jobs.push(function(){
-        var body={paths:paths,mode:mode,thr:thr,use_detector:useDet,max_files:maxf,truth:truthAuto?'auto':'off'};
-        if(fs!=null) body.fs_hz=fs; if(fc!=null) body.fc_hz=fc;
-        return fetch(apiUrl('/api/analyze'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){ return r.json(); });
-      });
-    }
-    runSetStatus('分析中… 0 / '+jobs.length,'busy');
-    var done=0, p=Promise.resolve();
-    jobs.forEach(function(job){
-      p=p.then(function(){
-        return job().then(function(res){
-          done++;
-          if(res && res.error){ runAddErr(res.error); }
-          else if(res){
-            (res.rows||[]).forEach(function(r){ runRows.push(r); });
-            (res.errors||[]).forEach(function(e){ runAddErr(e); });
-          }
-        }).catch(function(e){
-          done++; runAddErr('请求失败：'+e+'（请确认已运行 python -m newsig serve --open）');
-          runOnline=false; updateRunOfflineUI(); runScheduleReconnect();
-        }).then(function(){ runSetStatus('分析中… '+done+' / '+jobs.length,'busy'); });
-      });
-    });
-    p.then(function(){ finishRun(t0); });
-  }
-  function csvCell(v){ v=String(v==null?'':v); return /[",\r\n]/.test(v) ? ('"'+v.replace(/"/g,'""')+'"') : v; }
-  function downloadFile(name, text, mime){
-    try{
-      var blob=new Blob([text],{type:mime});
-      var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name;
-      document.body.appendChild(a); a.click();
-      setTimeout(function(){ try{ URL.revokeObjectURL(a.href); a.remove(); }catch(e){} }, 300);
-    }catch(e){ runSetStatus('导出失败：'+e,'bad'); }
-  }
-  function runCsv(){
-    if(!runRows.length) return;
-    var head=['文件','真值族','真值标签','SNR(dB)','系统判定','判为高价值','预测族','置信度','依据','预测集','耗时(s)'];
-    var lines=[head.map(csvCell).join(',')];
-    runRows.forEach(function(r){
-      var v=verdict(r);
-      lines.push([r.f, r.t?famShort(r.t):'', tlTxt(r.tl), (r.snr!=null?r.snr:''), v.t, (r.hv?'是':'否'), (r.pred?famShort(r.pred):''), (r.conf!=null?r.conf.toFixed(4):''), (r.reason||''), (r.pset||[]).map(famShort).join(' / '), (r.el!=null?r.el.toFixed(2):'')].map(csvCell).join(','));
-    });
-    downloadFile('newsig_自选结果.csv','\ufeff'+lines.join('\r\n'),'text/csv;charset=utf-8');
-    runSetStatus('已导出 CSV（'+runRows.length+' 条）');
-  }
-  function runJson(){
-    if(!runRows.length) return;
-    var out={generated:new Date().toISOString(), source:'newsig 自选数据（本机分析服务）', n_rows:runRows.length, rows:runRows};
-    downloadFile('newsig_自选结果.json',JSON.stringify(out,null,1),'application/json;charset=utf-8');
-    runSetStatus('已导出 JSON（'+runRows.length+' 条）');
   }
 
-  /* ---------------- 路由 ---------------- */
+  /* ================= 路由与初始化 ================= */
+  function refreshResultViews(resetFilters){
+    updateEmptyStates(); renderRunKpis(); updateRunStat();
+    if(resetFilters){
+      exPage=0; exSel=null; wbSel=null; wbFilter='all';
+      var d=document.getElementById('exDetail'); if(d) d.innerHTML='';
+      var wbRes=document.getElementById('wbResult'); if(wbRes) wbRes.innerHTML='<div class="wb-hint">从左侧选择一条样本，点击右上角「运行分析」查看完整决策链路</div>';
+      var wbSt=document.getElementById('wbStatus'); if(wbSt) wbSt.textContent='就绪';
+      resetSteps(); setFile(null);
+      var cb=document.getElementById('wbChips'); if(cb) cb.innerHTML='';
+      var wl=document.getElementById('wbList'); if(wl){ wl.innerHTML=''; wl._rows=[]; }
+      var wh=document.getElementById('wbListHint'); if(wh) wh.textContent='共 0 条';
+      var ws=document.getElementById('wbSearch'); if(ws) ws.value='';
+    }
+    renderOverview(); rebuildExFilters(); renderEx(); renderWb();
+  }
   var items=[].slice.call(document.querySelectorAll('.sb-item'));
   var viewEls=[].slice.call(document.querySelectorAll('.view'));
   function show(id){
@@ -1413,822 +1727,51 @@ APP_JS = r"""(function(){
     document.title='newsig 工作台 · '+(meta.t||id);
     if(location.hash!=='#'+id){ try{ history.replaceState(null,'','#'+id); }catch(e){ location.hash=id; } }
     window.scrollTo(0,0);
+    if(id==='run') initRun();
     if(id==='wb') initWB();
     if(id==='explorer') initExplorer();
-    if(id==='run') initRun();
+    updateEmptyStates();
+    if(id==='overview') renderOverview();
+    if(id==='explorer') renderEx();
+    if(id==='wb') renderWb();
   }
   function current(){ var h=(location.hash||'').replace(/^#\/?/,''); return VIEWS[h]?h:'run'; }
   items.forEach(function(a){ a.addEventListener('click',function(e){ e.preventDefault(); show(a.getAttribute('data-view')); }); });
   document.addEventListener('click',function(e){
-    var a=e.target.closest? e.target.closest('.hero-links a'):null;
-    if(a){ var id=(a.getAttribute('href')||'').slice(1); if(VIEWS[id]){ e.preventDefault(); show(id); } }
+    var g=e.target.closest? e.target.closest('[data-goto]'):null;
+    if(g){ e.preventDefault(); var id=g.getAttribute('data-goto'); if(VIEWS[id]) show(id); return; }
+    var t=e.target.closest? e.target.closest('[data-top]'):null;
+    if(t){ e.preventDefault(); window.scrollTo({top:0,behavior:'smooth'}); }
   });
   window.addEventListener('hashchange',function(){ show(current()); });
   runHealth();  // 任意落地视图都探测本机服务，保证状态栏/侧栏状态一致
   show(current());
+  refreshResultViews(true);
+  updateRunStat();
 })();
 """
-
-
 # --------------------------------------------------------------------------- #
-# 渲染
+# 页面组装
 # --------------------------------------------------------------------------- #
 def render() -> str:
+    """渲染交付工作台（单文件 HTML）。不含任何预置评测结果：结果只来自本次运行。"""
     ver = __version__
     now = datetime.now()
     n_tests = test_count()
-    dev = _load("dev_v030")
-    dev_s = dev["summary"]
-    dev_rows = dev["rows"]
-    jval = _load("java_validation_v030")["summary"]
-    jtest = _load("java_test_v030")["summary"]
-    det_v = _load("detector_v1")
-    det_t = _load("detector_v1_test")
-    syn = _load("synthetic_eval")["summary"]
-    abl = _load("ablation_v2")["rows"]
-    dual = _load("dualpath_eval")
-
-    hv = dev_s["hv"]
-    fa = dev_s["ordinary"]
-    un = dev_s["unseen"]
-    hv_ci = wilson(hv["hit_exact"], hv["n"])
-    fa_ci = wilson(fa["false_accept"], fa["n"])
-    un_ci = wilson(un["rejected"], un["n"])
-    und = dev_s["undetermined"]
-
-    # ---------- 1. 总览 ----------
-    overview_kpi = "".join([
-        kpi("高价值识别率", f'{pct(hv["hit_exact_rate"])}<small>dev</small>',
-            f'{hv["hit_exact"]} / {hv["n"]} · 开发集 516 条'),
-        kpi("普通信号误报率", pct(fa["false_accept_rate"]),
-            f'{fa["false_accept"]} / {fa["n"]} · 目标 ≤ 1%'),
-        kpi("未见类拒识率", pct(un["reject_rate"]),
-            f'{un["rejected"]} / {un["n"]} · adsb / ble / lora'),
-        kpi("Java validation", pct(jval["hv"]["hit_exact_rate"]),
-            f'{jval["hv"]["hit_exact"]} / {jval["hv"]["n"]} · 1.333 ms 短块'),
-        kpi("Java test", pct(jtest["hv"]["hit_exact_rate"]),
-            f'{jtest["hv"]["hit_exact"]} / {jtest["hv"]["n"]} · 保持锁定'),
-        kpi("检测器 mAP@0.50", f'{det_v["mAP@0.50"]:.3f}',
-            f'val {det_v["mAP@0.50"]:.4f} / test {det_t["mAP@0.50"]:.4f}'),
-    ])
-
-    data_rows = [
-        ["MenSAD 民用开发集", badge("development", "neutral"), "420 块",
-         "entel_fm 80 · starlink 40 · 普通 300；20 ms 块；SNR −15/−10/−5/0 dB", "开发 / 允许调参"],
-        ["MenSAD 仅开集测试", badge("openset", "neutral"), "96 块",
-         "ADS-B / BLE / LoRa 各 32；仅用于未见类拒识", "开发"],
-        ["Java-Starlink validation", badge("validation", "good"), "103 块",
-         "1.333 ms 短块 @240 MHz；跨生成器（仿真）；无 fc 字段，按 11.7 GHz 假定", "一次性验证（未调参）"],
-        ["Java-Starlink test", badge("test", "warn"), "122 块",
-         "同上；保持锁定", "一次性测试"],
-        ["合成开集新种子", badge("fresh seed", "neutral"), "384 条",
-         "12 类 × 4 SNR × 8，seed=20261215", "泛化检查"],
-        ["多信号检测器", badge("detector", "neutral"), "1600 / 400 / 400",
-         "192×96 矩形谱图；1–3 信号混合；独立 test 折", "训练 / 选模 / 测试"],
-    ]
-
-    overview_body = f"""
-    <div class="grid g2">
-      <div class="card">
-        <h3>结论摘要</h3>
-        <div class="note good"><div class="n-title">开发集识别率 98.3%，已到 98% 档</div>
-        516 条（420 开发 + 96 仅开集）：高价值精确命中 <b>118/120 = 98.3%</b>（Entel 78/80、Starlink 40/40），
-        普通误报 <b>1/300 = 0.33%</b>，未见类拒识 <b>96/96 = 100%</b>；Wilson 95% CI [94.1%, 99.5%]。</div>
-        <div class="note"><div class="n-title">跨生成器短块：明显改善但仍受驻留限制</div>
-        Java-Starlink 1.333 ms 短块：validation <b>46/103 = 44.7%</b>、test <b>63/122 = 51.6%</b>；
-        +8 dB 全中，0 dB 分别为 24/26 与 39/44；−8 / −16 dB 全部无命中（短驻留可检测性边界）。</div>
-        <div class="note warn"><div class="n-title">声明：开发集数字不是认证结论</div>
-        开发集已用于调参（v3.1 §11.1 允许）；认证级结论需独立 validation、真实录制数据与更大样本量，
-        把置信下界顶到 98% 以上。</div>
-      </div>
-      <div class="card">
-        <h3>交付物与运行信息</h3>
-        <div class="kv"><span class="k">版本</span><span><b>newsig v{esc(ver)}</b> · 2026-12-15</span></div>
-        <div class="kv"><span class="k">评测规模</span><span>开发集 516 条 · Java 225 块 · 合成 384 条 · 检测器 800 张</span></div>
-        <div class="kv"><span class="k">推理速度</span><span>开发集 516 条 38.1 s（12 进程）；单条 ≈ 0.1 s 级</span></div>
-        <div class="kv"><span class="k">单元测试</span><span><b>{n_tests}</b> 项全通过（pytest，43 s 内）</span></div>
-        <div class="kv"><span class="k">代码边界</span><span>独立实现；只读使用 MenSAD / 信号清洗数据，不改其代码</span></div>
-        <div class="kv"><span class="k">运行环境</span><span>Python 3.12 · numpy / scipy / scikit-learn · torch（可选）</span></div>
-        <div class="kv"><span class="k">主入口</span><span><code>python -m newsig detect &lt;文件&gt;</code> / <code>newsig multi</code> / <code>newsig eval</code></span></div>
-        <div class="hint">复现命令与报告索引见侧栏「复现与报告」视图。</div>
-      </div>
-    </div>
-    <div class="card">
-      <h3>评测数据集与口径</h3>
-      {table(["数据集", "角色", "规模", "说明", "用途"], data_rows)}
-    </div>
-    """
-
-    # ---------- 2. 开发集 ----------
-    dev_metrics = f"""
-    <div class="metrics">
-      <div class="metric"><div class="m-label">高价值召回（族精确命中）</div>
-        <div class="m-value good">{pct(hv["hit_exact_rate"])}</div>
-        <div class="m-sub">{hv["hit_exact"]} / {hv["n"]} · CI [{pct(hv_ci[0])}, {pct(hv_ci[1])}]</div></div>
-      <div class="metric"><div class="m-label">普通信号误报率</div>
-        <div class="m-value good">{pct(fa["false_accept_rate"])}</div>
-        <div class="m-sub">{fa["false_accept"]} / {fa["n"]} · CI [{pct(fa_ci[0], 2)}, {pct(fa_ci[1], 2)}]</div></div>
-      <div class="metric"><div class="m-label">未见类拒识率</div>
-        <div class="m-value good">{pct(un["reject_rate"])}</div>
-        <div class="m-sub">{un["rejected"]} / {un["n"]} · CI [{pct(un_ci[0])}, {pct(un_ci[1])}]</div></div>
-      <div class="metric"><div class="m-label">证据不足 / 不确定</div>
-        <div class="m-value">{und}</div><div class="m-sub">共 {dev_s["n"]} 条 · 错误 {dev_s["errors"]} · 耗时 {dev_s["elapsed_s"]} s</div></div>
-    </div>
-    """
-
-    snr_order = ["-15", "-10", "-5", "0"]
-    snr_bars = []
-    for k in snr_order:
-        v = dev_s["by_snr"][k]
-        snr_bars.append((f"{k} dB", v["hv_hit"] / v["hv_n"], f'{v["hv_hit"]}/{v["hv_n"]} · {pct(v["hv_hit"] / v["hv_n"])}', "good"))
-    snr_rows = []
-    for k in snr_order:
-        v = dev_s["by_snr"][k]
-        snr_rows.append([
-            f"{k} dB",
-            f'{v["hv_hit"]}/{v["hv_n"]}',
-            pct(v["hv_hit"] / v["hv_n"]),
-            f'{v["ord_fa"]}/{v["ord_n"]}',
-            f'{v["unseen_reject"]}/{v["unseen_n"]}',
-        ])
-
-    fam_order = [
-        "entel_fm", "starlink",
-        "ordinary_fm", "ordinary_digital", "ordinary_ofdm", "ordinary_tone", "ordinary_noise", "ordinary_hard",
-        "unseen_ordinary_adsb", "unseen_ordinary_ble", "unseen_ordinary_lora",
-    ]
-    fam_rows = []
-    for key in fam_order:
-        c = dev_s["by_class"].get(key)
-        if not c:
-            continue
-        is_hv = key in ("entel_fm", "starlink")
-        is_unseen = key.startswith("unseen_")
-        if is_hv:
-            hit = f'{c["hit"]}/{c["n"]}'
-            res = badge("命中", "good") if c["hit"] == c["n"] else (badge("部分命中", "warn") if c["hit"] else badge("漏检", "bad"))
-            fa_txt = f'{c["fa"]}'
-            rej_txt = "—"
-        elif is_unseen:
-            hit = "—"
-            res = badge("拒识", "good") if c["reject"] == c["n"] else badge("未拒识", "bad")
-            fa_txt = "—"
-            rej_txt = f'{c["reject"]}/{c["n"]}'
-        else:
-            hit = "—"
-            res = badge("误报", "bad") if c["fa"] else badge("正确判普通", "good")
-            fa_txt = f'{c["fa"]}/{c["n"]}'
-            rej_txt = "—"
-        fam_rows.append([
-            esc(FAMILY_ZH.get(key, key)),
-            str(c["n"]), hit, fa_txt, rej_txt, res,
-        ])
-
-    # 漏检 / 误报明细
-    miss_rows = [r for r in dev_rows if r.get("truth_label") == "high_value" and not r.get("is_high_value")]
-    fa_rows = [r for r in dev_rows if r.get("truth_label") == "ordinary" and r.get("is_high_value")]
-    detail_notes = []
-    for r in miss_rows:
-        detail_notes.append(
-            f'<div class="note warn"><div class="n-title">漏检 · {esc(r["file"])}</div>'
-            f'真值 {esc(r["truth"])} · {r["snr_db"]} dB → 预测 <b>{esc(str(r["pred_class"]))}</b>'
-            f'（置信度 {r["confidence"]:.3f}）· 原因 <code>{esc(r["reason"])}</code></div>'
-        )
-    for r in fa_rows:
-        detail_notes.append(
-            f'<div class="note bad"><div class="n-title">误报 · {esc(r["file"])}</div>'
-            f'真值 {esc(r["truth"])} · {r["snr_db"]} dB → 判为 <b>{esc(str(r["pred_class"]))}</b>'
-            f'（置信度 {r["confidence"]:.3f}）· 原因 <code>{esc(r["reason"])}</code></div>'
-        )
-
-    reason_items = sorted(dev_s["reasons"].items(), key=lambda kv: -kv[1])
-    rmax = max(v for _, v in reason_items) if reason_items else 1
-    reason_bars = [
-        (REASON_ZH.get(k, k), v / rmax, f"{v} 条", "brand") for k, v in reason_items
-    ]
-
-    dev_body = f"""
-    {dev_metrics}
-    <div class="split">
-      <div class="card">
-        <h3>按 SNR 的高价值识别率</h3>
-        {bars(snr_bars)}
-        {table(["SNR", "高价值命中", "识别率", "普通误报", "未见拒识"], snr_rows, num_cols={1, 2, 3, 4})}
-        <div class="hint">−15 / −10 / −5 dB 三档全部 30/30；唯一漏检集中在 0 dB 的 2 条 entel_fm。</div>
-      </div>
-      <div class="card">
-        <h3>漏检与误报明细（共 3 条）</h3>
-        <div class="notes">{''.join(detail_notes) or '<div class="note good">无漏检 / 误报</div>'}</div>
-        <div class="hint">0 dB 两条 entel_fm 漏检源于 entel（tone 2.1–3.0 kHz、dev 4–5 kHz）与普通对讲 FM
-        （tone 2–4 kHz、dev 4.5–7 kHz）在 13–14 kHz 带宽上的固有重叠，强规则易过拟合；
-        单条 ordinary_fm 误报为 −5 dB 边界样本（conf 0.926）。</div>
-      </div>
-    </div>
-    <div class="card">
-      <h3>按真值族的明细</h3>
-      {table(["真值族", "样本", "高价值命中", "误报", "拒识", "结论"], fam_rows, num_cols={1, 2, 3, 4})}
-    </div>
-    <div class="card">
-      <h3>决策原因分布（516 条）</h3>
-      {bars(reason_bars)}
-      <div class="hint">每条结论都带 <code>reason</code> 与特征证据（频段、b95、comb_sig1 等），可逐条审计。</div>
-    </div>
-    """
-
-    # ---------- 3. Java 外部验证 ----------
-    jv = jval["hv"]
-    jt = jtest["hv"]
-    jv_ci = jv.get("hit_exact_ci") or wilson(jv["hit_exact"], jv["n"])
-    jt_ci = jt.get("hit_exact_ci") or wilson(jt["hit_exact"], jt["n"])
-
-    def java_snr_bars(summary: dict) -> str:
-        rows = []
-        for k in ["-16.0", "-8.0", "0.0", "8.0"]:
-            v = summary["by_snr"][k]
-            rate = v["hv_hit"] / v["hv_n"] if v["hv_n"] else 0
-            rows.append((f"{k.replace('.0', '')} dB", rate,
-                         f'{v["hv_hit"]}/{v["hv_n"]} · {pct(rate)}',
-                         "good" if rate >= 0.99 else ("warn" if rate > 0 else "bad")))
-        return bars(rows)
-
-    java_body = f"""
-    <div class="grid g2">
-      <div class="card">
-        <h3>Java-Starlink validation（103 块 · 一次性验证）</h3>
-        <div class="metrics" style="grid-template-columns:repeat(3,1fr)">
-          <div class="metric"><div class="m-label">高价值命中</div><div class="m-value good">{pct(jv["hit_exact_rate"])}</div>
-            <div class="m-sub">{jv["hit_exact"]} / {jv["n"]} · CI [{pct(jv_ci[0])}, {pct(jv_ci[1])}]</div></div>
-          <div class="metric"><div class="m-label">未命中原因</div><div class="m-value" style="font-size:18px">no_signal 57</div>
-            <div class="m-sub">模型判 noise · comb_sig1 ≤ 6.4σ</div></div>
-          <div class="metric"><div class="m-label">耗时</div><div class="m-value" style="font-size:18px">{jval["elapsed_s"]} s</div>
-            <div class="m-sub">错误 {jval["errors"]} · 缺文件 0</div></div>
-        </div>
-        {java_snr_bars(jval)}
-      </div>
-      <div class="card">
-        <h3>Java-Starlink test（122 块 · 锁定测试集）</h3>
-        <div class="metrics" style="grid-template-columns:repeat(3,1fr)">
-          <div class="metric"><div class="m-label">高价值命中</div><div class="m-value good">{pct(jt["hit_exact_rate"])}</div>
-            <div class="m-sub">{jt["hit_exact"]} / {jt["n"]} · CI [{pct(jt_ci[0])}, {pct(jt_ci[1])}]</div></div>
-          <div class="metric"><div class="m-label">未命中原因</div><div class="m-value" style="font-size:18px">no_signal 59</div>
-            <div class="m-sub">模型判 noise · comb_sig1 ≤ 6.4σ</div></div>
-          <div class="metric"><div class="m-label">耗时</div><div class="m-value" style="font-size:18px">{jtest["elapsed_s"]} s</div>
-            <div class="m-sub">错误 {jtest["errors"]} · 缺文件 0</div></div>
-        </div>
-        {java_snr_bars(jtest)}
-      </div>
-    </div>
-    <div class="note warn"><div class="n-title">口径说明（重要）</div>
-      ① 两组 .mat 均无 <code>fc_hz</code> 字段，按 <b>11.7 GHz</b> 假定（仅用于频段一致性校验，已写入报告 assumptions）；
-      ② Java-Starlink 是<b>跨生成器仿真波形</b>，不是真实录制数据；
-      ③ 1.333 ms 驻留（320000 点 @ 240 MHz）下 −8 / −16 dB 的 CP 证据接近噪声底，全部判为 no_signal，
-      属于可检测性边界；0 dB 剩余少量块 comb_sig1 仅 4.0–6.4σ。
-      validation / test 均未参与调参，保持一次性评测口径。</div>
-    """
-
-    # ---------- 5. 检测器 ----------
-    def sweep_series(d: dict) -> tuple[list[float], list[float]]:
-        sw = d.get("sweep") or {}
-        pts = sorted([(float(k), v["mAP@0.50"]) for k, v in sw.items()] + [(d["thr"], d["mAP@0.50"])])
-        return [p[0] for p in pts], [p[1] for p in pts]
-
-    xs_v, ys_v = sweep_series(det_v)
-    xs_t, ys_t = sweep_series(det_t)
-    x_labels = [f"{x:g}" for x in xs_v]
-    sweep_rows = []
-    sw_v = det_v.get("sweep") or {}
-    sw_t = det_t.get("sweep") or {}
-    for x in sorted(set([float(k) for k in sw_v] + [float(k) for k in sw_t] + [det_v["thr"]])):
-        key = f"{x:g}"
-        vv = sw_v.get(key, {"mAP@0.50": det_v["mAP@0.50"] if abs(x - det_v["thr"]) < 1e-9 else None,
-                            "mAP@0.75": det_v["mAP@0.75"] if abs(x - det_v["thr"]) < 1e-9 else None,
-                            "avg_pred_boxes": det_v["avg_pred_boxes"] if abs(x - det_v["thr"]) < 1e-9 else None})
-        tt = sw_t.get(key, {"mAP@0.50": det_t["mAP@0.50"] if abs(x - det_t["thr"]) < 1e-9 else None,
-                            "mAP@0.75": det_t["mAP@0.75"] if abs(x - det_t["thr"]) < 1e-9 else None,
-                            "avg_pred_boxes": det_t["avg_pred_boxes"] if abs(x - det_t["thr"]) < 1e-9 else None})
-        fmt = lambda v, nd=4: "—" if v is None else f"{v:.{nd}f}"
-        sweep_rows.append([
-            f"{x:g}", fmt(vv["mAP@0.50"]), fmt(vv["mAP@0.75"]),
-            "—" if vv["avg_pred_boxes"] is None else f'{vv["avg_pred_boxes"]:.2f}',
-            fmt(tt["mAP@0.50"]), fmt(tt["mAP@0.75"]),
-            "—" if tt["avg_pred_boxes"] is None else f'{tt["avg_pred_boxes"]:.2f}',
-        ])
-
-    det_chart = line_chart(
-        [("val400 mAP@0.50", ys_v, "#2563eb"), ("test400 mAP@0.50", ys_t, "#f59e0b")],
-        x_labels, 0.25, y_ticks=5, y_fmt="{:.2f}",
-    )
-
-    detector_body = f"""
-    <div class="metrics">
-      <div class="metric"><div class="m-label">val400 mAP@0.50（thr 0.3）</div>
-        <div class="m-value brand">{det_v["mAP@0.50"]:.4f}</div>
-        <div class="m-sub">mAP@0.75 {det_v["mAP@0.75"]:.4f} · 平均预测框 {det_v["avg_pred_boxes"]} / 真值 {det_v["avg_gt_boxes"]}</div></div>
-      <div class="metric"><div class="m-label">独立 test400 mAP@0.50</div>
-        <div class="m-value brand">{det_t["mAP@0.50"]:.4f}</div>
-        <div class="m-sub">mAP@0.75 {det_t["mAP@0.75"]:.4f} · 平均预测框 {det_t["avg_pred_boxes"]} / 真值 {det_t["avg_gt_boxes"]}</div></div>
-      <div class="metric"><div class="m-label">较 96×96 旧版（val400）</div>
-        <div class="m-value good">+23%</div>
-        <div class="m-sub">0.1296 → 0.1598 · best_epoch 151 / 200</div></div>
-      <div class="metric"><div class="m-label">谱图分辨率</div>
-        <div class="m-value">192×96</div>
-        <div class="m-sub">频率 192 × 时间 96 · stride 4 · 输出 48×24</div></div>
-    </div>
-    <div class="split">
-      <div class="card">
-        <h3>阈值 — mAP 曲线（val / test）</h3>
-        {det_chart}
-        <div class="hint">thr=0.3 为生产默认（保守）；thr=0.05 时 val/test mAP@0.50 达 0.2018 / 0.1991，
-        但平均预测框 15.8 个（真值 2.0），误检显著增多；test 与 val 曲线几乎重合，说明选模未过拟合。</div>
-      </div>
-      <div class="card">
-        <h3>多阈值明细</h3>
-        {table(["thr", "val mAP@.50", "val mAP@.75", "val 框数", "test mAP@.50", "test mAP@.75", "test 框数"],
-               sweep_rows, num_cols={0, 1, 2, 3, 4, 5, 6})}
-        <div class="hint">数据：1600 训练 / 400 验证 / 400 独立测试（1–3 信号混合），192×96 矩形谱图。
-        当前瓶颈：stride 4 输出 48×24 网格上窄带框高度仅 2–10 px，IoU@0.5 仍困难。</div>
-      </div>
-    </div>
-    <div class="note"><div class="n-title">检测器路径说明</div>
-      多信号入口 <code>analyze_multi</code> 默认优先 CenterNet-lite 检测器，失败 / 无模型时回退能量滑窗分割；
-      生产更可靠的路径目前是 <code>--no-detector</code>（能量分割）。本轮改进仅影响多信号检测器，
-      单信号高价值识别主路径（98.3%）不变。</div>
-    """
-
-    # ---------- 6. 开集 / 消融 / 神经路径 ----------
-    abl_order = ["full", "no_comb", "no_spectrum", "no_derived", "spectrum_only", "comb_only"]
-    abl_rows = []
-    for k in abl_order:
-        v = abl.get(k)
-        if not v:
-            continue
-        abl_rows.append([
-            f'{ABLATION_ZH.get(k, k)}' + ('（39 维）' if k == "full" else f'（{v["n_features"]} 维）'),
-            f'{v["t=0.5:acc"]:.4f}', f'{v["t=0.5:macro_recall"]:.4f}',
-            f'{v["t=0.5:known_keep"]:.4f}', f'{v["t=0.5:unseen_reject"]:.4f}',
-        ])
-
-    syn_rows = [
-        ["合成开集（新种子 384 条）", f'{syn["hv"]["hit_exact"]}/{syn["hv"]["n"]} = {pct(syn["hv"]["hit_exact_rate"])}',
-         f'{syn["ordinary"]["false_accept"]}/{syn["ordinary"]["n"]} = {pct(syn["ordinary"]["false_accept_rate"])}',
-         f'{syn["unseen"]["rejected"]}/{syn["unseen"]["n"]} = {pct(syn["unseen"]["reject_rate"])}',
-         f'{syn["elapsed_s"]} s'],
-    ]
-
-    more_body = f"""
-    <div class="grid g3">
-      <div class="card">
-        <h3>合成开集新种子（seed=20261215）</h3>
-        <div class="metrics" style="grid-template-columns:1fr 1fr 1fr">
-          <div class="metric"><div class="m-label">高价值召回</div><div class="m-value good">{pct(syn["hv"]["hit_exact_rate"])}</div>
-            <div class="m-sub">{syn["hv"]["hit_exact"]}/{syn["hv"]["n"]}</div></div>
-          <div class="metric"><div class="m-label">普通误报</div><div class="m-value">{pct(syn["ordinary"]["false_accept_rate"])}</div>
-            <div class="m-sub">{syn["ordinary"]["false_accept"]}/{syn["ordinary"]["n"]}</div></div>
-          <div class="metric"><div class="m-label">未见拒识</div><div class="m-value good">{pct(syn["unseen"]["reject_rate"])}</div>
-            <div class="m-sub">{syn["unseen"]["rejected"]}/{syn["unseen"]["n"]}</div></div>
-        </div>
-        <div class="hint">384 条 = 12 类 × 4 SNR × 8，与训练集不同种子（12 类含 qpsk_wide 与 3 类未见）。</div>
-      </div>
-      <div class="card">
-        <h3>双路神经模型（DualPathNet）</h3>
-        <div class="metrics" style="grid-template-columns:1fr 1fr">
-          <div class="metric"><div class="m-label">验证集族准确率</div><div class="m-value">{pct(dual["acc"])}</div>
-            <div class="m-sub">n = {dual["n_val"]}</div></div>
-          <div class="metric"><div class="m-label">未知拒识</div><div class="m-value">{pct(dual["unseen_reject"])}</div>
-            <div class="m-sub">对照路径（主路径仍为 GBDT）</div></div>
-        </div>
-        <div class="hint">参数回归 MAE(log10)：cp_frac {dual["param_mae_log10"]["cp_frac"]} ·
-        bw {dual["param_mae_log10"]["bw_hz"]} · scs {dual["param_mae_log10"]["scs_hz"]}。</div>
-      </div>
-      <div class="card">
-        <h3>工程化与可复现</h3>
-        <div class="kv"><span class="k">单元测试</span><span><b>{n_tests}</b> 项（pytest 全过）</span></div>
-        <div class="kv"><span class="k">ONNX 导出</span><span>dualpath_v1.onnx（logits / embed / params 三段）</span></div>
-        <div class="kv"><span class="k">数值对齐</span><span>max |Δ| 1.3e-6 / 8.9e-8 / 6.1e-5（torch vs onnxruntime）</span></div>
-        <div class="kv"><span class="k">配置集中</span><span>config.py 路径 / 默认值可经环境变量覆盖</span></div>
-        <div class="kv"><span class="k">单源 taxonomy</span><span>族口径、中文名、高价值集合单一真源</span></div>
-        <div class="kv"><span class="k">CI</span><span>.github/workflows/ci.yml（Python 3.11 / 3.12）</span></div>
-      </div>
-    </div>
-    <div class="card">
-      <h3>特征组消融（校准折 1472 条 · t_unknown = 0.5）</h3>
-      {table(["特征组", "准确率", "宏平均召回", "已知保留", "未见拒识"], abl_rows, num_cols={1, 2, 3, 4})}
-      <div class="hint">去掉梳状 CP 后未见拒识从 0.9333 掉到 0.6833 —— 梳状证据对开集最关键；
-      去掉谱宏观特征准确率降到 0.9562、未见拒识为 0。完整 39 维为生产口径。</div>
-    </div>
-    """
-
-    # ---------- 7. 版本演进 ----------
-    timelines = [
-        ("v0.2.4", "cb1113a", "Starlink 守卫改 CP 主峰 sig1",
-         "多谐波平均在短块 / 低 SNR 下被稀释；改用主峰单谐波 comb_sig1 ≥ 8σ 作守卫与类型校验依据。",
-         [(104, 120), (34, 103), (45, 122)]),
-        ("v0.2.5", "7dba58d", "合成域对齐 + 守卫软化",
-         "按 MenSAD 生成器口径重写合成数据（CP 比例、相位噪声、CFO、重采样、qpsk_wide 等）；"
-         "低 SNR 下 comb_sig1 不足改软降级（×0.75、fusion 减权），b95/fc 硬约束不变。",
-         [(118, 120), (34, 103), (45, 122)]),
-        ("v0.2.6", "48bf665", "短驻留多谐波备选救援",
-         "保持默认最优 lag 选择不变；额外输出 k≥2 多谐波备选候选，主候选单谐波且备选合理时取大 sig1。"
-         "Java 短块 validation/test 首次大幅提升（validation 34→46、test 45→63）。",
-         [(118, 120), (46, 103), (63, 122)]),
-        ("v0.2.7", "5332d7c", "检测器扩数据重训试跑（未升）",
-         "检测数据扩到 1600/400、重训 200/400 epoch，mAP 未升（0.1296 / 0.1232）；"
-         "定位瓶颈：96×96 谱图 + stride 4 下 GT 框高 p10/50/90 = 1 / 3.2 / 40.3 px。",
-         [(118, 120), (46, 103), (63, 122)]),
-        ("v0.2.8", "dc213ca", "检测器 192×96 矩形谱图 + best-epoch + 独立 test 折",
-         "频率轴 2× 分辨率使窄带框高度翻倍；按 val 保存最佳 epoch；新增独立 test400 折。"
-         "检测器 val 0.1296→0.1598（+23%），test 0.1557；高价值识别率不变。",
-         [(118, 120), (46, 103), (63, 122)]),
-    ("v0.2.9", "2ef28ac", "交付工作台「自选数据」+ 本机分析服务",
-         "新增 newsig serve（127.0.0.1:8765）与页面「自选数据」视图：上传 .mat/.npy/.npz 或浏览本机目录，"
-         "单/多信号模式实时调用 analyze / analyze_multi，结果表 / 决策详情 / CSV·JSON 导出；离线查看不受影响。",
-         [(118, 120), (46, 103), (63, 122)]),
-        ("v0.2.10", "c174ff8", "自选数据：系统文件夹选择 + 离线引导 + 自动重连",
-         "「选择数据目录…」调用本机 tkinter 文件夹框直接选文件夹；离线态给出启动命令 / 批处理 / 复制 / 重新检测，"
-         "每 2 秒自动重连并恢复目录浏览；修复离线时浏览区卡在「正在读取目录…」；新增 启动交付工作台.bat。",
-         [(118, 120), (46, 103), (63, 122)]),
-        ("v0.2.11", "449a471", "数据优先：默认进入自选数据空态 · 移除对比视图",
-         "打开软件默认落在「自选数据」空态：选择/上传数据并点「开始分析」才出结果；「推理演示」改为先选样本再手动运行；"
-         "移除原「对比」视图及相关对比表述（仅保留数据来源说明）；侧栏底部改为中性运行信息。",
-         [(118, 120), (46, 103), (63, 122)]),
-    ]
-    tl_items = []
-    for ver_tag, commit, title, desc, nums in timelines:
-        dev_hit, dev_n = nums[0]
-        jv_hit, jv_n = nums[1]
-        jt_hit, jt_n = nums[2]
-        tl_items.append(
-            f'<div class="tl-item"><div class="tl-ver">{ver_tag}<small>{esc(commit)}</small></div>'
-            f'<div class="tl-card"><div class="tl-head"><span class="tl-title">{esc(title)}</span>'
-            f'{badge("dev " + pct(dev_hit / dev_n), "good" if dev_hit / dev_n >= 0.98 else "neutral")}</div>'
-            f'<p>{desc}</p>'
-            f'<div class="tl-nums">'
-            f'<span class="tl-num">开发集 <b>{dev_hit}/{dev_n}</b> ({pct(dev_hit / dev_n)})</span>'
-            f'<span class="tl-num">Java validation <b>{jv_hit}/{jv_n}</b> ({pct(jv_hit / jv_n)})</span>'
-            f'<span class="tl-num">Java test <b>{jt_hit}/{jt_n}</b> ({pct(jt_hit / jt_n)})</span>'
-            f'</div></div></div>'
-        )
-
-    trend = line_chart(
-        [
-            ("开发集 高价值识别率", [104 / 120, 118 / 120, 118 / 120, 118 / 120, 118 / 120, 118 / 120, 118 / 120, 118 / 120], "#16a34a"),
-            ("Java validation", [34 / 103, 34 / 103, 46 / 103, 46 / 103, 46 / 103, 46 / 103, 46 / 103, 46 / 103], "#2563eb"),
-            ("Java test", [45 / 122, 45 / 122, 63 / 122, 63 / 122, 63 / 122, 63 / 122, 63 / 122, 63 / 122], "#f59e0b"),
-        ],
-        ["v0.2.4", "v0.2.5", "v0.2.6", "v0.2.7", "v0.2.8", "v0.2.9", "v0.2.10", "v0.2.11"], 1.0, y_ticks=4, y_fmt="{:.0%}",
-    )
-
-    history_body = f"""
-    <div class="split">
-      <div class="card">
-        <h3>识别率演进</h3>
-        {trend}
-        <div class="hint">开发集在 v0.2.5 域对齐后从 104/120 提到 118/120；Java 短块在 v0.2.6 短驻留救援后
-        validation 34→46、test 45→63。</div>
-      </div>
-      <div class="card">
-        <h3>关键判断</h3>
-        <div class="note good"><div class="n-title">提升来自「域对齐 + 证据统计量 + 备选救援」</div>
-        v0.2.5 把合成训练数据对齐 MenSAD 生成器口径，解决了 entel/starlink 低 SNR 的证据失真；
-        v0.2.4 把守卫统计量从多谐波平均换为主峰 sig1；v0.2.6 用备选多谐波候选救援短驻留块。</div>
-        <div class="note warn"><div class="n-title">试错也记录在案</div>
-        v0.2.6 曾试「全局优先 k≥2」选择并重训（dev 114/120、Java +8 dB 回落），已回退；
-        v0.2.7 检测器扩数据 / 加轮数未提升，说明 96×96 分辨率才是瓶颈。</div>
-        <div class="note"><div class="n-title">当前边界</div>
-        开发集 98.3% 是点估计（CI 下界 94.1%）；0 dB 两条 entel_fm 漏检未解；
-        Java −8/−16 dB 无命中；检测器 mAP 仍偏低。</div>
-      </div>
-    </div>
-    <div class="card">
-      <h3>版本时间线</h3>
-      <div class="tl">{''.join(tl_items)}</div>
-<div class="hint">最近提交：<code>449a471</code> 数据优先：默认进入自选数据空态 · 移除对比视图（v0.2.11）。</div>
-    </div>
-    """
-
-    # ---------- 8. 算法架构 ----------
-    flow_steps = [
-        ("01", "输入与分段", "单信号 <code>analyze()</code>；多信号：能量滑窗或 CenterNet-lite 时频检测器 + 匈牙利跟踪。"),
-        ("02", "特征提取", "39 维可解释特征：谱宏观（带宽/占用/平坦度/音调/调频线性度…）+ 梳状 CP 检测 + 跳频/脉冲结构 + 派生。"),
-        ("03", "族分类", "GBDT 9 类：entel_fm / starlink / gsm / wifi / qpsk_wide / fm_voice / fm_broadcast / tone / noise。"),
-        ("04", "开集与不确定性", "原型/阈值开集打分 + LTT 校准；Mondrian 分层共形预测集（SNR×时长，q_floor 防过紧）。"),
-        ("05", "一致性证据校验", "频段 fc、带宽 b95、comb_sig1、类型兼容；硬约束 / 软降级，<b>只降级不升级</b>。"),
-        ("06", "决策输出", "high_value_* / ordinary_* / unknown_signal / no_signal / evidence_insufficient / undetermined_* + reason + 证据。"),
-        ("07", "在线闭环", "可选：ACI 自适应覆盖 + 真实标签反馈 + 漂移报告，闭环抑制分布漂移。"),
-    ]
-    flow_html = []
-    for i, (no, title, desc) in enumerate(flow_steps):
-        if i:
-            flow_html.append('<div class="flow-arrow">→</div>')
-        flow_html.append(
-            f'<div class="flow-step"><div class="f-no">{no}</div><div class="f-title">{title}</div>'
-            f'<div class="f-desc">{desc}</div></div>'
-        )
-
-    principles = [
-        ("证据可审计", "每个结论都附带 reason 与特征证据（频段、b95、comb_sig1、类型等），可逐条核对与追溯。"),
-        ("只降级不升级", "模型可过度自信，但证据不匹配时只能压置信度 / 降为不确定，不允许规则把低分抬成高价值。"),
-        ("开集优先", "未知类靠原型 / 共形 / 阈值拒识，而不是硬判成已知类；dev 未见拒识 96/96。"),
-        ("阈值是数据产物", "weights/thresholds.json 由 calibrate.py 从验证输出标定；策略只收紧不放松 + LTT/共形保证覆盖。"),
-        ("特征为主、神经按需", "主路径 39 维可解释特征 + GBDT，快且稳；双路 CNN 作对比路径，CenterNet-lite 用于多信号检测。"),
-        ("域对齐与稳健性", "按 MenSAD 生成器口径重写合成数据；CP 备选救援、软降级、对抗/鲁棒性测试与在线 ACI。"),
-    ]
-    principle_cards = "".join(
-        f'<div class="card"><h3>{esc(t)}</h3><p style="margin:0;font-size:13px;color:var(--muted)">{esc(d)}</p></div>'
-        for t, d in principles
-    )
-
-    arch_body = f"""
-    <div class="card">
-      <h3>处理流程（单条信号）</h3>
-      <div class="flow">{''.join(flow_html)}</div>
-    </div>
-    <div class="grid g3">{principle_cards}</div>
-    <div class="card">
-      <h3>模块地图</h3>
-      <div class="two-col">
-        <div>
-          <div class="kv"><span class="k">统一入口</span><span><code>pipeline.analyze / analyze_dwells / analyze_multi</code>；<code>cli.py</code> detect / multi / bench / eval / train / aci</span></div>
-          <div class="kv"><span class="k">特征</span><span><code>features/base.py</code>（39 维）· <code>spectrum.py</code> · <code>comb.py</code>（梳状 CP）· <code>lagprofile.py</code> · <code>spectrogram.py</code></span></div>
-          <div class="kv"><span class="k">模型</span><span><code>models/family.py</code> GBDT · <code>conformal.py</code> 分层共形 · <code>openset.py</code> 开集 · <code>ltt.py</code></span></div>
-          <div class="kv"><span class="k">决策</span><span><code>decision/consistency.py</code> 证据校验 · <code>policy.py</code> · <code>audit.py</code> · <code>online.py</code> ACI</span></div>
-        </div>
-        <div>
-          <div class="kv"><span class="k">检测/跟踪</span><span><code>detect/multi.py</code> 能量分割 · <code>detector.py</code> CenterNet-lite · <code>tracker.py</code> · <code>stream.py</code></span></div>
-          <div class="kv"><span class="k">评测</span><span><code>eval/metrics.py</code> 指标 + Wilson CI · <code>protocol.py</code> · <code>ablation.py</code> · <code>external.py</code></span></div>
-          <div class="kv"><span class="k">数据</span><span><code>data/synth.py</code> 9 已知 + 3 未见 · <code>augment.py</code> · <code>multisig.py</code> 混合信号与框标注</span></div>
-          <div class="kv"><span class="k">脚本</span><span>train / eval_mensad / eval_external / eval_synthetic / eval_protocol / ablation / build_detector_data / train_detector / eval_detector / analyze_one / bench / drift_weekly / export_onnx / build_delivery_page</span></div>
-        </div>
-      </div>
-    </div>
-    """
-
-    # ---------- 9. 边界与后续 ----------
-    limits = [
-        ("开发集数字不是认证结论", "warn",
-         "516 条允许调参（v3.1 §11.1）；Wilson 95% CI 下界为 94.1%（118/120）。认证需要未参与调参的 validation、"
-         "真实录制数据与更大样本量，把置信下界顶到 98% 以上。"),
-        ("0 dB 两条 entel_fm 漏检", "warn",
-         "0075 判 fm_voice（不确定）、0077 判 tone；entel（tone 2.1–3.0 kHz、dev 4–5 kHz）与普通对讲 FM（2–4 kHz / 4.5–7 kHz）"
-         "在 13–14 kHz 带宽上固有重叠，靠强规则补会过拟合。想全中需更强区分特征或人工复核通道。"),
-        ("Java 1.333 ms 短驻留边界", "warn",
-         "−8 / −16 dB 全部 no_signal；0 dB 仍有 validation 2/26、test 5/44 未命中（comb_sig1 仅 4.0–6.4σ）。"
-         "需同驻留 / 更长驻留合成扩训与独立标定（不得用 validation / test 调参）。"),
-        ("检测器 mAP 偏低", "warn",
-         "192×96 后 val 0.1598 / test 0.1557（thr 0.3），仍不足；stride 4 输出 48×24 上窄带框高仅 2–10 px。"
-         "下一步：更高输出分辨率 / 多尺度头 / 改框对齐或更强多信号分割基线。"),
-        ("尚未接入", "neutral",
-         "真实录制数据与真实未知类开集评测、多站数据、对抗与协议级测试；认证级评测协议落地；持续扩训闭环。"),
-    ]
-    limit_cards = "".join(
-        f'<div class="card"><h3>{esc(t)} {badge("待推进", "warn" if tone == "warn" else "neutral")}</h3>'
-        f'<p style="margin:0;font-size:13px;color:var(--muted)">{esc(d)}</p></div>'
-        for t, tone, d in limits
-    )
-
-    limits_body = f"""
-    <div class="grid g2">{limit_cards}</div>
-    <div class="note"><div class="n-title">一句话总结</div>
-    当前版本在 MenSAD 开发集上达到 <b>98.3%</b> 高价值识别率 / <b>0.33%</b> 误报 / <b>100%</b> 未见拒识，
-    跨生成器短块可到 <b>44.7%–51.6%</b>，并补齐了开集拒识、证据审计、共形不确定度、
-    在线 ACI、多信号检测与跟踪、ONNX 导出与 CI 等工程能力。距离「认证级 98%」还差：
-    更大的独立验证集、真实录制数据、0 dB 边界样本与短驻留场景的持续扩训。</div>
-    """
-
-    wb_json = _wb_payload(dev_rows, n_tests, ver)
-
-    hero_html = f"""
-    <div class="hero">
-      <div class="hero-copy">
-        <div class="eyebrow">交付结果页 · Delivery Report</div>
-        <h1>开集高价值信号识别与筛选</h1>
-        <p class="lead">独立实现（v3.1 方案工程版）：39 维可解释特征 + GBDT 族分类 + 分层共形/开集拒识 + 一致性证据校验 + 在线 ACI 闭环。只读使用 MenSAD / 信号清洗评测数据，不修改其代码。</p>
-        <div class="badges">
-          <span class="badge">version v{esc(ver)}</span>
-          <span class="badge">{now.strftime("%Y-%m-%d")}</span>
-          <span class="badge">{n_tests} 项单元测试全过</span>
-          <span class="badge">开发集 98.3% · 误报 0.33%</span>
-          <span class="badge">独立仓库 · 可复现</span>
-        </div>
-      </div>
-      <div class="kpis">{overview_kpi}</div>
-      <div class="hero-links">
-        <a href="#run">⇪ 自选数据</a>
-        <a href="#wb">▶ 推理演示</a>
-        <a href="#explorer">▦ 结果浏览器</a>
-        <a href="#dev">◎ 高价值识别</a>
-        <a href="#java">◈ 外部验证</a>
-      </div>
-    </div>
-    """
-
-    wb_steps = [
-        ("输入与分段", "读取 20 ms 单信号 IQ · 功率谱/时频图预处理"),
-        ("特征提取", "39 维可解释特征：谱宏观（带宽/占用/平坦度/音调/调频线形/熵…）+ 梳状 CP 检测 + 跳频/脉冲结构 + 派生"),
-        ("族分类", "GBDT 9 类：entel_fm / starlink / gsm / wifi / qpsk_wide / fm_voice / fm_broadcast / tone / noise"),
-        ("开集与不确定性", "原型/阈值开集打分 + LTT 校准；Mondrian 分层共形预测集（SNR×时长，q_floor 防过紧）"),
-        ("一致性证据校验", "频段 fc、带宽 b95、comb_sig1、类型兼容；硬约束 / 软降级，只降级不升级"),
-        ("决策输出", "high_value_* / ordinary_* / unknown_signal / no_signal / evidence_insufficient / undetermined_* + reason + 证据"),
-    ]
-    wb_steps_html = "".join(
-        f'<div class="step"><span class="step-dot">{i}</span><div><div class="step-t">{esc(t)}</div>'
-        f'<div class="step-d">等待运行</div></div></div>'
-        for i, (t, _d) in enumerate(wb_steps, 1)
-    )
-
-    wb_body = f"""
-    <div class="wb-layout">
-      <div class="card wb-list-card">
-        <div class="wb-tools">
-          <input id="wbSearch" type="search" placeholder="搜索样本 / 真值 / 预测 / 依据…" autocomplete="off">
-          <div class="chips" id="wbChips"></div>
-        </div>
-        <div class="wb-list" id="wbList"></div>
-        <div class="wb-list-foot" id="wbListHint">—</div>
-      </div>
-      <div class="card wb-run-card">
-        <div class="wb-run-head">
-          <div><div class="wb-file" id="wbFile">—</div><div class="wb-meta" id="wbMeta">从左侧选择一条样本</div></div>
-          <div class="wb-run-right"><button class="btn primary" id="wbRun" type="button">▶ 运行分析</button></div>
-        </div>
-        <div class="wb-steps" id="wbSteps">{wb_steps_html}</div>
-        <div class="wb-result" id="wbResult"><div class="wb-hint">从左侧选择一条样本，点击「▶ 运行分析」查看完整决策链路</div></div>
-        <div class="wb-status" id="wbStatus">就绪</div>
-      </div>
-    </div>
-    """
-
-    explorer_body = f"""
-    <div class="card">
-      <div class="ex-filters">
-        <input id="exSearch" type="search" placeholder="搜索文件 / 真值 / 预测族 / 依据…" autocomplete="off">
-        <select id="exTruth"><option value="">真值：全部</option></select>
-        <select id="exSnr">
-          <option value="">SNR：全部</option>
-          <option value="-15">−15 dB</option><option value="-10">−10 dB</option>
-          <option value="-5">−5 dB</option><option value="0">0 dB</option>
-          <option value="8">8 dB</option>
-        </select>
-        <select id="exOutcome">
-          <option value="">结果：全部</option>
-          <option value="hit">高价值命中</option><option value="miss">漏检</option>
-          <option value="fa">误报</option><option value="ord">正确判普通</option>
-          <option value="unseen">未见拒识</option>
-        </select>
-        <button class="btn" id="exReset" type="button">重置</button>
-      </div>
-      <div class="ex-stats" id="exStats"></div>
-      <div class="ex-detail" id="exDetail"></div>
-    </div>
-    <div class="card">
-      <div class="table-wrap">
-        <table class="tbl ex-table">
-          <thead><tr><th>文件</th><th>真值族</th><th class="num">SNR</th><th>系统判定</th><th>预测族</th><th class="num">置信度</th><th>依据</th><th class="num">耗时</th></tr></thead>
-          <tbody id="exBody"></tbody>
-        </table>
-      </div>
-      <div class="ex-pager">
-        <button class="btn" id="exPrev" type="button">‹ 上一页</button>
-        <span id="exPageInfo"></span>
-        <button class="btn" id="exNext" type="button">下一页 ›</button>
-      </div>
-    </div>
-    """
-
-    run_body = """
-    <div class="run-grid">
-      <div class="card run-src">
-        <h3>1 · 选择数据</h3>
-        <div class="run-svc" id="runSvc"><span class="sb-dot"></span> 正在连接本机分析服务…</div>
-        <div class="run-off-panel" id="runOffline">
-          <b>本机分析服务未连接。</b>交付页本身是离线静态文件；「自选数据」需要本机服务读取目录并实时推理：
-          <div class="run-cmdline"><code>python -m newsig serve --open</code><button class="btn" id="runCopyCmd" type="button">复制命令</button></div>
-          <div class="run-off-actions">
-            <span>或在项目目录双击 <code>启动交付工作台.bat</code>（自动启动服务并打开 <code>http://127.0.0.1:8765/</code>）。</span>
-            <button class="btn" id="runRecheck" type="button">重新检测服务</button>
-            <a class="btn" id="runOpenLive" href="http://127.0.0.1:8765/" target="_blank" rel="noopener">打开实时工作台 ↗</a>
-          </div>
-          <div class="run-off-note">已启动服务？本页每 2 秒自动重连；连接后直接点「选择数据目录…」或「选择本机目录 / 文件」即可。离线查看其它视图不受影响。</div>
-        </div>
-        <div class="run-opt-grid">
-          <label class="run-cardbtn" for="runFile">
-            <b>⇧ 上传文件</b>
-            <span>从本机选择 .mat / .npy / .npz（支持多选；浏览器上传后由本机服务分析，临时文件用完即删）</span>
-            <input id="runFile" type="file" accept=".mat,.npy,.npz" multiple hidden>
-          </label>
-          <button class="run-cardbtn pick" id="runPickDirBtn" type="button">
-            <b>📂 选择数据目录…</b>
-            <span>弹出系统文件夹选择框（本机服务端）；选中的目录会直接加入待分析，并打开浏览列表供继续挑选</span>
-          </button>
-          <button class="run-cardbtn" id="runBrowseBtn" type="button">
-            <b>▤ 选择本机目录 / 文件</b>
-            <span>在服务端浏览目录：点目录进入、点文件加入；可「✓ 选择当前目录」或「＋整目录」批量加入（最多 300 个）</span>
-          </button>
-        </div>
-        <div class="run-upload-list" id="runUploadList"></div>
-        <div class="run-pathbox" id="runPathBox" hidden>
-          <div class="run-row">
-            <input id="runPath" type="text" placeholder="目录或文件路径，例如 D:\\MenSAD\\_data\\civil\\MenSAD\\数据\\开发与测试\\starlink">
-            <button class="btn" id="runGo" type="button">浏览</button>
-            <button class="btn" id="runAdd" type="button">加入待分析</button>
-          </div>
-          <div class="run-shortcuts" id="runShortcuts"></div>
-          <div class="run-browser-head">
-            <code id="runCrumb">—</code>
-            <div class="run-bh-actions">
-              <button class="btn" id="runAddDir" type="button" disabled>✓ 选择当前目录</button>
-              <button class="btn" id="runUp" type="button">↑ 上级</button>
-            </div>
-          </div>
-          <div class="run-browser" id="runBrowser"><div class="run-hint" style="padding:10px">正在读取目录…</div></div>
-          <div class="run-picked" id="runPicked"></div>
-        </div>
-        <h3 style="margin-top:14px">2 · 分析选项</h3>
-        <div class="run-opts">
-          <label>模式
-            <select id="runMode">
-              <option value="single">单信号（整段直接 analyze）</option>
-              <option value="multi">多信号（检测器 / 能量分割 + 逐事件）</option>
-            </select>
-          </label>
-          <label>检测阈值（多信号）<input id="runThr" type="number" step="0.05" min="0.05" max="0.95" value="0.3"></label>
-          <label>采样率 fs（Hz，可选）<input id="runFs" type="number" placeholder="默认读取文件内 fs_hz"></label>
-          <label>中心频率 fc（Hz，可选）<input id="runFc" type="number" placeholder="默认读取文件内 fc_hz / 留空"></label>
-          <label>最多文件数（服务端上限 300）<input id="runMax" type="number" min="1" max="300" value="100"></label>
-          <label class="chk"><input id="runDetector" type="checkbox" checked> 多信号启用学习式检测器（不可用 / 失败时回退能量分割）</label>
-          <label class="chk"><input id="runTruth" type="checkbox" checked> 自动推断真值（MenSAD 索引 / 路径约定；仅用于统计命中与误报，不参与识别）</label>
-        </div>
-        <div class="run-actions">
-          <button class="btn primary" id="runRun" type="button">▶ 开始分析</button>
-          <button class="btn" id="runClear" type="button">清空</button>
-          <span class="run-status" id="runStatus">就绪</span>
-        </div>
-      </div>
-      <div class="card run-out">
-        <div class="run-kpis" id="runKpis"></div>
-        <div class="run-detail" id="runDetail"></div>
-      </div>
-    </div>
-    <div class="card run-res">
-      <div class="run-res-head">
-        <h3>3 · 分析结果 <span class="run-hint" style="font-weight:400;margin-left:6px">点任一行查看完整判定 / 证据 / 概率 / 融合表</span></h3>
-        <div class="run-actions">
-          <button class="btn" id="runCsv" type="button" disabled>导出 CSV</button>
-          <button class="btn" id="runJson" type="button" disabled>导出 JSON</button>
-        </div>
-      </div>
-      <div class="run-errors" id="runErrors"></div>
-      <div class="table-wrap">
-        <table class="tbl ex-table run-table">
-          <thead><tr><th>文件</th><th>真值族</th><th class="num">SNR</th><th>系统判定</th><th>预测族</th><th class="num">置信度</th><th>依据</th><th class="num">耗时</th></tr></thead>
-          <tbody id="runBody"></tbody>
-        </table>
-      </div>
-      <div class="run-pager">
-        <button class="btn" id="runPrev" type="button">‹ 上一页</button>
-        <span id="runPageInfo"></span>
-        <button class="btn" id="runNext" type="button">下一页 ›</button>
-      </div>
-    </div>
-    """
-
-    repro_body = f"""
-    <div class="card">
-      <h3>数据来源与口径</h3>
-      <p style="margin:0;font-size:13px;color:var(--muted)">本页所有数字由 <code>reports/*.json</code> 自动生成（评测产物，未人工修改）；数据只读使用 MenSAD / 信号清洗评测数据，不修改其代码。评测数据集角色：MenSAD 开发集 516（420 开发 + 96 仅开集，允许调参）；Java validation 103（一次性验证）；Java test 122（锁定测试）；合成开集新种子 384；检测器 1600 / 400 / 400。</p>
-    </div>
-    <div class="footer" style="max-width:none;margin:14px 0 0;padding:0;border-top:none">
-      <div class="cols">
-        <div>
-          <h4>复现命令</h4>
-          <div class="kv"><span class="k">开发集评测</span><span><code>python -m newsig.scripts.eval_mensad --dev-dir ... --unseen-dir ... --out reports/dev_v030 --workers 12</code></span></div>
-          <div class="kv"><span class="k">外部验证</span><span><code>python -m newsig.scripts.eval_external --csv validation.csv --roots ... --out reports/java_validation_v030 --role validation --fc-hz 11.7e9</code></span></div>
-          <div class="kv"><span class="k">检测器评测</span><span><code>python -m newsig.scripts.eval_detector --data newsig\\artifacts\\detector_v4.npz --out reports/detector_v1 --thr 0.3 --thrs 0.05,0.1,0.15,0.2,0.25,0.35,0.4</code></span></div>
-          <div class="kv"><span class="k">单元测试</span><span><code>python -m pytest tests -q</code></span></div>
-          <div class="kv"><span class="k">重新生成本页</span><span><code>python -m newsig.scripts.build_delivery_page</code></span></div>
-          <div class="kv"><span class="k">本机分析服务</span><span><code>python -m newsig serve --open</code>（浏览器打开后即可在「自选数据」里实时推理）</span></div>
-        </div>
-        <div>
-          <h4>报告索引（reports/）</h4>
-          <div class="kv"><span class="k">开发集</span><span><code>dev_v030.json / .md</code>（v0.2.4 起 6 轮历史同目录）</span></div>
-          <div class="kv"><span class="k">外部验证</span><span><code>java_validation_v030.*</code> · <code>java_test_v030.*</code></span></div>
-          <div class="kv"><span class="k">检测器</span><span><code>detector_v1.*</code>（val）· <code>detector_v1_test.*</code>（test）</span></div>
-          <div class="kv"><span class="k">其他</span><span><code>synthetic_eval.*</code> · <code>ablation_v2.*</code> · <code>dualpath_eval.*</code></span></div>
-          <div class="kv"><span class="k">设计文档</span><span><code>README.md</code> · <code>docs/实施方案_v2.md</code></span></div>
-        </div>
-      </div>
-      <p style="margin-top:16px">newsig v{esc(ver)} · 交付结果工作台 · 生成于 {now.strftime("%Y-%m-%d %H:%M")} · 数据来源：reports/*.json（评测产物，未人工修改）</p>
-    </div>
-    """
-
+    meta_json = json.dumps(
+        {"reason": REASON_ZH, "family": FAMILY_ZH, "short": FAMILY_SHORT},
+        ensure_ascii=False, separators=(",", ":"),
+    ).replace("</", "<\\/")
+    bodies = {"run": RUN_BODY, "overview": OV_BODY, "explorer": EX_BODY, "wb": WB_BODY, "doc": DOC_BODY}
+    views_html = "\n".join(view(vid, bodies[vid]) for vid, *_ in VIEW_SPEC)
     page = f"""<!doctype html>
 <html lang="zh-CN" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>newsig 工作台 · 交付结果</title>
-<meta name="description" content="newsig 开集高价值信号识别与筛选 · 交付结果工作台（v{esc(ver)}）">
-<style>{CSS}{APP_CSS}</style>
+<title>newsig 工作台 · 自选数据 → 结果</title>
+<meta name="description" content="newsig 开集高价值信号识别与筛选 · 自选数据交付工作台（v{esc(ver)}）">
+<style>{CSS}{APP_CSS}{EXTRA_CSS}</style>
 </head>
 <body>
 <div class="app">
@@ -2236,11 +1779,11 @@ def render() -> str:
     <div class="tb-left">
       <span class="app-mark" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h3l2-6 3 12 3-9 2 3h5"/></svg></span>
       <span class="tb-name">newsig · 新信号筛选算法</span>
-      <span class="tb-sub">开集高价值信号识别与筛选 · 交付工作台</span>
+      <span class="tb-sub">开集高价值信号识别与筛选 · 自选数据交付工作台</span>
       <span class="tb-pill">v{esc(ver)}</span>
     </div>
     <div class="tb-right">
-      <span class="tb-chip">数据：reports/*.json（只读）</span>
+      <span class="tb-chip">数据：本次运行（本机）</span>
       <span class="tb-chip">单文件 · 可离线</span>
       <button class="tb-btn" id="themeBtn" type="button">深色模式</button>
       <button class="tb-btn" type="button" onclick="window.print()">打印 / 导出 PDF</button>
@@ -2249,50 +1792,40 @@ def render() -> str:
   <aside class="sidebar">
     {_sidebar()}
     <div class="sb-foot">
-      <div class="sb-kpi"><span>评测样本</span><b>516 条</b></div>
+      <div class="sb-kpi"><span>评测样本</span><b>不预置</b></div>
       <div class="sb-kpi"><span>单元测试</span><b>{n_tests} 项</b></div>
-      <div class="sb-kpi"><span>本机服务</span><b>自动检测</b></div>
+      <div class="sb-kpi"><span>本机服务</span><b id="sbSvc">检测中…</b></div>
       <div class="sb-kpi"><span>版本</span><b>v{esc(ver)}</b></div>
+      <div class="sb-kpi"><span>结果来源</span><b>本次运行</b></div>
     </div>
   </aside>
   <div class="workarea">
     <div class="topbar">
       <div>
         <div class="tb-path"><span>newsig</span><span>/</span><b id="crumbNow">自选数据</b></div>
-        <h1><span id="viewTitle">自选数据</span><span class="view-desc" id="viewDesc">上传文件或选择本机目录 · 本机服务实时推理 · 导出结果</span></h1>
+        <h1><span id="viewTitle">自选数据</span><span class="view-desc" id="viewDesc">上传文件或选择本机目录 · 在本机完成推理 · 结果仅来自本次运行</span></h1>
       </div>
       <div class="topbar-right">
-        <button class="btn" type="button" onclick="location.hash='run'">⇪ 自选数据</button>
-        <button class="btn" type="button" onclick="location.hash='wb'">▶ 推理演示</button>
-        <button class="btn" type="button" onclick="window.scrollTo({{top:0,behavior:'smooth'}})">↑ 顶部</button>
+        <button class="btn" type="button" data-goto="run">⇪ 自选数据</button>
+        <button class="btn" type="button" data-goto="wb">▶ 推理演示</button>
+        <button class="btn" type="button" data-top>↑ 顶部</button>
       </div>
     </div>
     <main class="content" id="content">
-      {view("overview", hero_html + overview_body)}
-      {view("wb", wb_body)}
-      {view("explorer", explorer_body)}
-      {view("run", run_body)}
-      {view("dev", dev_body)}
-      {view("java", java_body)}
-      {view("detector", detector_body)}
-      {view("more", more_body)}
-      {view("history", history_body)}
-      {view("arch", arch_body)}
-      {view("limits", limits_body)}
-      {view("repro", repro_body)}
+{views_html}
     </main>
     <div class="statusbar">
-      <span><span class="sb-dot"></span>就绪</span>
+      <span><span class="sb-dot" id="sbDot"></span><span id="sbReady">就绪</span></span>
       <span>离线查看 · 0 外网请求</span>
-      <span id="svcStatus">本机服务：未连接</span>
-      <span>数据：reports/*.json</span>
+      <span id="svcStatus">本机服务：检测中…</span>
+      <span id="runStat">尚未运行</span>
       <span class="sp"></span>
       <span>newsig v{esc(ver)}</span>
       <span>生成于 {now.strftime("%Y-%m-%d %H:%M")}</span>
     </div>
   </div>
 </div>
-<script id="wbData" type="application/json">{wb_json}</script>
+<script id="metaData" type="application/json">{meta_json}</script>
 <script>{APP_JS}</script>
 </body>
 </html>
@@ -2310,7 +1843,7 @@ def build(out: str | Path | None = None) -> Path:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="生成交付结果页（单文件 HTML）")
+    ap = argparse.ArgumentParser(description="生成交付工作台（单文件 HTML，数据驱动）")
     ap.add_argument("--out", default=str(DOCS / "交付结果页.html"))
     a = ap.parse_args()
     out = build(a.out)
