@@ -152,3 +152,16 @@ def test_pipeline_if_artifacts_present():
               "type_zh", "features", "open_set", "top3", "verdict", "need", "signals"):
         assert k in r
     assert r["verdict"] in ("high_value", "ordinary", "undetermined", "no_signal")
+
+
+def test_detector_shape_helpers():
+    """矩形谱图 (n_freq, n_time) 的形状解析 / 谱图 / 框换算保持一致。"""
+    from newsig.data import multisig
+    from newsig.features.spectrogram import img_shape, parse_img_shape, stft_image
+
+    assert img_shape(96) == (96, 96) and img_shape((192, 96)) == (192, 96)
+    assert parse_img_shape("192x96") == (192, 96) and parse_img_shape(96) == (96, 96)
+    iq = np.random.default_rng(0).normal(size=4096) + 1j * np.random.default_rng(1).normal(size=4096)
+    assert stft_image(iq, 1e6, shape=(64, 32)).shape == (64, 32)
+    b = multisig.boxes_to_xyxy([{"t0": 0.25, "t1": 0.5, "f0": 0.0, "f1": 1.0}], (192, 96))
+    assert np.allclose(b, [[24.0, 0.0, 48.0, 192.0]])

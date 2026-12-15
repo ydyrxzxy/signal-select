@@ -54,9 +54,12 @@ class DetectorConfig:
     lr: float = 1e-3
     n_train: int = 1600
     n_val: int = 400
+    n_test: int = 400
     workers: int = 12
     seed: int = 11
-    img_size: int = 96
+    # 谱图形状 (n_freq, n_time)：频率轴 192 像素使窄带框高度翻倍（IoU@0.5 更容易命中）
+    img_shape: tuple[int, int] = (192, 96)
+    data_path: Path = ARTIFACTS / "detector_v4.npz"
     stride: int = 4
     score_thr: float = 0.3
     iou_thr: float = 0.5

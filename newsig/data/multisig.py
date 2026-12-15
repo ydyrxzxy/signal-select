@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..features.spectrogram import img_shape as _img_shape
 from . import synth
 
 TWO_PI = 2.0 * np.pi
@@ -77,17 +78,21 @@ def make_mixture(rng: np.random.Generator, *, group: str | None = None,
                 name_zh="多信号", params={}, boxes=boxes, group=group)
 
 
-def boxes_to_xyxy(boxes: list[dict], img_size: int = 96) -> np.ndarray:
-    """归一化 box → 像素 xyxy（x=时间轴，y=频率轴，图像形状 (freq, time)）。"""
+def boxes_to_xyxy(boxes: list[dict], img_size: int | tuple[int, int] = 96) -> np.ndarray:
+    """归一化 box → 像素 xyxy（x=时间轴，y=频率轴，图像形状 (freq, time)）。
+
+    img_size 支持方形边长或 ``(n_freq, n_time)`` 二元组。
+    """
+    n_freq, n_time = _img_shape(img_size)
     out = []
     for b in boxes:
-        x0 = float(np.clip(b["t0"], 0, 1)) * img_size
-        x1 = float(np.clip(b["t1"], 0, 1)) * img_size
-        y0 = float(np.clip(b["f0"], 0, 1)) * img_size
-        y1 = float(np.clip(b["f1"], 0, 1)) * img_size
+        x0 = float(np.clip(b["t0"], 0, 1)) * n_time
+        x1 = float(np.clip(b["t1"], 0, 1)) * n_time
+        y0 = float(np.clip(b["f0"], 0, 1)) * n_freq
+        y1 = float(np.clip(b["f1"], 0, 1)) * n_freq
         if x1 - x0 < 1.0:
-            x1 = min(img_size, x0 + 1.0)
+            x1 = min(n_time, x0 + 1.0)
         if y1 - y0 < 1.0:
-            y1 = min(img_size, y0 + 1.0)
+            y1 = min(n_freq, y0 + 1.0)
         out.append([x0, y0, x1, y1])
     return np.asarray(out, np.float32).reshape(-1, 4)

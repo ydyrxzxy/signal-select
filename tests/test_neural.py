@@ -44,6 +44,24 @@ def test_detector_encode_decode():
     assert isinstance(dec, list)
 
 
+def test_detector_rect_shape():
+    from newsig.data import multisig
+    from newsig.models import detector as det
+
+    enc = det.encode_targets([np.array([[20.0, 10.0, 60.0, 90.0]], np.float32)],
+                             img_size=(192, 96), stride=4)
+    assert enc["hm"].shape == (48, 24) and enc["wh"].shape == (48, 24, 2)
+    assert float(enc["mask"].sum()) == 1.0
+    out = det.CenterNetLite()(torch.randn(1, 1, 192, 96))
+    assert out["hm"].shape == (1, 1, 48, 24)
+    dec = det.decode_boxes(out["hm"][0, 0].detach().numpy(),
+                           out["wh"][0].permute(1, 2, 0).detach().numpy(),
+                           out["off"][0].permute(1, 2, 0).detach().numpy(), stride=4, topk=5, thr=0.0)
+    assert isinstance(dec, list)
+    b = multisig.boxes_to_xyxy([{"t0": 0.0, "t1": 0.5, "f0": 0.0, "f1": 1.0}], (192, 96))
+    assert np.allclose(b, [[0.0, 0.0, 48.0, 192.0]])
+
+
 def test_multi_stream_import_and_events():
     from newsig import pipeline
     from newsig.detect import stream

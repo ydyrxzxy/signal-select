@@ -1,5 +1,5 @@
 """学习式时频检测器（设计 §4）：CenterNet-lite（热图 + 宽高 + 偏移），
-输入单通道谱图（96×96），输出事件框（时间×频率）。
+输入单通道谱图（默认 96×96，可矩形 (n_freq, n_time)），输出事件框（时间×频率）。
 
 仅在安装 torch 时可用（models/__init__ 不导入本模块）。
 """
@@ -11,6 +11,8 @@ import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+
+from ..features.spectrogram import img_shape as _img_shape, stft_image
 
 __all__ = ["CenterNetLite", "encode_targets", "det_loss", "decode_boxes", "boxes_iou",
            "detection_map", "detect_boxes", "save_detector", "load_detector"]
@@ -48,13 +50,18 @@ def draw_gaussian(hm: np.ndarray, cx: float, cy: float, radius: float, k: float 
         hm[iy, ix] = max(hm[iy, ix], float(k))
 
 
-def encode_targets(boxes: list[np.ndarray], img_size: int, stride: int = 4) -> dict:
-    """boxes: [(k,4) xyxy 像素]，输出 hm(G,G) / wh(G,G,2) / off(G,G,2) / mask(G,G,2 或 bool)。"""
-    out_sz = img_size // stride
-    hm = np.zeros((out_sz, out_sz), np.float32)
-    wh = np.zeros((out_sz, out_sz, 2), np.float32)
-    off = np.zeros((out_sz, out_sz, 2), np.float32)
-    mask = np.zeros((out_sz, out_sz), np.float32)
+def encode_targets(boxes: list[np.ndarray], img_size: int | tuple[int, int],
+                   stride: int = 4) -> dict:
+    """boxes: [(k,4) xyxy 像素]，输出 hm(Gh,Gw) / wh(Gh,Gw,2) / off(Gh,Gw,2) / mask(Gh,Gw)。
+
+    img_size 支持方形边长或 ``(n_freq, n_time)``；输出网格 Gh=H//stride、Gw=W//stride。
+    """
+    n_freq, n_time = _img_shape(img_size)
+    out_h, out_w = n_freq // stride, n_time // stride
+    hm = np.zeros((out_h, out_w), np.float32)
+    wh = np.zeros((out_h, out_w, 2), np.float32)
+    off = np.zeros((out_h, out_w, 2), np.float32)
+    mask = np.zeros((out_h, out_w), np.float32)
     for bx in boxes:
         for x0, y0, x1, y1 in bx:
             w, h = (x1 - x0) / stride, (y1 - y0) / stride
@@ -64,7 +71,7 @@ def encode_targets(boxes: list[np.ndarray], img_size: int, stride: int = 4) -> d
             r = gaussian_radius(h, w)
             draw_gaussian(hm, cx, cy, max(1.0, r))
             ix, iy = int(cx), int(cy)
-            if 0 <= ix < out_sz and 0 <= iy < out_sz:
+            if 0 <= ix < out_w and 0 <= iy < out_h:
                 wh[iy, ix] = (w, h)
                 off[iy, ix] = (cx - ix, cy - iy)
                 mask[iy, ix] = 1.0
@@ -129,7 +136,7 @@ def _nms(heat: np.ndarray, kernel: int = 3) -> np.ndarray:
 
 def decode_boxes(hm: np.ndarray, wh: np.ndarray, off: np.ndarray, *,
                  stride: int = 4, topk: int = 20, thr: float = 0.3) -> list[tuple[float, float, float, float, float]]:
-    """解码为像素框 (x0,y0,x1,y1,score)，与输入谱图同尺度（96×96）。"""
+    """解码为像素框 (x0,y0,x1,y1,score)，与输入谱图同尺度（如 96×96 / 192×96）。"""
     h, w = hm.shape
     pooled = _nms(hm, 3)
     flat = pooled.reshape(-1)
@@ -152,27 +159,37 @@ def decode_boxes(hm: np.ndarray, wh: np.ndarray, off: np.ndarray, *,
 
 @torch.no_grad()
 def detect_boxes(model: CenterNetLite, iq: np.ndarray, fs_hz: float, *,
-                 img_size: int = 96, thr: float = 0.3, topk: int = 20) -> list[dict]:
-    """对一段 IQ 做检测，返回归一化时频框（t0/t1 秒，f0/f1 Hz）。"""
-    from ..features.spectrogram import stft_image
+                 img_size: int | tuple[int, int] | None = None,
+                 thr: float = 0.3, topk: int = 20) -> list[dict]:
+    """对一段 IQ 做检测，返回归一化时频框（t0/t1 秒，f0/f1 Hz）。
 
-    img = stft_image(np.asarray(iq), float(fs_hz), shape=(img_size, img_size))
+    img_size 省略时优先用 ``model.meta["img_shape"]``，再退回方形
+    ``meta["img_size"]`` / 96，保证旧模型可用。
+    """
+    if img_size is None:
+        meta = getattr(model, "meta", None) or {}
+        img_size = meta.get("img_shape") or meta.get("img_size") or 96
+    n_freq, n_time = _img_shape(img_size)
+    img = stft_image(np.asarray(iq), float(fs_hz), shape=(n_freq, n_time))
     x = torch.from_numpy(img[None, None].astype(np.float32))
     model.eval()
     out = model(x)
     hm = torch.sigmoid(out["hm"][0].squeeze(0)).numpy()
+    out_h, out_w = out["hm"].shape[-2], out["hm"].shape[-1]
+    stride_x, stride_y = n_time // out_w, n_freq // out_h
+    stride = stride_x if stride_x == stride_y else max(stride_x, stride_y)
     boxes = decode_boxes(hm,
                          out["wh"][0].permute(1, 2, 0).numpy(),
                          out["off"][0].permute(1, 2, 0).numpy(),
-                         stride=img_size // out["hm"].shape[-1],
+                         stride=stride,
                          topk=topk, thr=thr)
     dur = len(iq) / float(fs_hz)
     events = []
     for x0, y0, x1, y1, score in boxes:
-        events.append({"t0": round(float(x0 / img_size * dur), 6),
-                       "t1": round(float(x1 / img_size * dur), 6),
-                       "f0": round(float(y0 / img_size * fs_hz), 1),
-                       "f1": round(float(y1 / img_size * fs_hz), 1),
+        events.append({"t0": round(float(x0 / n_time * dur), 6),
+                       "t1": round(float(x1 / n_time * dur), 6),
+                       "f0": round(float(y0 / n_freq * fs_hz), 1),
+                       "f1": round(float(y1 / n_freq * fs_hz), 1),
                        "score": round(score, 4)})
     events.sort(key=lambda e: -e["score"])
     return events
@@ -241,4 +258,6 @@ def load_detector(path) -> tuple[CenterNetLite, dict]:
     model = CenterNetLite()
     model.load_state_dict(payload["state_dict"])
     model.eval()
-    return model, payload.get("meta", {})
+    meta = payload.get("meta", {})
+    model.meta = meta
+    return model, meta

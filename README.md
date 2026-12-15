@@ -1,4 +1,4 @@
-# 新信号筛选算法（newsig v0.2.7）
+# 新信号筛选算法（newsig v0.2.8）
 
 按 `D:\MenSAD\docs\设计方案_v3.1_开集识别.md`（v3.1）落地的一套**独立、可运行**的开集高价值信号识别实现。
 不修改 MenSAD 与信号清洗项目任何代码，只只读使用它们的评测数据。
@@ -62,6 +62,23 @@ cd 'D:\新信号筛选算法'
 
 > 这是**开发集数字**（设计 §11.1 允许用开发集调参），不是认证结论。
 > 认证需使用未参与调参的 validation（Java-Starlink 103 块）、独立合成分层与真实录制数据。
+
+v0.2.8 变更（检测器矩形高分辨率谱图 + 最佳检查点 + 独立测试折，不影响分析主路径）：
+1. 诊断（v0.2.7）：96×96 谱图 + stride 4 下 GT 框高度 p10/50/90 仅 1/3.2/40.3 px，IoU@0.5 本质困难；
+   频率轴 2× 分辨率后窄带框高度翻倍。
+2. 谱图改为矩形 **192×96**（频率 192 × 时间 96）：`features/spectrogram.py::img_shape/parse_img_shape`，
+   `data/multisig.py::boxes_to_xyxy`、`data/detector_data.py`、`models/detector.py`（encode/decode/
+   `detect_boxes` 自动取 `model.meta["img_shape"]`）、`scripts/build_detector_data.py`（`--img-shape`、
+   `--n-test`）全链路支持 `int | (H,W)`，旧 96×96 模型与接口保持兼容。
+3. 检测数据集重建为 `newsig\artifacts\detector_v4.npz`（1600/400/**400**，192×96，356 s）；
+   独立 test400 折只用于无偏评估，不参与选模。
+4. `scripts/train_detector.py` 保存验证集最佳 epoch 权重（训练 mAP 在 0.08–0.16 间波动）：
+   best_epoch 151，val400 mAP@0.50 **0.1598** / @0.75 0.0063（旧 96×96 同数据 0.1296 → **+23%**）；
+   `scripts/eval_detector.py` 支持 `--split val|test` 与 `--thrs` 阈值扫描（报告写 sweep 表）。
+5. 独立 test400 复现：mAP@0.50 **0.1557** / @0.75 0.0075（avg_pred 4.75 / gt 2.013），与 val 接近；
+   thr=0.05 时 val/test 分别为 0.2018 / 0.1991。报告 `reports/detector_v1.{json,md}`（val）与
+   `reports/detector_v1_test.{json,md}`（test）。
+6. 默认 `score_thr` 保持 0.3（生产保守）；检测器仍偏弱，`analyze_multi` 默认路径保留能量分割回退。
 
 v0.2.7 变更（检测器扩数据重训试跑 + 配置对齐，不改变分析主路径）：
 1. `config.DetectorConfig` 与检测数据/训练脚本对齐：默认 `newsig\artifacts\detector_v3.npz`
@@ -129,8 +146,9 @@ v0.2.4 变更：Starlink 一致性守卫从多谐波平均 `comb_sig ≥ 8.0` �
   普通误报 3/224 = 0.0134（均 fm_voice），未见类拒识 96/96 = 1.0，证据不足 2，耗时 147.2 s。
 - 特征组消融 `reports/ablation_v2.md`（full 准确率 0.9789 / 未见拒识 0.9333；去掉 comb 后未见拒识 0.6833）。
 - 双路神经模型 `reports/dualpath_eval.md`（val 300：族准确率 0.9318，未知拒识 0.0278）。
-- 学习式检测器 `reports/detector_v1.md`（v0.2.7：val 400，1600/400 数据，200 epochs：mAP@0.50 0.1296，
-  mAP@0.75 0.0034；平均预测框 3.572 / 真值 2.0。另试 400 epochs 为 0.1232，均未超过旧 val180 口径 0.1579；
+- 学习式检测器 `reports/detector_v1.md` / `reports/detector_v1_test.md`（v0.2.8：192×96 谱图，1600/400/400
+  数据，200 epochs 取 best_epoch 151：val400 mAP@0.50 **0.1598**、mAP@0.75 0.0063；独立 test400 **0.1557**
+  / 0.0075；thr=0.05 时 val/test 0.2018 / 0.1991；旧 96×96 同数据 0.1296。平均预测框 4.64 / 真值 2.0；
   仍偏弱，多信号默认路径有赖能量分割兜底）。
 - ONNX：`newsig/artifacts/dualpath_v1.onnx`（logits/embed/params 三段，torch 对齐最大差
   1.3e-6 / 8.9e-8 / 6.1e-5；产物被 .gitignore 忽略，可用命令重建）。
@@ -178,20 +196,21 @@ newsig/
   scripts/             train / eval_mensad / eval_external / eval_synthetic / eval_protocol / ablation / build_repr /
                        build_detector_data / train_detector / eval_detector / train_dualpath /
                        eval_dualpath / analyze_one / bench / drift_weekly / mine_hardneg / export_onnx
-tests/                 43 条单元测试（core / extended / neural / engineering / taxonomy / online / adversarial）
+tests/                 45 条单元测试（core / extended / neural / engineering / taxonomy / online / adversarial）
 docs/                  实施方案_v1.md、实施方案_v2.md
 reports/               dev_v2、dev_v027、dev_v029、eval_dev、ablation_v2、dualpath_eval、
-                       detector_v1、java_validation_v027、java_validation_v029、
+                       detector_v1、detector_v1_test、java_validation_v027、java_validation_v029、
                        java_test_v027、java_test_v029（json+md）
 artifacts/             合成/训练集（train_v1/v2/v3）、family_v1.pkl、policy_v1/v2.json、openset_v1.npz、
-                       repr_v1.npz、detector_v1/v2/v3.npz、dualpath_v1.pt、detector_v1.pt 等
+                       repr_v1.npz、detector_v1/v2/v3/v4.npz、dualpath_v1.pt、detector_v1.pt 等
 ```
 
 ## 明确边界
 
 - 本实现是 v3.1 的**可执行工程版**：以 39 维可解释特征 + GBDT 为主力，神经网络路径
-  （双路 CNN、CenterNet-lite）已具备数据—训练—评测—推理链路，但检测器精度仍弱（val400 mAP 0.1296，
-  瓶颈为 96×96 谱图 + stride 4 对 1–4 px 高小框），`analyze_multi` 在其输出不可用时回退能量分割。
+  （双路 CNN、CenterNet-lite）已具备数据—训练—评测—推理链路，但检测器精度仍弱（192×96 下 val400
+  mAP@0.50 0.1598 / test400 0.1557，瓶颈为 stride 4 输出网格上窄带框仍只有 2–10 像素高），
+  `analyze_multi` 在其输出不可用时回退能量分割。
 - 已补齐：ONNX 导出与数值对齐、对抗/鲁棒性测试、在线 ACI 漂移闭环（`decision/online.py` +
   `pipeline` `aci/truth` 反馈 + `cli aci`）、未参与调参的 validation 评测入口与首跑。
 - 尚未完成：真实录制数据与真实未知类开集评测（当前 Java-Starlink 也是仿真波形）、多站、

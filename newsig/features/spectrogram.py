@@ -20,11 +20,32 @@ def _pick_nfft(n: int) -> int:
     return 1 << int(round(np.log2(max(2, want))))
 
 
-def stft_image(iq: np.ndarray, fs: float, shape: tuple[int, int] = (96, 96)) -> np.ndarray:
-    """返回 (n_freq, n_time) float32 归一化 log 功率谱图。"""
+def img_shape(shape: int | tuple[int, int] | list[int] = 96) -> tuple[int, int]:
+    """把 ``96`` / ``(H, W)`` 统一成 ``(n_freq, n_time)``；默认方形。"""
+    if isinstance(shape, (tuple, list)):
+        if len(shape) != 2:
+            raise ValueError(f"shape 需要 (n_freq, n_time)，得到 {shape!r}")
+        return int(shape[0]), int(shape[1])
+    v = int(shape)
+    return v, v
+
+
+def parse_img_shape(text: str | int | tuple[int, int] | list[int]) -> tuple[int, int]:
+    """解析 CLI/配置传入的图像形状：``96``、``"192x96"`` 或 ``(H, W)``（H=频率轴像素）。"""
+    if isinstance(text, str):
+        s = text.lower().replace("×", "x").strip()
+        if "x" in s:
+            a, b = s.split("x", 1)
+            return int(a), int(b)
+        return int(s), int(s)
+    return img_shape(text)
+
+
+def stft_image(iq: np.ndarray, fs: float, shape: int | tuple[int, int] = (96, 96)) -> np.ndarray:
+    """返回 ``(n_freq, n_time)`` float32 归一化 log 功率谱图；shape 支持 ``96`` 或 ``(H, W)``。"""
     x = np.asarray(iq, dtype=np.complex128).reshape(-1)
     n = len(x)
-    n_freq, n_time = int(shape[0]), int(shape[1])
+    n_freq, n_time = img_shape(shape)
     nfft = _pick_nfft(n)
     if n < nfft:
         x = np.concatenate([x, np.zeros(nfft - n, np.complex128)])
