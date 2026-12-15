@@ -114,7 +114,7 @@ def _sidebar() -> str:
             out.append(f'<div class="sb-group">{esc(group)}</div><div class="sb-group-items">')
             cur = group
         out.append(
-            f'<a class="sb-item" href="#{vid}" data-view="{vid}">{ICONS.get(icon, "")}'
+            f'<a class="sb-item" href="#/{vid}" data-view="{vid}">{ICONS.get(icon, "")}'
             f'<span>{esc(label)}</span></a>'
         )
     if cur is not None:
@@ -1736,7 +1736,9 @@ APP_JS = r"""(function(){
     if(cn) cn.textContent=meta.t||id;
     if(vd) vd.textContent=meta.d||'';
     document.title='newsig 工作台 · '+(meta.t||id);
-    if(location.hash!=='#'+id){ try{ history.replaceState(null,'','#'+id); }catch(e){ location.hash=id; } }
+    // 路由用 "#/视图名"：不与视图元素 id 相同，避免浏览器把 hash 当锚点滚动到该元素（会跳过页头）
+    var want='#/'+id;
+    if(location.hash!==want){ try{ history.replaceState(null,'',want); }catch(e){ location.hash='/'+id; } }
     window.scrollTo(0,0);
     if(id==='run') initRun();
     if(id==='wb') initWB();

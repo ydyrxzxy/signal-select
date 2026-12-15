@@ -3,7 +3,7 @@
 按 `D:\MenSAD\docs\设计方案_v3.1_开集识别.md`（v3.1）落地的一套**独立、可运行**的开集高价值信号识别实现。
 不修改 MenSAD 与信号清洗项目任何代码，只只读使用它们的评测数据。
 
-**交付结果页**：[docs/交付结果页.html](docs/交付结果页.html)（单文件离线、软件式工作台：左侧导航 + 顶栏 + 状态栏，**数据驱动 5 视图**——**自选数据（默认落地页）** / **结果总览** / **结果明细** / **推理演示** / **算法说明**；支持深浅主题、hash 深链 `#run` `#overview` `#explorer` `#wb` `#doc`、打印导出全部视图；重新生成：`& $py -m newsig.scripts.build_delivery_page`）。
+**交付结果页**：[docs/交付结果页.html](docs/交付结果页.html)（单文件离线、软件式工作台：左侧导航 + 顶栏 + 状态栏，**数据驱动 5 视图**——**自选数据（默认落地页）** / **结果总览** / **结果明细** / **推理演示** / **算法说明**；支持深浅主题、hash 深链 `#/run` `#/overview` `#/explorer` `#/wb` `#/doc`（旧式 `#run` 等仍兼容）、打印导出全部视图；重新生成：`& $py -m newsig.scripts.build_delivery_page`）。
 **唯一数据源是本次运行**：页面不预置任何评测数字、报告或静态结果。打开后默认进入「自选数据」空态；只有上传或选择数据并点「▶ 开始分析」后，结果总览（命中 / 漏检 / 误报 / 拒识、按 SNR / 真值族 / 原因 / 置信度分布、漏检误报明细）、结果明细（逐条筛选、搜索、分页、完整判定 / 证据 / 概率 / 融合表、CSV / JSON 导出）与推理演示（从本次结果选样本、6 步流水线、手动运行）才会基于本次运行填充；未运行前均为空态。分析完成后会自动跳到「结果总览」。**算法说明**只讲方法、设计原则、模块地图与使用边界，不含评测数字。原「对比 MenSAD」视图及所有预置评测视图已删除（仅保留数据来源说明）。
 「自选数据」需要在本机启动分析服务：**双击项目根目录 `启动交付工作台.bat`**（自动启动服务并打开 `http://127.0.0.1:8765/`），或执行 `& $py -m newsig serve --open`（见快速开始第 9 步）；也可先直接 `file://` 打开页面，再启动服务（页面每 2 秒自动重连）。未启动服务时「自选数据」显示离线引导面板（一键复制命令、重新检测服务、打开实时工作台），服务就绪后可直接点「📂 选择数据目录…」弹出系统文件夹选择框。
 
@@ -50,7 +50,7 @@ cd 'D:\新信号筛选算法'
 # 7) 合成开集新种子评测（384 条，约 147 s）与外部验证集评测见上
 & $py -m newsig.scripts.eval_synthetic --out reports/synthetic_eval --n-per 8 --seed 20261215 --workers 12
 
-# 8) 单元测试（61 条，含在线 ACI、对抗/鲁棒性、本机分析服务与桌面版）
+# 8) 单元测试（63 条，含在线 ACI、对抗/鲁棒性、本机分析服务与桌面版）
 & $py -m pytest tests -q
 
 # 9) 交付工作台 · 自选数据（本机分析服务：127.0.0.1:8765，自动重建页面并打开浏览器；
@@ -84,10 +84,11 @@ cd 'D:\新信号筛选算法'
 > 认证需使用未参与调参的 validation（Java-Starlink 103 块）、独立合成分层与真实录制数据。
 
 v0.2.13 变更（桌面版交付工作台：打包为 Windows 原生窗口应用，不打开浏览器；不改变算法主路径）：
-1. **桌面应用**：新增 `newsig/app.py`——进程内启动本机分析服务（随机空闲端口）+ pywebview（Edge WebView2）原生窗口加载交付工作台 `http://127.0.0.1:{port}/?app=1`；窗口关闭即停服务；`python -m newsig app`（`cli.py` 新增 `app` 子命令；`--no-gui` 只起服务用于调试/自动化）。
+1. **桌面应用**：新增 `newsig/app.py`——进程内启动本机分析服务（随机空闲端口）+ pywebview（Edge WebView2）原生窗口加载交付工作台 `http://127.0.0.1:{port}/?app=1`；窗口关闭即停服务；`python -m newsig app`（`cli.py` 新增 `app` 子命令；`--no-gui` 只起服务用于调试/自动化）。窗口默认 1400×920，`window_geometry()` 按屏幕 DIP 自适应并居中（宽 ≤ 屏幕 94%、高 ≤ 82%，给任务栏留余量，不低于最小尺寸 1120×700）。
 2. **打包**：`packaging/newsig_workbench.spec`（PyInstaller onedir、窗口化 `console=False`、`packaging/icon.ico`）+ `packaging/launch_app.py` 入口 + `packaging/make_icon.py` 图标生成；页面与主路径 artifact 随包进 `_internal/`。产物 `dist\newsig交付工作台\newsig交付工作台.exe`（整目录压缩分发）。冻结分支：`config.ROOT` 指向 `sys._MEIPASS`；`serve.shortcuts()` 用「程序目录」代替「仓库根目录」；文件夹选择框在冻结后改走自身 exe 的 `--pickdir <初始目录> <临时文件>` 子进程（窗口化 exe 无 stdout）。
 3. **页面桌面模式**：`?app=1` 时隐藏「打开实时工作台」与离线引导面板，顶栏 chip 改「桌面版 · 本机离线」、状态栏改「本地桌面应用 · 0 外网请求」，服务异常文案改为「请重启桌面应用」；其余数据驱动语义不变。
-4. 测试：新增 `tests/test_app.py`（窗口地址、`--pickdir` 文件回传、冻结 `_ask_directory`、冻结 ROOT/快捷入口、打包入口与 spec 清单）+ `tests/test_serve.py` 桌面模式标记回归，全量 **61 条** pytest 通过；版本号 0.2.13。
+4. 测试：新增 `tests/test_app.py`（窗口地址、窗口尺寸自适应与居中、`--pickdir` 文件回传、冻结 `_ask_directory`、冻结 ROOT/快捷入口、打包入口与 spec 清单）+ `tests/test_serve.py` 桌面模式标记与 hash 路由回归，全量 **63 条** pytest 通过；版本号 0.2.13。
+5. 修复：页面 hash 路由由 `#run` 改为 `#/run`（视图元素 id 仍为 `run`），避免 Chromium/WebView2 把 hash 当锚点滚动到视图元素——曾在较矮窗口打开时自动滚到页底、页头说明被顶栏遮住；旧式 `#run` 深链仍兼容；新增回归测试 `test_page_hash_routes_avoid_anchor_scroll`。
 
 v0.2.12 变更（数据驱动工作台：删除全部预置结果，结果只来自本次运行；不改变算法主路径）：
 1. **唯一数据源 = 本次运行**：交付工作台不再内嵌 `reports/*.json` 的 12 个评测视图（高价值识别 / 外部验证 / 多信号检测器 / 开集·消融·神经路径 / 版本演进 / 算法架构 / 边界与后续 / 复现与报告 等全部移除），页面不再出现任何预置评测数字（98.3%、117/120、46/103、63/122、516 条等）。
@@ -127,7 +128,7 @@ v0.2.9 变更（交付工作台「自选数据」+ 本机分析服务，不改�
 1. 新增 `newsig/serve.py`：std-lib 本机 HTTP 服务（仅绑定 127.0.0.1），端点
    `/api/health`、`/api/ls`、`/api/analyze`、`/api/analyze_upload`，并提供交付页静态入口 `/`；
    `python -m newsig serve [--port 8765] [--open] [--no-build]`（`cli.py` 增加 `serve` 子命令）。
-2. 交付页新增「自选数据」视图（`#run`，v0.2.11 起为默认落地页）：
+2. 交付页新增「自选数据」视图（`#/run`，v0.2.11 起为默认落地页）：
    - 上传文件（.mat/.npy/.npz 多选）或浏览本机目录（快捷入口：MenSAD 开发与测试、仅开集测试、
      仓库根目录、桌面、用户目录；可点选文件/目录加入待分析列表）；
    - 选项：单信号/多信号模式、检测器开关、策略阈值、采样率/中心频率缺省值、最多文件数、按路径推断真值；
@@ -277,7 +278,7 @@ newsig/
                        build_detector_data / train_detector / eval_detector / train_dualpath /
                        eval_dualpath / analyze_one / bench / drift_weekly / mine_hardneg / export_onnx /
                        build_delivery_page
-tests/                 61 条单元测试（core / extended / neural / engineering / taxonomy / online / adversarial / serve / app）
+tests/                 63 条单元测试（core / extended / neural / engineering / taxonomy / online / adversarial / serve / app）
 packaging/             PyInstaller 打包：newsig_workbench.spec、launch_app.py、make_icon.py、icon.ico
 dist/                  桌面版产物：newsig交付工作台\newsig交付工作台.exe（整目录分发，可压缩 zip）
 docs/                  交付结果页.html（数据驱动工作台，无预置评测数字）、实施方案_v1.md、实施方案_v2.md

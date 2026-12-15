@@ -18,6 +18,24 @@ def test_app_url_uses_app_mode():
     assert app.app_url(0) == "http://127.0.0.1:0/?app=1"
 
 
+def test_window_size_adapts_to_screen():
+    """窗口默认 1400×920，但按屏幕（DIP）自适应并居中：不超出屏幕，且不小于最小尺寸。"""
+    screen = lambda w, h: types.SimpleNamespace(width=w, height=h)
+    assert app.window_size([screen(2560, 1440)]) == (app.WINDOW_WIDTH, app.WINDOW_HEIGHT)
+    assert app.window_size([screen(1920, 1080)]) == (1400, int(1080 * 0.82))
+    # 125% 缩放的 1080p 屏（1536×864 DIP，含任务栏）：高度收到 82%，宽度保持 1400，并居中
+    assert app.window_size([screen(1536, 864)]) == (1400, int(864 * 0.82))
+    assert app.window_geometry([screen(1536, 864)]) == (1400, int(864 * 0.82), 68, 78)
+    # 小屏：宽高都按比例收，但不低于最小尺寸
+    w, h = app.window_size([screen(1280, 720)])
+    assert w == max(int(1280 * 0.94), app.WINDOW_MIN_SIZE[0])
+    assert h == app.WINDOW_MIN_SIZE[1]
+    # 多屏取较小者；取不到屏幕时退回默认尺寸
+    assert app.window_size([screen(1920, 1080), screen(1536, 864)]) == (1400, int(864 * 0.82))
+    assert app.window_size([]) == (app.WINDOW_WIDTH, app.WINDOW_HEIGHT)
+    assert app.window_geometry([]) == (app.WINDOW_WIDTH, app.WINDOW_HEIGHT, None, None)
+
+
 def test_pickdir_main_writes_selection(monkeypatch, tmp_path):
     """--pickdir 子进程模式：把系统选择框结果写入 out 文件（冻结窗口化 exe 无 stdout）。"""
     picked = tmp_path / "数据目录"

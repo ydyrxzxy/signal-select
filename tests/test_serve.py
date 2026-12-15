@@ -264,3 +264,20 @@ def test_page_app_mode_markers():
     assert "本机服务未响应，请关闭后重新打开桌面应用" in html
     assert "请关闭本窗口后重新打开桌面应用" in html
 
+
+def test_page_hash_routes_avoid_anchor_scroll():
+    """hash 路由用 "#/视图名"，不与视图元素 id 相同。
+
+    回归：曾用 "#run" 作为 hash，而视图元素 id 也是 "run"；Chromium/WebView2 会把
+    hash 当锚点滚动到该元素（在窗口较矮时被夹到页面底部），导致打开后页头说明被顶栏遮住。
+    """
+    from newsig.scripts import build_delivery_page
+
+    html = build_delivery_page.render()
+    assert "var want='#/'+id;" in html
+    assert "history.replaceState(null,'',want)" in html
+    assert "history.replaceState(null,'','#'+id)" not in html
+    assert 'href="#/run"' in html and 'href="#/overview"' in html
+    assert 'id="run"' in html and 'id="overview"' in html
+    # 旧式 #run 深链仍可解析（current() 去掉可选的 "/"）
+    assert "replace(/^#\\/?/,'')" in html

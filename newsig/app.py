@@ -34,6 +34,41 @@ def app_url(port: int) -> str:
     return f"http://{DEFAULT_HOST}:{int(port)}/?app=1"
 
 
+def _screen_sizes(screens=None) -> list[tuple[int, int]]:
+    """取屏幕尺寸（DIP）；取不到时返回空列表。"""
+    try:
+        if screens is None:
+            import webview
+
+            screens = list(webview.screens)
+        return [(int(s.width), int(s.height)) for s in screens if int(s.width) > 0 and int(s.height) > 0]
+    except Exception:  # noqa: BLE001 - 无桌面环境/取不到屏幕时退回默认尺寸
+        return []
+
+
+def window_geometry(screens=None, *, width: int = WINDOW_WIDTH, height: int = WINDOW_HEIGHT) -> tuple[int, int, int | None, int | None]:
+    """按屏幕尺寸（DIP）自适应窗口几何：返回 (宽, 高, x, y)。
+
+    默认 1400×920；宽不超屏幕 94%、高不超 82%（给任务栏/标题栏留余量），不小于最小尺寸，并居中显示。
+    取不到屏幕信息时返回 (width, height, None, None)，交由系统默认定位。
+    """
+    sizes = _screen_sizes(screens)
+    if not sizes:
+        return width, height, None, None
+    sw, sh = min(sizes)
+    w = max(WINDOW_MIN_SIZE[0], min(width, int(sw * 0.94)))
+    h = max(WINDOW_MIN_SIZE[1], min(height, int(sh * 0.82)))
+    x = max(0, (sw - w) // 2)
+    y = max(0, (sh - h) // 2)
+    return w, h, x, y
+
+
+def window_size(screens=None, *, width: int = WINDOW_WIDTH, height: int = WINDOW_HEIGHT) -> tuple[int, int]:
+    """按屏幕尺寸（DIP）自适应窗口大小：默认 1400×920，但不超出当前屏幕，且不小于最小尺寸。"""
+    w, h, _x, _y = window_geometry(screens, width=width, height=height)
+    return w, h
+
+
 def _storage_path() -> str | None:
     """WebView 本地存储目录（持久化主题偏好）；不可写时返回 None。"""
     base = os.environ.get("LOCALAPPDATA") or str(Path.home())
@@ -93,12 +128,15 @@ def run_app(*, port: int = 0, debug: bool = False, gui: str | None = "edgechromi
     srv, actual = _start_server(port)
     url = app_url(actual)
     storage = _storage_path()
+    win_w, win_h, win_x, win_y = window_geometry()
     try:
         webview.create_window(
             TITLE,
             url,
-            width=WINDOW_WIDTH,
-            height=WINDOW_HEIGHT,
+            width=win_w,
+            height=win_h,
+            x=win_x,
+            y=win_y,
             min_size=WINDOW_MIN_SIZE,
             background_color=WINDOW_BG,
             text_select=True,
