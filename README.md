@@ -1,10 +1,10 @@
-# 新信号筛选算法（newsig v0.2.9）
+# 新信号筛选算法（newsig v0.2.10）
 
 按 `D:\MenSAD\docs\设计方案_v3.1_开集识别.md`（v3.1）落地的一套**独立、可运行**的开集高价值信号识别实现。
 不修改 MenSAD 与信号清洗项目任何代码，只只读使用它们的评测数据。
 
-**交付结果页**：[docs/交付结果页.html](docs/交付结果页.html)（单文件离线、软件式工作台：左侧导航 + 顶栏 + 状态栏，13 个视图——总览 / 推理演示（逐样本 6 步流水线动画）/ 结果浏览器（516 条筛选·搜索·分页·决策详情）/ **自选数据（上传文件或浏览本机目录 → 实时推理 → 导出 CSV/JSON）** / 高价值信号识别 / 外部验证 / 对比 MenSAD / 多信号检测器 / 开集·消融·神经路径 / 版本演进 / 算法架构 / 边界与后续 / 复现与报告；支持深浅主题、hash 深链 `#wb` `#explorer` `#run`、打印导出全部视图；只读 `reports/*.json`，数据与页面同源；重新生成：`& $py -m newsig.scripts.build_delivery_page`）。
-「自选数据」视图需要在本机启动分析服务（见下方快速开始第 9 步）：`& $py -m newsig serve --open`；直接用 `file://` 打开页面时其余视图完全离线可用，"自选数据" 会给出启动提示。
+**交付结果页**：[docs/交付结果页.html](docs/交付结果页.html)（单文件离线、软件式工作台：左侧导航 + 顶栏 + 状态栏，13 个视图——总览 / 推理演示（逐样本 6 步流水线动画）/ 结果浏览器（516 条筛选·搜索·分页·决策详情）/ **自选数据（上传文件、系统文件夹选择框选目录或浏览本机目录 → 实时推理 → 导出 CSV/JSON）** / 高价值信号识别 / 外部验证 / 对比 MenSAD / 多信号检测器 / 开集·消融·神经路径 / 版本演进 / 算法架构 / 边界与后续 / 复现与报告；支持深浅主题、hash 深链 `#wb` `#explorer` `#run`、打印导出全部视图；只读 `reports/*.json`，数据与页面同源；重新生成：`& $py -m newsig.scripts.build_delivery_page`）。
+「自选数据」视图需要在本机启动分析服务：**双击项目根目录 `启动交付工作台.bat`**（自动启动服务并打开 `http://127.0.0.1:8765/`），或执行 `& $py -m newsig serve --open`（见快速开始第 9 步）。直接用 `file://` 打开页面时其余视图完全离线可用；未启动服务时「自选数据」会显示离线引导面板（一键复制命令、重新检测服务），并每 2 秒自动重连，服务就绪后可直接点「📂 选择数据目录…」弹出系统文件夹选择框。
 
 ## 快速开始
 
@@ -47,13 +47,15 @@ cd 'D:\新信号筛选算法'
 # 7) 合成开集新种子评测（384 条，约 147 s）与外部验证集评测见上
 & $py -m newsig.scripts.eval_synthetic --out reports/synthetic_eval --n-per 8 --seed 20261215 --workers 12
 
-# 8) 单元测试（51 条，含在线 ACI、对抗/鲁棒性与本机分析服务）
+# 8) 单元测试（53 条，含在线 ACI、对抗/鲁棒性与本机分析服务）
 & $py -m pytest tests -q
 
 # 9) 交付工作台 · 自选数据（本机分析服务：127.0.0.1:8765，自动重建页面并打开浏览器）
+#    也可以直接双击项目根目录的 启动交付工作台.bat（等价于下面的命令）
 & $py -m newsig serve --open
-#    之后在左侧「自选数据」：上传 .mat/.npy/.npz，或浏览本机目录（默认 MenSAD 开发与测试、
-#    仅开集测试、仓库根目录等快捷入口）→ 运行分析 → 查看判定/证据详情 → 导出 CSV/JSON
+#    之后在左侧「自选数据」：上传 .mat/.npy/.npz；或点「📂 选择数据目录…」弹出系统文件夹选择框
+#    （选中目录自动加入待分析并打开浏览列表）；或浏览本机目录（点击目录进入、点击文件加入、
+#    绿色「✓ 选择当前目录（N 文件）」整目录加入，最多 300 个）→ 运行分析 → 查看判定/证据详情 → 导出 CSV/JSON
 ```
 
 ## 当前开发集结果（2026-12-14 v0.2.6，516 条：420 开发 + 96 仅开集）
@@ -70,6 +72,20 @@ cd 'D:\新信号筛选算法'
 
 > 这是**开发集数字**（设计 §11.1 允许用开发集调参），不是认证结论。
 > 认证需使用未参与调参的 validation（Java-Starlink 103 块）、独立合成分层与真实录制数据。
+
+v0.2.10 变更（自选数据目录选择修复 + 离线引导/自动重连，不改变算法主路径）：
+1. 修复「自选数据」选择数据目录的体验：新增 **📂 选择数据目录…**（服务端弹出系统文件夹选择框，
+   选中即自动加入待分析并打开浏览列表）、浏览列表头部 **✓ 选择当前目录（N 文件）** 一键整目录加入、
+   目录/文件整行可点；移除路径中易误解的「＋整目录」逐行按钮；浏览器说明与「未加入路径」提示同步更新。
+2. 修复服务未启动时目录浏览卡在「正在读取目录…」的问题：浏览器区改为明确的离线占位提示；
+   新增离线引导面板（一键复制 `python -m newsig serve --open`、重新检测服务、直接打开实时工作台
+   `http://127.0.0.1:8765/`、双击 `启动交付工作台.bat` 的说明），并**每 2 秒自动重连**，连接后自动加载上次目录。
+3. `serve.py` 新增 `POST /api/pickdir`（启动独立子进程运行 tkinter `askdirectory`，`PYTHONIOENCODING=utf-8`，
+   300 s 超时；返回 `{path}` / `{cancelled:true}` / `{error}`）；新增 `_ask_directory()` / `pick_directory()`。
+4. 新增项目根 **`启动交付工作台.bat`**（UTF-8 代码页、按 `.venv` → `D:\MenSAD\.venv` → `python` 顺序找解释器、
+   以 `%~dp0` 为工作目录运行 `-m newsig serve --open`，失败时 pause 显示原因）。
+5. 交付页新增 v0.2.10 版本时间线条目与趋势图 7 点（v0.2.4 → v0.2.10）、「最近提交」回填本次提交号；
+   `tests/test_serve.py` 扩充为 8 条（`/api/pickdir` 端点、启动器/离线引导、页面回归），全量 **53 条** pytest 通过。
 
 v0.2.9 变更（交付工作台「自选数据」+ 本机分析服务，不改变算法主路径）：
 1. 新增 `newsig/serve.py`：std-lib 本机 HTTP 服务（仅绑定 127.0.0.1），端点
@@ -187,7 +203,7 @@ v0.2.4 变更：Starlink 一致性守卫从多谐波平均 `comb_sig ≥ 8.0` �
 newsig/
   pipeline.py          analyze() / analyze_dwells()（多 look 累积）/ analyze_multi() 统一入口
   cli.py               统一 CLI：detect / multi / bench / eval / train / serve / aci / version
-  serve.py             本机分析服务（交付工作台「自选数据」：目录浏览/上传 → 实时推理 → 导出）
+  serve.py             本机分析服务（交付工作台「自选数据」：目录浏览/系统文件夹选择/上传 → 实时推理 → 导出）
   io.py                .mat/.npz/.npy 读取（iq/data/x，fs_hz，fc_hz）
   taxonomy.py          族口径单一真源：族名/中文名/标签/高价值与未见集合/默认采样数
   config.py            仓库路径与默认超参数（NEWSIG_ARTIFACTS / NEWSIG_REPORTS / NEWSIG_MENSAD_DATA 可覆盖）
@@ -224,8 +240,9 @@ newsig/
                        build_detector_data / train_detector / eval_detector / train_dualpath /
                        eval_dualpath / analyze_one / bench / drift_weekly / mine_hardneg / export_onnx /
                        build_delivery_page
-tests/                 51 条单元测试（core / extended / neural / engineering / taxonomy / online / adversarial / serve）
+tests/                 53 条单元测试（core / extended / neural / engineering / taxonomy / online / adversarial / serve）
 docs/                  交付结果页.html、实施方案_v1.md、实施方案_v2.md
+启动交付工作台.bat      一键启动本机分析服务并打开交付工作台（等价 python -m newsig serve --open）
 reports/               dev_v2、dev_v027、dev_v029、eval_dev、ablation_v2、dualpath_eval、
                        detector_v1、detector_v1_test、java_validation_v027、java_validation_v029、
                        java_test_v027、java_test_v029（json+md）

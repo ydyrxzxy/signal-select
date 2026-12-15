@@ -258,7 +258,7 @@ VIEW_SPEC = [
     ("compare", "对比 MenSAD", "同数据同口径 · 2026-12-14 对比评测", "评测结果", "scale"),
     ("detector", "多信号检测器", "CenterNet-lite · 192×96 矩形谱图 · 1600 / 400 / 400", "评测结果", "wave"),
     ("more", "开集 · 消融 · 神经路径", "合成开集新种子 / 特征组消融 / DualPathNet / 工程化", "能力与演进", "layers"),
-    ("history", "版本演进", "v0.2.4 → v0.2.9 的关键改动与效果", "能力与演进", "clock"),
+        ("history", "版本演进", "v0.2.4 → v0.2.10 的关键改动与效果", "能力与演进", "clock"),
     ("arch", "算法架构", "处理流程、设计原则与模块地图", "能力与演进", "nodes"),
     ("limits", "边界与后续", "诚实披露当前能力边界与下一步", "能力与演进", "shield"),
     ("repro", "复现与报告", "复现命令与 reports/ 报告索引", "收尾", "terminal"),
@@ -776,6 +776,25 @@ html[data-theme="dark"] .mini-tag.warn{background:#3a2a0a;color:#fcd34d}
 .run-errors:empty{display:none}
 .run-hint{font-size:12px;color:var(--muted);line-height:1.6}
 .run-pager{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:10px;font-size:12px;color:var(--muted)}
+.run-off-panel{display:none;border:1px solid #fde68a;background:#fffbeb;color:#92400e;border-radius:10px;padding:10px 12px;margin:0 0 10px;font-size:12px;line-height:1.7}
+[data-theme=dark] .run-off-panel{color:#fcd34d;border-color:#78350f;background:#451a03}
+.run-off-panel.show{display:block}
+.run-cmdline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}
+.run-cmdline code{background:rgba(0,0,0,.07);padding:3px 8px;border-radius:6px;font-size:11.5px}
+[data-theme=dark] .run-cmdline code{background:rgba(255,255,255,.12)}
+.run-off-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0}
+.run-off-note{margin-top:4px;opacity:.9}
+.run-browser-head{flex-wrap:wrap}
+.run-bh-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.run-browser-head #runAddDir:not(:disabled){border-color:var(--good);color:var(--good)}
+.run-offline{padding:16px 12px;text-align:center;font-size:12px;color:var(--muted);line-height:1.9}
+.run-offline b{color:var(--ink)}
+.run-offline code{font-size:11px;background:var(--surface-2);padding:2px 6px;border-radius:5px}
+.run-cardbtn.pick{border-style:solid;border-color:var(--brand);background:var(--chip)}
+.run-cardbtn.pick b{color:var(--brand)}
+.run-cardbtn:disabled{opacity:.55;cursor:not-allowed}
+.run-brow .rn.dir{font-weight:600}
+.run-brow:hover{background:var(--surface-2)}
 @media (max-width:1100px){.run-grid{grid-template-columns:1fr}}
 @media (max-width:700px){.run-kpis{grid-template-columns:repeat(2,1fr)}.run-opts{grid-template-columns:1fr}}
 @media print{.run-src,.run-actions,.run-browser,.run-pathbox,.run-opt-grid,.run-shortcuts{display:none!important}.run-grid{display:block}.run-kpis{grid-template-columns:repeat(4,1fr)}}
@@ -1060,6 +1079,7 @@ APP_JS = r"""(function(){
   /* ---------------- 自选数据（本机分析服务） ---------------- */
   var runReady=false, runUploads=[], runPicked=[], runRows=[], runSel=null, runPage=0, RUN_PAGE=50, runBusy=false;
   var runErrs=[], runParent=null, runBrowseInit=false;
+  var runOnline=null, runDirState='idle', runWantDir='', runDirInfo=null, runReconnectTimer=null;
   var RUN_BASE=(location.protocol==='http:'||location.protocol==='https:')?location.origin:'http://127.0.0.1:8765';
   function apiUrl(p){ return (location.protocol==='http:'||location.protocol==='https:')?p:(RUN_BASE+p); }
   function numOrNull(el){ if(!el) return null; var v=(el.value||'').trim(); if(v==='') return null; var n=Number(v); return isFinite(n)?n:null; }
@@ -1077,18 +1097,59 @@ APP_JS = r"""(function(){
     var el=document.getElementById('runErrors'); if(!el) return;
     el.innerHTML=runErrs.map(function(x){ return '<div>⚠ '+esc(x)+'</div>'; }).join('');
   }
+  function runOfflineBrowserHtml(){
+    return '<div class="run-offline"><b>本机分析服务未连接</b><br>请在上方点「重新检测服务」，或运行 <code>python -m newsig serve --open</code> / 双击 <code>启动交付工作台.bat</code>；连接后这里会自动加载目录。</div>';
+  }
+  function updateRunOfflineUI(){
+    var off=(runOnline===false);
+    var panel=document.getElementById('runOffline'); if(panel) panel.classList.toggle('show', off);
+    var addDir=document.getElementById('runAddDir'); if(addDir && !runDirInfo) addDir.disabled=true;
+  }
+  function runScheduleReconnect(){
+    if(runReconnectTimer) return;
+    runReconnectTimer=setTimeout(function(){ runReconnectTimer=null; runHealth(); }, 2000);
+  }
+  function runReconnect(){
+    if(runReconnectTimer){ clearTimeout(runReconnectTimer); runReconnectTimer=null; }
+    runOnline=null; runHealth();
+  }
   function runHealth(){
     var box=document.getElementById('runSvc'), sb=document.getElementById('svcStatus');
-    if(box){ box.className='run-svc'; box.innerHTML='<span class="sb-dot"></span> 正在连接本机分析服务…'; }
+    if(runOnline===null && box){ box.className='run-svc'; box.innerHTML='<span class="sb-dot"></span> 正在连接本机分析服务…'; }
     fetch(apiUrl('/api/health')).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(function(h){
+      var wasOffline=(runOnline===false);
+      runOnline=true;
+      if(runReconnectTimer){ clearTimeout(runReconnectTimer); runReconnectTimer=null; }
       var miss=Object.keys(h.artifacts||{}).filter(function(k){ return !h.artifacts[k].exists; });
       var detail=miss.length?(' · 缺失 artifact：'+esc(miss.join('、'))+(miss.indexOf('family')>=0||miss.indexOf('policy')>=0?'（请先运行训练 / 标定脚本）':'')):' · 主路径 artifact 齐全';
       if(box){ box.className='run-svc on'; box.innerHTML='<span>●</span> 本机分析服务已连接 · newsig v'+esc(h.version)+detail; }
       if(sb) sb.textContent='本机服务：已连接 v'+h.version;
+      updateRunOfflineUI();
+      if(wasOffline && runDirState==='offline'){ runDirState='loading'; runLoadDir(runWantDir); }
     }).catch(function(){
-      if(box){ box.className='run-svc off'; box.innerHTML='<span>●</span> 未连接本机分析服务：请在项目目录运行 <code>python -m newsig serve --open</code> 后刷新本页；「自选数据」需要它，离线查看其它视图不受影响。'; }
+      runOnline=false;
+      if(box){ box.className='run-svc off'; box.innerHTML='<span>●</span> 未连接本机分析服务：请运行 <code>python -m newsig serve --open</code>（或双击 <code>启动交付工作台.bat</code>）；本页每 2 秒自动重连，离线查看其它视图不受影响。'; }
       if(sb) sb.textContent='本机服务：未连接';
+      if(runDirState!=='loaded'){
+        runDirState='offline';
+        var cr=document.getElementById('runCrumb'); if(cr) cr.textContent='—';
+        var br=document.getElementById('runBrowser'); if(br) br.innerHTML=runOfflineBrowserHtml();
+        var addDir=document.getElementById('runAddDir'); if(addDir){ addDir.disabled=true; addDir.textContent='✓ 选择当前目录'; }
+      }
+      updateRunOfflineUI();
+      runScheduleReconnect();
     });
+  }
+  function copyRunCmd(){
+    var cmd='python -m newsig serve --open', ok=false;
+    try{ if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(cmd); ok=true; } }catch(e){}
+    if(!ok){
+      try{
+        var ta=document.createElement('textarea'); ta.value=cmd; ta.style.position='fixed'; ta.style.opacity='0';
+        document.body.appendChild(ta); ta.select(); ok=document.execCommand('copy'); ta.remove();
+      }catch(e){ ok=false; }
+    }
+    runSetStatus(ok?'已复制命令：'+cmd:'请手动复制：'+cmd, ok?'':'bad');
   }
   function renderUploads(){
     var el=document.getElementById('runUploadList'); if(!el) return;
@@ -1100,7 +1161,7 @@ APP_JS = r"""(function(){
     var el=document.getElementById('runPicked'); if(!el) return;
     el.innerHTML=runPicked.length?runPicked.map(function(p,i){
       return '<div class="pk"><span title="'+esc(p)+'">'+esc(p)+'</span><i data-rmp="'+i+'" title="移除">✕</i></div>';
-    }).join(''):'<span class="hint">未加入路径：可在上方目录里点「＋整目录」批量加入，或给文件点「＋加入」</span>';
+    }).join(''):'<span class="hint">未加入路径：点「📂 选择数据目录…」直接选文件夹，或点「选择本机目录 / 文件」进入目录后点「✓ 选择当前目录」/「＋整目录」/ 文件名加入</span>';
   }
   function runPick(path, isDir){
     if(!path) return;
@@ -1133,8 +1194,13 @@ APP_JS = r"""(function(){
     if(bb) bb.addEventListener('click',function(){
       var pb=document.getElementById('runPathBox'); if(!pb) return;
       pb.hidden=!pb.hidden;
-      if(!pb.hidden && !runBrowseInit){ runBrowseInit=true; runLoadDir(''); }
+      if(!pb.hidden && runDirState!=='loaded' && runDirState!=='loading'){ runLoadDir(runWantDir||''); }
     });
+    var pdb=document.getElementById('runPickDirBtn'); if(pdb) pdb.addEventListener('click',runPickDir);
+    var adb=document.getElementById('runAddDir');
+    if(adb) adb.addEventListener('click',function(){ if(runDirInfo && runDirInfo.path){ runPick(runDirInfo.path,true); runSetStatus('已加入目录 · 待分析 '+runPicked.length+' 项（点「▶ 开始分析」出结果）'); } });
+    var rc=document.getElementById('runRecheck'); if(rc) rc.addEventListener('click',runReconnect);
+    var cc=document.getElementById('runCopyCmd'); if(cc) cc.addEventListener('click',copyRunCmd);
     var go=document.getElementById('runGo');
     if(go) go.addEventListener('click',function(){ runLoadDir((document.getElementById('runPath')||{}).value||''); });
     var pathEl=document.getElementById('runPath');
@@ -1152,7 +1218,10 @@ APP_JS = r"""(function(){
       if(dd!=null){ runPick(dd,true); return; }
       var af=t.getAttribute&&t.getAttribute('data-addfile');
       if(af!=null){ runPick(af,false); return; }
-      var rn=t.closest?t.closest('.rn'):null; if(!rn) return;
+      var rn=t.closest?t.closest('.rn'):null;
+      var row=t.closest?t.closest('.run-brow'):null;
+      if(!rn && row) rn=row.querySelector('.rn');
+      if(!rn) return;
       var p=rn.getAttribute('data-path');
       if(rn.getAttribute('data-dir')) runLoadDir(p);
       else if(rn.getAttribute('data-file')) runPick(p,false);
@@ -1171,27 +1240,65 @@ APP_JS = r"""(function(){
     if(prev) prev.addEventListener('click',function(){ if(runPage>0){ runPage--; renderRunTable(); } });
     if(next) next.addEventListener('click',function(){ runPage++; renderRunTable(); });
   }
+  function runDirFail(msg){
+    runOnline=false; runDirState='offline'; runDirInfo=null; runParent=null;
+    var cr=document.getElementById('runCrumb'); if(cr) cr.textContent='—';
+    var br=document.getElementById('runBrowser'); if(br) br.innerHTML=runOfflineBrowserHtml();
+    var addDir=document.getElementById('runAddDir'); if(addDir){ addDir.disabled=true; addDir.textContent='✓ 选择当前目录'; }
+    runSetStatus('本机分析服务未连接','bad');
+    if(msg) runAddErr(msg);
+    updateRunOfflineUI();
+    runScheduleReconnect();
+  }
+  function runPickDir(){
+    runSetStatus('正在打开文件夹选择框…','busy');
+    fetch(apiUrl('/api/pickdir')).then(function(r){ return r.json(); }).then(function(d){
+      if(d && d.error){ runSetStatus('无法打开文件夹选择框','bad'); runAddErr('选择目录失败：'+d.error); return; }
+      if(d && d.cancelled){ runSetStatus('已取消选择'); return; }
+      if(d && d.path){
+        runOnline=true; updateRunOfflineUI();
+        runPick(d.path,true);
+        runLoadDir(d.path);
+      }
+    }).catch(function(e){
+      runSetStatus('本机分析服务未连接','bad');
+      runAddErr('选择目录失败：'+e+'（请先运行 python -m newsig serve --open 或双击 启动交付工作台.bat）');
+      runDirFail('');
+    });
+  }
   function runLoadDir(path){
+    path=path||''; runWantDir=path; runDirState='loading';
     runSetStatus('正在读取目录…','busy');
-    fetch(apiUrl('/api/ls'+(path?('?path='+encodeURIComponent(path)):''))).then(function(r){ return r.json(); }).then(function(d){
-      if(!d || d.error){ runSetStatus('目录读取失败','bad'); runAddErr(d&&d.error?d.error:'目录读取失败'); return; }
-      runParent=d.parent; runBrowseInit=true;
+    var br0=document.getElementById('runBrowser');
+    if(br0 && runOnline!==true) br0.innerHTML=runOfflineBrowserHtml();
+    fetch(apiUrl('/api/ls'+(path?('?path='+encodeURIComponent(path)):''))).then(function(r){
+      return r.json().then(function(j){ if(!r.ok){ throw new Error((j&&j.error)?j.error:('HTTP '+r.status)); } return j; });
+    }).then(function(d){
+      if(!d || d.error){ runDirFail(d&&d.error?d.error:'目录读取失败'); return; }
+      runOnline=true; runDirState='loaded'; runDirInfo=d; runParent=d.parent; runBrowseInit=true;
+      if(runReconnectTimer){ clearTimeout(runReconnectTimer); runReconnectTimer=null; }
       var cr=document.getElementById('runCrumb'); if(cr) cr.textContent=d.path;
       var pe=document.getElementById('runPath'); if(pe) pe.value=d.path;
       var sc=document.getElementById('runShortcuts');
       if(sc) sc.innerHTML=(d.shortcuts||[]).map(function(s){ return '<button type="button" data-path="'+esc(s.path)+'">'+esc(s.label)+'</button>'; }).join('');
+      var ad=document.getElementById('runAddDir');
+      if(ad){
+        ad.disabled=!(d.n_files>0||d.n_dirs>0);
+        ad.textContent='✓ 选择当前目录'+(d.n_files>0?('（'+d.n_files+' 文件）'):(d.n_dirs>0?('（'+d.n_dirs+' 子目录）'):''));
+        ad.title='把当前目录 '+d.path+' 加入待分析（递归收集 IQ 文件）';
+      }
       var b=document.getElementById('runBrowser');
       if(b){
         var arr=d.entries||[], dirs=arr.filter(function(e){return e.dir;}), files=arr.filter(function(e){return !e.dir;});
         var h='';
-        dirs.forEach(function(e){ h+='<div class="run-brow"><span class="rn" data-dir="1" data-path="'+esc(e.path)+'" title="'+esc(e.path)+'">📁 '+esc(e.name)+'</span><span class="rd">目录</span><button type="button" class="ra" data-adddir="'+esc(e.path)+'">＋整目录</button></div>'; });
+        dirs.forEach(function(e){ h+='<div class="run-brow"><span class="rn dir" data-dir="1" data-path="'+esc(e.path)+'" title="'+esc(e.path)+'">📁 '+esc(e.name)+'</span><span class="rd">目录</span><button type="button" class="ra" data-adddir="'+esc(e.path)+'">＋整目录</button></div>'; });
         files.forEach(function(e){ h+='<div class="run-brow"><span class="rn" data-file="1" data-path="'+esc(e.path)+'" title="'+esc(e.path)+'">▤ '+esc(e.name)+'</span><span class="rd">'+(e.size!=null?((e.size/1024).toFixed(0)+' KB'):'')+'</span><button type="button" class="ra" data-addfile="'+esc(e.path)+'">＋加入</button></div>'; });
         b.innerHTML=h||'<div class="run-hint" style="padding:10px">此目录下没有支持的 IQ 文件（.mat / .npy / .npz）</div>';
       }
       runSetStatus('目录：子目录 '+d.n_dirs+' · IQ 文件 '+d.n_files+(d.truncated?'+':'')+(d.truncated?'（列表已截断）':''),'');
+      updateRunOfflineUI();
     }).catch(function(e){
-      runSetStatus('无法连接本机分析服务','bad');
-      runAddErr('读取目录失败：'+e+'（请确认已运行 python -m newsig serve）');
+      runDirFail('读取目录失败：'+e+'（请确认已运行 python -m newsig serve --open）');
     });
   }
   function renderRunKpis(){
@@ -1292,7 +1399,8 @@ APP_JS = r"""(function(){
             (res.errors||[]).forEach(function(e){ runAddErr(e); });
           }
         }).catch(function(e){
-          done++; runAddErr('请求失败：'+e+'（请确认已运行 python -m newsig serve）');
+          done++; runAddErr('请求失败：'+e+'（请确认已运行 python -m newsig serve --open）');
+          runOnline=false; updateRunOfflineUI(); runScheduleReconnect();
         }).then(function(){ runSetStatus('分析中… '+done+' / '+jobs.length,'busy'); });
       });
     });
@@ -1824,6 +1932,10 @@ def render() -> str:
          "新增 newsig serve（127.0.0.1:8765）与页面「自选数据」视图：上传 .mat/.npy/.npz 或浏览本机目录，"
          "单/多信号模式实时调用 analyze / analyze_multi，结果表 / 决策详情 / CSV·JSON 导出；离线查看不受影响。",
          [(118, 120), (46, 103), (63, 122)]),
+        ("v0.2.10", "PENDING", "自选数据：系统文件夹选择 + 离线引导 + 自动重连",
+         "「选择数据目录…」调用本机 tkinter 文件夹框直接选文件夹；离线态给出启动命令 / 批处理 / 复制 / 重新检测，"
+         "每 2 秒自动重连并恢复目录浏览；修复离线时浏览区卡在「正在读取目录…」；新增 启动交付工作台.bat。",
+         [(118, 120), (46, 103), (63, 122)]),
     ]
     tl_items = []
     for ver_tag, commit, title, desc, nums in timelines:
@@ -1844,11 +1956,11 @@ def render() -> str:
 
     trend = line_chart(
         [
-            ("开发集 高价值识别率", [104 / 120, 118 / 120, 118 / 120, 118 / 120, 118 / 120, 118 / 120], "#16a34a"),
-            ("Java validation", [34 / 103, 34 / 103, 46 / 103, 46 / 103, 46 / 103, 46 / 103], "#2563eb"),
-            ("Java test", [45 / 122, 45 / 122, 63 / 122, 63 / 122, 63 / 122, 63 / 122], "#f59e0b"),
+            ("开发集 高价值识别率", [104 / 120, 118 / 120, 118 / 120, 118 / 120, 118 / 120, 118 / 120, 118 / 120], "#16a34a"),
+            ("Java validation", [34 / 103, 34 / 103, 46 / 103, 46 / 103, 46 / 103, 46 / 103, 46 / 103], "#2563eb"),
+            ("Java test", [45 / 122, 45 / 122, 63 / 122, 63 / 122, 63 / 122, 63 / 122, 63 / 122], "#f59e0b"),
         ],
-        ["v0.2.4", "v0.2.5", "v0.2.6", "v0.2.7", "v0.2.8", "v0.2.9"], 1.0, y_ticks=4, y_fmt="{:.0%}",
+        ["v0.2.4", "v0.2.5", "v0.2.6", "v0.2.7", "v0.2.8", "v0.2.9", "v0.2.10"], 1.0, y_ticks=4, y_fmt="{:.0%}",
     )
 
     history_body = f"""
@@ -1875,7 +1987,7 @@ def render() -> str:
     <div class="card">
       <h3>版本时间线</h3>
       <div class="tl">{''.join(tl_items)}</div>
-      <div class="hint">最近提交：<code>e7bfa0d</code> 复测报告 dev_v030 / java_validation_v030 / java_test_v030。</div>
+      <div class="hint">最近提交：<code>PENDING</code> 自选数据：系统文件夹选择 + 离线引导 + 自动重连（v0.2.10）。</div>
     </div>
     """
 
@@ -2074,15 +2186,29 @@ def render() -> str:
       <div class="card run-src">
         <h3>1 · 选择数据</h3>
         <div class="run-svc" id="runSvc"><span class="sb-dot"></span> 正在连接本机分析服务…</div>
+        <div class="run-off-panel" id="runOffline">
+          <b>本机分析服务未连接。</b>交付页本身是离线静态文件；「自选数据」需要本机服务读取目录并实时推理：
+          <div class="run-cmdline"><code>python -m newsig serve --open</code><button class="btn" id="runCopyCmd" type="button">复制命令</button></div>
+          <div class="run-off-actions">
+            <span>或在项目目录双击 <code>启动交付工作台.bat</code>（自动启动服务并打开 <code>http://127.0.0.1:8765/</code>）。</span>
+            <button class="btn" id="runRecheck" type="button">重新检测服务</button>
+            <a class="btn" id="runOpenLive" href="http://127.0.0.1:8765/" target="_blank" rel="noopener">打开实时工作台 ↗</a>
+          </div>
+          <div class="run-off-note">已启动服务？本页每 2 秒自动重连；连接后直接点「选择数据目录…」或「选择本机目录 / 文件」即可。离线查看其它视图不受影响。</div>
+        </div>
         <div class="run-opt-grid">
           <label class="run-cardbtn" for="runFile">
             <b>⇧ 上传文件</b>
             <span>从本机选择 .mat / .npy / .npz（支持多选；浏览器上传后由本机服务分析，临时文件用完即删）</span>
             <input id="runFile" type="file" accept=".mat,.npy,.npz" multiple hidden>
           </label>
+          <button class="run-cardbtn pick" id="runPickDirBtn" type="button">
+            <b>📂 选择数据目录…</b>
+            <span>弹出系统文件夹选择框（本机服务端）；选中的目录会直接加入待分析，并打开浏览列表供继续挑选</span>
+          </button>
           <button class="run-cardbtn" id="runBrowseBtn" type="button">
             <b>▤ 选择本机目录 / 文件</b>
-            <span>在服务端浏览目录，直接分析 MenSAD 等目录（递归收集 IQ 文件，最多 300 个）</span>
+            <span>在服务端浏览目录：点目录进入、点文件加入；可「✓ 选择当前目录」或「＋整目录」批量加入（最多 300 个）</span>
           </button>
         </div>
         <div class="run-upload-list" id="runUploadList"></div>
@@ -2095,7 +2221,10 @@ def render() -> str:
           <div class="run-shortcuts" id="runShortcuts"></div>
           <div class="run-browser-head">
             <code id="runCrumb">—</code>
-            <button class="btn" id="runUp" type="button">↑ 上级</button>
+            <div class="run-bh-actions">
+              <button class="btn" id="runAddDir" type="button" disabled>✓ 选择当前目录</button>
+              <button class="btn" id="runUp" type="button">↑ 上级</button>
+            </div>
           </div>
           <div class="run-browser" id="runBrowser"><div class="run-hint" style="padding:10px">正在读取目录…</div></div>
           <div class="run-picked" id="runPicked"></div>
@@ -2111,7 +2240,7 @@ def render() -> str:
           <label>检测阈值（多信号）<input id="runThr" type="number" step="0.05" min="0.05" max="0.95" value="0.3"></label>
           <label>采样率 fs（Hz，可选）<input id="runFs" type="number" placeholder="默认读取文件内 fs_hz"></label>
           <label>中心频率 fc（Hz，可选）<input id="runFc" type="number" placeholder="默认读取文件内 fc_hz / 留空"></label>
-          <label>最多文件数<input id="runMax" type="number" min="1" max="300" value="100"></label>
+          <label>最多文件数（服务端上限 300）<input id="runMax" type="number" min="1" max="300" value="100"></label>
           <label class="chk"><input id="runDetector" type="checkbox" checked> 多信号启用学习式检测器（不可用 / 失败时回退能量分割）</label>
           <label class="chk"><input id="runTruth" type="checkbox" checked> 自动推断真值（MenSAD 索引 / 路径约定；仅用于统计命中与误报，不参与识别）</label>
         </div>

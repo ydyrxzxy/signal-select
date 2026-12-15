@@ -1,4 +1,4 @@
-"""本机分析服务测试：目录浏览、真值推断、路径展开、HTTP 端到端、交付页含「自选数据」视图。
+"""本机分析服务测试：目录浏览、真值推断、路径展开、系统文件夹选择、HTTP 端到端、交付页「自选数据」视图。
 
 数据无关：只用 tmp_path 合成文件与噪声 IQ；CI（无 torch / 无 MenSAD 数据）可运行。
 """
@@ -12,6 +12,7 @@ from pathlib import Path
 
 import numpy as np
 
+from newsig import __version__ as NEWSIG_VERSION
 from newsig import serve
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -138,4 +139,61 @@ def test_page_has_run_view(tmp_path):
     assert 'data-view="run"' in html
     assert "function initRun" in html and "function runStart" in html
     assert "/api/analyze_upload" in html and "/api/analyze" in html
-    assert "v0.2.9" in html
+    # 目录选择 / 离线引导 / 自动重连（v0.2.10 回归防线）
+    assert 'id="runPickDirBtn"' in html and 'id="runAddDir"' in html and 'id="runOffline"' in html
+    assert 'id="runRecheck"' in html and 'id="runCopyCmd"' in html
+    assert "/api/pickdir" in html
+    assert "function runPickDir" in html and "function runReconnect" in html
+    assert "每 2 秒自动重连" in html and "启动交付工作台.bat" in html
+    assert f"v{NEWSIG_VERSION}" in html
+
+
+def test_pickdir_endpoint(monkeypatch, tmp_path):
+    """GET /api/pickdir：选目录 → path；取消 → cancelled；tkinter 失败 → error（页面回退内嵌浏览）。"""
+    httpd = serve.make_server("127.0.0.1", 0)
+    port = httpd.server_address[1]
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{port}"
+
+    def _get():
+        with urllib.request.urlopen(base + "/api/pickdir", timeout=20) as r:
+            return json.loads(r.read().decode("utf-8"))
+
+    try:
+        monkeypatch.setattr(serve, "_ask_directory", lambda initial=None: str(tmp_path))
+        picked = _get()
+        assert picked == {"path": str(tmp_path), "cancelled": False}
+
+        monkeypatch.setattr(serve, "_ask_directory", lambda initial=None: "")
+        assert _get() == {"path": "", "cancelled": True}
+
+        def _boom(initial=None):
+            raise RuntimeError("tkinter 不可用")
+
+        monkeypatch.setattr(serve, "_ask_directory", _boom)
+        err = _get()
+        assert err["path"] == "" and "tkinter 不可用" in err["error"]
+        assert "RuntimeError" in err["error"]
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+
+
+def test_launcher_bat_and_offline_guide():
+    """启动批处理存在且可定位解释器；交付页离线引导给出命令 / 批处理 / 复制 / 重连入口。"""
+    bat = ROOT / "启动交付工作台.bat"
+    assert bat.is_file(), "应提供 启动交付工作台.bat 一键启动脚本"
+    text = bat.read_text(encoding="utf-8")
+    assert "serve --open" in text and "chcp 65001" in text
+    assert ".venv" in text and "MenSAD" in text and "%~dp0" in text
+    assert "pause" in text
+
+    from newsig.scripts import build_delivery_page
+
+    html = build_delivery_page.render()
+    assert "本机分析服务未连接" in html
+    assert "python -m newsig serve --open" in html
+    assert "启动交付工作台.bat" in html
+    assert "打开实时工作台" in html
+    assert "runOfflineBrowserHtml" in html
+    assert "runScheduleReconnect" in html

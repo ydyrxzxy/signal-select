@@ -12,6 +12,7 @@
     GET  /                     交付结果页（docs/交付结果页.html）
     GET  /api/health           服务状态、版本、artifact 可用性
     GET  /api/ls?path=<dir>    浏览本机目录（目录 + 支持的 IQ 文件 + 快捷入口）
+    GET  /api/pickdir?initial=<dir>  在用户桌面弹出系统文件夹选择框（tkinter），返回所选目录
     POST /api/analyze          JSON {paths:[...], fs_hz, fc_hz, mode, thr, use_detector, max_files}
     POST /api/analyze_upload   ?name=file.npy&fs_hz=...&fc_hz=...&mode=...  请求体为文件字节
 
@@ -27,6 +28,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -205,6 +209,69 @@ def shortcuts() -> list[dict]:
         ("用户目录", Path.home()),
     ]
     return [{"label": label, "path": str(p)} for label, p in cands if p.exists()]
+
+
+def _ask_directory(initial: str | None = None) -> str:
+    """在用户桌面弹出系统文件夹选择框（独立 tkinter 子进程），返回所选目录；取消返回 ''。
+
+    HTTP 处理线程里不能直接跑 Tk 主循环（Tk 非线程安全），所以用子进程；子进程独立主线程、
+    自建隐藏 root 并置顶，通过 ``PYTHONIOENCODING=utf-8`` 回传 UTF-8 路径以兼容中文目录。
+    """
+    start = (initial or "").strip()
+    try:
+        ok = bool(start) and Path(start).expanduser().is_dir()
+    except OSError:
+        ok = False
+    if not ok:
+        start = str(MENSAD_DEV) if MENSAD_DEV.exists() else str(Path.home())
+    script = (
+        "import sys\n"
+        "try:\n"
+        "    import tkinter as tk\n"
+        "    from tkinter import filedialog\n"
+        "except Exception as exc:\n"
+        "    print('ERR:tkinter 不可用: ' + str(exc)); sys.exit(3)\n"
+        "root = tk.Tk(); root.withdraw()\n"
+        "try:\n"
+        "    root.attributes('-topmost', True)\n"
+        "except Exception:\n"
+        "    pass\n"
+        "root.update()\n"
+        "kw = {'title': '选择数据目录（IQ 文件所在目录）', 'mustexist': True}\n"
+        "init = (sys.argv[1] if len(sys.argv) > 1 else '').strip()\n"
+        "if init:\n"
+        "    kw['initialdir'] = init\n"
+        "p = filedialog.askdirectory(**kw)\n"
+        "print(p or '')\n"
+        "try:\n"
+        "    root.destroy()\n"
+        "except Exception:\n"
+        "    pass\n"
+    )
+    env = dict(os.environ)
+    env["PYTHONIOENCODING"] = "utf-8"
+    try:
+        r = subprocess.run(
+            [sys.executable, "-c", script, start],
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            timeout=300, env=env,
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise TimeoutError("等待选择目录超时（300 秒）") from exc
+    lines = [ln.strip() for ln in (r.stdout or "").splitlines() if ln.strip()]
+    if r.returncode != 0 or (lines and lines[0].startswith("ERR:")):
+        msg = lines[-1] if lines else (r.stderr or "tkinter 不可用").strip()
+        raise RuntimeError(msg.replace("ERR:", ""))
+    return lines[-1] if lines else ""
+
+
+def pick_directory(initial: str | None = None) -> dict:
+    """打开系统文件夹选择框；返回 {'path': 路径, 'cancelled': bool} 或 {'error': ...}。"""
+    try:
+        path = _ask_directory(initial)
+    except Exception as exc:  # noqa: BLE001 - 目录选择失败不影响其它 API；页面回退到内嵌浏览
+        return {"error": f"{type(exc).__name__}: {exc}", "path": ""}
+    return {"path": path or "", "cancelled": not path}
 
 
 def count_supported(base: Path, *, cap: int = 2000) -> tuple[int, bool]:
@@ -505,6 +572,9 @@ class Handler(BaseHTTPRequestHandler):
             elif u.path == "/api/ls":
                 q = parse_qs(u.query)
                 self._json(dir_listing((q.get("path") or [None])[0]))
+            elif u.path == "/api/pickdir":
+                q = parse_qs(u.query)
+                self._json(pick_directory((q.get("initial") or [None])[0]))
             elif u.path == "/favicon.ico":
                 self._send_bytes(b"", "image/x-icon", 204)
             else:
@@ -585,7 +655,8 @@ def serve(host: str = "127.0.0.1", port: int = 8765, *, open_browser: bool = Fal
     url = f"http://{actual_host}:{actual_port}/"
     print(f"newsig 本机分析服务：{url}")
     print("  · 交付工作台 → 左侧「自选数据」：上传文件 / 浏览本机目录 → 实时推理 → 导出 CSV/JSON")
-    print("  · API：/api/health  /api/ls  /api/analyze  /api/analyze_upload")
+    print("  · 也可直接双击项目目录的「启动交付工作台.bat」启动（自动打开浏览器）")
+    print("  · API：/api/health  /api/ls  /api/pickdir  /api/analyze  /api/analyze_upload")
     print("  · Ctrl+C 停止")
     if open_browser:
         try:
