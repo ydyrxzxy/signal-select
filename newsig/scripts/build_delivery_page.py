@@ -21,19 +21,6 @@ REPORTS = ROOT / "reports"
 DOCS = ROOT / "docs"
 TESTS = ROOT / "tests"
 
-# ---- 对照数据：来自 reports/对比_MenSAD_vs_newsig.md（MenSAD HEAD aa32b64）----
-MENSAD = {
-    "dev_hv": (117, 120),
-    "dev_entel": (80, 80),
-    "dev_starlink": (37, 40),
-    "dev_fa": (3, 300),
-    "dev_by_snr": [(27, 30), (30, 30), (30, 30), (30, 30)],
-    "unseen": (96, 96),
-    "java_val": (45, 103),
-    "java_test": (59, 122),
-    "commit": "aa32b64",
-}
-
 FAMILY_ZH = {
     "entel_fm": "Entel DX544 25 kHz FM（高价值）",
     "starlink": "Starlink 卫星下行（高价值）",
@@ -143,26 +130,6 @@ def bars(rows: list[tuple], *, fill_cls: str = "good") -> str:
     return '<div class="bars">' + "".join(out) + "</div>"
 
 
-def compare_bars(rows: list[tuple]) -> str:
-    """rows: [(label, m_text, m_frac, n_text, n_frac), ...]"""
-    out = []
-    for label, m_text, m_frac, n_text, n_frac in rows:
-        mw = max(0.0, min(1.0, float(m_frac))) * 100
-        nw = max(0.0, min(1.0, float(n_frac))) * 100
-        out.append(
-            f'<div class="cmp-row"><div class="cmp-label">{esc(label)}</div>'
-            f'<div class="cmp-tracks">'
-            f'<div class="cmp-line"><span class="cmp-tag">MenSAD</span>'
-            f'<div class="bar-track"><div class="bar-fill alt" style="width:{mw:.1f}%"></div></div>'
-            f'<span class="cmp-val">{esc(m_text)}</span></div>'
-            f'<div class="cmp-line"><span class="cmp-tag brand">newsig</span>'
-            f'<div class="bar-track"><div class="bar-fill good" style="width:{nw:.1f}%"></div></div>'
-            f'<span class="cmp-val">{esc(n_text)}</span></div>'
-            f'</div></div>'
-        )
-    return '<div class="cmp">' + "".join(out) + "</div>"
-
-
 def table(headers: list[str], rows: list[list[str]], *, num_cols: set[int] | None = None,
           cls: str = "") -> str:
     num_cols = num_cols or set()
@@ -249,16 +216,15 @@ ICONS = {
 
 # (view_id, 侧栏标题, 顶栏副标题, 分组, 图标)
 VIEW_SPEC = [
+    ("run", "自选数据", "上传文件或选择本机目录 · 本机服务实时推理 · 导出结果", "工作台", "upload"),
     ("overview", "总览", "交付结论、口径与数据集", "工作台", "grid"),
     ("wb", "推理演示", "选一条评测样本 · 逐步运行分析流水线", "工作台", "play"),
     ("explorer", "结果浏览器", "516 条开发集逐条结果 · 筛选、搜索与决策详情", "工作台", "table"),
-    ("run", "自选数据", "上传文件或选择本机目录 · 本机服务实时推理 · 导出结果", "工作台", "upload"),
     ("dev", "高价值信号识别", "MenSAD 开发集 516 条 · 20 ms 单信号 · 4 档 SNR", "评测结果", "target"),
     ("java", "外部验证", "Java-Starlink 1.333 ms 短块 · validation 103 / test 122 · 未参与调参", "评测结果", "globe"),
-    ("compare", "对比 MenSAD", "同数据同口径 · 2026-12-14 对比评测", "评测结果", "scale"),
     ("detector", "多信号检测器", "CenterNet-lite · 192×96 矩形谱图 · 1600 / 400 / 400", "评测结果", "wave"),
     ("more", "开集 · 消融 · 神经路径", "合成开集新种子 / 特征组消融 / DualPathNet / 工程化", "能力与演进", "layers"),
-        ("history", "版本演进", "v0.2.4 → v0.2.10 的关键改动与效果", "能力与演进", "clock"),
+    ("history", "版本演进", "v0.2.4 → v0.2.11 的关键改动与效果", "能力与演进", "clock"),
     ("arch", "算法架构", "处理流程、设计原则与模块地图", "能力与演进", "nodes"),
     ("limits", "边界与后续", "诚实披露当前能力边界与下一步", "能力与演进", "shield"),
     ("repro", "复现与报告", "复现命令与 reports/ 报告索引", "收尾", "terminal"),
@@ -957,7 +923,9 @@ APP_JS = r"""(function(){
     if(doRun) runWB();
   }
   function runWB(){
-    if(wbBusy || !wbSel) return;
+    if(wbBusy) return;
+    var st0=document.getElementById('wbStatus');
+    if(!wbSel){ if(st0) st0.textContent='请先从左侧选择一条样本'; return; }
     wbBusy=true; var r=wbSel;
     var btn=document.getElementById('wbRun'); if(btn) btn.disabled=true;
     var st=document.getElementById('wbStatus'); if(st) st.textContent='推理中…';
@@ -1001,9 +969,6 @@ APP_JS = r"""(function(){
     });
     document.getElementById('wbRun').addEventListener('click',runWB);
     renderWBList();
-    var starts=ROWS.filter(function(r){ return r.tl==='high_value' && r.hv; });
-    var first=starts.filter(function(r){ return r.t==='starlink'; })[0]||starts[0]||ROWS[0];
-    if(first){ selectWB(first,false); setTimeout(function(){ if(!wbBusy) runWB(); }, 220); }
   }
 
   /* ---------------- 结果浏览器 ---------------- */
@@ -1437,7 +1402,7 @@ APP_JS = r"""(function(){
   var items=[].slice.call(document.querySelectorAll('.sb-item'));
   var viewEls=[].slice.call(document.querySelectorAll('.view'));
   function show(id){
-    if(!VIEWS[id]) id='overview';
+    if(!VIEWS[id]) id='run';
     viewEls.forEach(function(v){ v.classList.toggle('active', v.id===id); });
     items.forEach(function(a){ a.classList.toggle('active', a.getAttribute('data-view')===id); });
     var meta=VIEWS[id]||{t:id,d:''};
@@ -1452,13 +1417,14 @@ APP_JS = r"""(function(){
     if(id==='explorer') initExplorer();
     if(id==='run') initRun();
   }
-  function current(){ var h=(location.hash||'').replace(/^#\/?/,''); return VIEWS[h]?h:'overview'; }
+  function current(){ var h=(location.hash||'').replace(/^#\/?/,''); return VIEWS[h]?h:'run'; }
   items.forEach(function(a){ a.addEventListener('click',function(e){ e.preventDefault(); show(a.getAttribute('data-view')); }); });
   document.addEventListener('click',function(e){
     var a=e.target.closest? e.target.closest('.hero-links a'):null;
     if(a){ var id=(a.getAttribute('href')||'').slice(1); if(VIEWS[id]){ e.preventDefault(); show(id); } }
   });
   window.addEventListener('hashchange',function(){ show(current()); });
+  runHealth();  // 任意落地视图都探测本机服务，保证状态栏/侧栏状态一致
   show(current());
 })();
 """
@@ -1531,8 +1497,6 @@ def render() -> str:
         <div class="note"><div class="n-title">跨生成器短块：明显改善但仍受驻留限制</div>
         Java-Starlink 1.333 ms 短块：validation <b>46/103 = 44.7%</b>、test <b>63/122 = 51.6%</b>；
         +8 dB 全中，0 dB 分别为 24/26 与 39/44；−8 / −16 dB 全部无命中（短驻留可检测性边界）。</div>
-        <div class="note good"><div class="n-title">开发集与 Java 数据均略超 MenSAD</div>
-        开发集 98.3% vs 97.5%，误报 0.33% vs 1.00%；Java validation 44.7% vs 43.7%，test 51.6% vs 48.4%。</div>
         <div class="note warn"><div class="n-title">声明：开发集数字不是认证结论</div>
         开发集已用于调参（v3.1 §11.1 允许）；认证级结论需独立 validation、真实录制数据与更大样本量，
         把置信下界顶到 98% 以上。</div>
@@ -1722,59 +1686,6 @@ def render() -> str:
       validation / test 均未参与调参，保持一次性评测口径。</div>
     """
 
-    # ---------- 4. 对比 MenSAD ----------
-    m = MENSAD
-    cmp_rows = [
-        ["开发集 420 · 高价值精确命中", f'{m["dev_hv"][0]}/{m["dev_hv"][1]} = {pct(m["dev_hv"][0] / m["dev_hv"][1])}',
-         f'{hv["hit_exact"]}/{hv["n"]} = {pct(hv["hit_exact_rate"])}', badge("newsig 略优", "good")],
-        ["开发集 420 · 普通误报", f'{m["dev_fa"][0]}/{m["dev_fa"][1]} = {pct(m["dev_fa"][0] / m["dev_fa"][1])}',
-         f'{fa["false_accept"]}/{fa["n"]} = {pct(fa["false_accept_rate"])}', badge("newsig 略优", "good")],
-        ["开发集 420 · entel_fm", f'{m["dev_entel"][0]}/{m["dev_entel"][1]}', "78/80", badge("MenSAD 略优", "neutral")],
-        ["开发集 420 · starlink", f'{m["dev_starlink"][0]}/{m["dev_starlink"][1]}', "40/40", badge("newsig 略优", "good")],
-        ["仅开集 96 · 未见拒识", f'{m["unseen"][0]}/{m["unseen"][1]} = 100%', "96/96 = 100%", badge("持平", "neutral")],
-        ["Java validation 103", f'{m["java_val"][0]}/{m["java_val"][1]} = {pct(m["java_val"][0] / m["java_val"][1])}',
-         f'{jv["hit_exact"]}/{jv["n"]} = {pct(jv["hit_exact_rate"])}', badge("newsig 略优", "good")],
-        ["Java test 122", f'{m["java_test"][0]}/{m["java_test"][1]} = {pct(m["java_test"][0] / m["java_test"][1])}',
-         f'{jt["hit_exact"]}/{jt["n"]} = {pct(jt["hit_exact_rate"])}', badge("newsig 略优", "good")],
-    ]
-    cmp_bars_rows = [
-        ("开发集 高价值识别", f'{pct(m["dev_hv"][0] / m["dev_hv"][1])}', m["dev_hv"][0] / m["dev_hv"][1],
-         pct(hv["hit_exact_rate"]), hv["hit_exact"] / hv["n"]),
-        ("开发集 普通误报率", pct(m["dev_fa"][0] / m["dev_fa"][1]), m["dev_fa"][0] / m["dev_fa"][1],
-         pct(fa["false_accept_rate"]), fa["false_accept"] / fa["n"]),
-        ("Java validation 命中", pct(m["java_val"][0] / m["java_val"][1]), m["java_val"][0] / m["java_val"][1],
-         pct(jv["hit_exact_rate"]), jv["hit_exact"] / jv["n"]),
-        ("Java test 命中", pct(m["java_test"][0] / m["java_test"][1]), m["java_test"][0] / m["java_test"][1],
-         pct(jt["hit_exact_rate"]), jt["hit_exact"] / jt["n"]),
-    ]
-
-    compare_body = f"""
-    <div class="card">
-      <h3>同数据同口径对比（MenSAD HEAD {esc(m["commit"])} vs newsig v{esc(ver)}）</h3>
-      {table(["数据集 · 指标", "MenSAD", "newsig", "结论"], cmp_rows)}
-      <div class="hint">MenSAD 结果取自其 <code>eval_dataset.py</code> / <code>eval_java.py</code> 的既有输出；
-      对比明细见 <code>reports/对比_MenSAD_vs_newsig.md</code>。</div>
-    </div>
-    <div class="split">
-      <div class="card">
-        <h3>关键指标对比</h3>
-        {compare_bars(cmp_bars_rows)}
-      </div>
-      <div class="card">
-        <h3>差异解读</h3>
-        <div class="note good"><div class="n-title">开发集：newsig 更准、更少误报</div>
-        高价值 118 vs 117（Entel 略低 2 条、Starlink 高 3 条），误报 1 vs 3（0.33% vs 1.00%），
-        且平均更快（38.1 s / 12 进程 vs 659.3 s 单进程）。</div>
-        <div class="note good"><div class="n-title">Java 短块：首次两项均反超</div>
-        validation 46 vs 45、test 63 vs 59；v0.2.5 时 newsig 在短块上还是 0 命中，
-        v0.2.6 的短驻留多谐波备选救援是主要贡献（命中中 12/46 与 18/63 来自 alt 救援）。</div>
-        <div class="note warn"><div class="n-title">两者定位不同</div>
-        MenSAD 偏「已知族模板匹配 + 规则」，20 ms/已知族上很强；newsig 是「特征 + 学习 + 开集 + 一致性证据」，
-        多出：未见类拒识、每结论可审计证据、不确定度/共形、在线 ACI 漂移闭环、多信号检测与跟踪。</div>
-      </div>
-    </div>
-    """
-
     # ---------- 5. 检测器 ----------
     def sweep_series(d: dict) -> tuple[list[float], list[float]]:
         sw = d.get("sweep") or {}
@@ -1918,7 +1829,7 @@ def render() -> str:
          [(118, 120), (34, 103), (45, 122)]),
         ("v0.2.6", "48bf665", "短驻留多谐波备选救援",
          "保持默认最优 lag 选择不变；额外输出 k≥2 多谐波备选候选，主候选单谐波且备选合理时取大 sig1。"
-         "Java 短块 validation/test 首次大幅提升，并反超 MenSAD。",
+         "Java 短块 validation/test 首次大幅提升（validation 34→46、test 45→63）。",
          [(118, 120), (46, 103), (63, 122)]),
         ("v0.2.7", "5332d7c", "检测器扩数据重训试跑（未升）",
          "检测数据扩到 1600/400、重训 200/400 epoch，mAP 未升（0.1296 / 0.1232）；"
@@ -1935,6 +1846,10 @@ def render() -> str:
         ("v0.2.10", "c174ff8", "自选数据：系统文件夹选择 + 离线引导 + 自动重连",
          "「选择数据目录…」调用本机 tkinter 文件夹框直接选文件夹；离线态给出启动命令 / 批处理 / 复制 / 重新检测，"
          "每 2 秒自动重连并恢复目录浏览；修复离线时浏览区卡在「正在读取目录…」；新增 启动交付工作台.bat。",
+         [(118, 120), (46, 103), (63, 122)]),
+        ("v0.2.11", "pending", "数据优先：默认进入自选数据空态 · 移除对比视图",
+         "打开软件默认落在「自选数据」空态：选择/上传数据并点「开始分析」才出结果；「推理演示」改为先选样本再手动运行；"
+         "移除原「对比」视图及相关对比表述（仅保留数据来源说明）；侧栏底部改为中性运行信息。",
          [(118, 120), (46, 103), (63, 122)]),
     ]
     tl_items = []
@@ -1956,11 +1871,11 @@ def render() -> str:
 
     trend = line_chart(
         [
-            ("开发集 高价值识别率", [104 / 120, 118 / 120, 118 / 120, 118 / 120, 118 / 120, 118 / 120, 118 / 120], "#16a34a"),
-            ("Java validation", [34 / 103, 34 / 103, 46 / 103, 46 / 103, 46 / 103, 46 / 103, 46 / 103], "#2563eb"),
-            ("Java test", [45 / 122, 45 / 122, 63 / 122, 63 / 122, 63 / 122, 63 / 122, 63 / 122], "#f59e0b"),
+            ("开发集 高价值识别率", [104 / 120, 118 / 120, 118 / 120, 118 / 120, 118 / 120, 118 / 120, 118 / 120, 118 / 120], "#16a34a"),
+            ("Java validation", [34 / 103, 34 / 103, 46 / 103, 46 / 103, 46 / 103, 46 / 103, 46 / 103, 46 / 103], "#2563eb"),
+            ("Java test", [45 / 122, 45 / 122, 63 / 122, 63 / 122, 63 / 122, 63 / 122, 63 / 122, 63 / 122], "#f59e0b"),
         ],
-        ["v0.2.4", "v0.2.5", "v0.2.6", "v0.2.7", "v0.2.8", "v0.2.9", "v0.2.10"], 1.0, y_ticks=4, y_fmt="{:.0%}",
+        ["v0.2.4", "v0.2.5", "v0.2.6", "v0.2.7", "v0.2.8", "v0.2.9", "v0.2.10", "v0.2.11"], 1.0, y_ticks=4, y_fmt="{:.0%}",
     )
 
     history_body = f"""
@@ -1987,7 +1902,7 @@ def render() -> str:
     <div class="card">
       <h3>版本时间线</h3>
       <div class="tl">{''.join(tl_items)}</div>
-<div class="hint">最近提交：<code>c174ff8</code> 自选数据：系统文件夹选择 + 离线引导 + 自动重连（v0.2.10）。</div>
+<div class="hint">最近提交：<code>pending</code> 数据优先：默认进入自选数据空态 · 移除对比视图（v0.2.11）。</div>
     </div>
     """
 
@@ -2075,7 +1990,7 @@ def render() -> str:
     <div class="grid g2">{limit_cards}</div>
     <div class="note"><div class="n-title">一句话总结</div>
     当前版本在 MenSAD 开发集上达到 <b>98.3%</b> 高价值识别率 / <b>0.33%</b> 误报 / <b>100%</b> 未见拒识，
-    跨生成器短块可到 <b>44.7%–51.6%</b>（均略超 MenSAD），并补齐了开集拒识、证据审计、共形不确定度、
+    跨生成器短块可到 <b>44.7%–51.6%</b>，并补齐了开集拒识、证据审计、共形不确定度、
     在线 ACI、多信号检测与跟踪、ONNX 导出与 CI 等工程能力。距离「认证级 98%」还差：
     更大的独立验证集、真实录制数据、0 dB 边界样本与短驻留场景的持续扩训。</div>
     """
@@ -2103,7 +2018,6 @@ def render() -> str:
         <a href="#explorer">▦ 结果浏览器</a>
         <a href="#dev">◎ 高价值识别</a>
         <a href="#java">◈ 外部验证</a>
-        <a href="#compare">⚖ 对比 MenSAD</a>
       </div>
     </div>
     """
@@ -2298,7 +2212,6 @@ def render() -> str:
           <h4>报告索引（reports/）</h4>
           <div class="kv"><span class="k">开发集</span><span><code>dev_v030.json / .md</code>（v0.2.4 起 6 轮历史同目录）</span></div>
           <div class="kv"><span class="k">外部验证</span><span><code>java_validation_v030.*</code> · <code>java_test_v030.*</code></span></div>
-          <div class="kv"><span class="k">对比</span><span><code>对比_MenSAD_vs_newsig.md</code></span></div>
           <div class="kv"><span class="k">检测器</span><span><code>detector_v1.*</code>（val）· <code>detector_v1_test.*</code>（test）</span></div>
           <div class="kv"><span class="k">其他</span><span><code>synthetic_eval.*</code> · <code>ablation_v2.*</code> · <code>dualpath_eval.*</code></span></div>
           <div class="kv"><span class="k">设计文档</span><span><code>README.md</code> · <code>docs/实施方案_v2.md</code></span></div>
@@ -2336,17 +2249,17 @@ def render() -> str:
   <aside class="sidebar">
     {_sidebar()}
     <div class="sb-foot">
-      <div class="sb-kpi"><span>开发集高价值识别率</span><b>98.3%</b></div>
-      <div class="sb-kpi"><span>普通误报率</span><b>0.33%</b></div>
-      <div class="sb-kpi"><span>未见类拒识率</span><b>100%</b></div>
+      <div class="sb-kpi"><span>评测样本</span><b>516 条</b></div>
       <div class="sb-kpi"><span>单元测试</span><b>{n_tests} 项</b></div>
+      <div class="sb-kpi"><span>本机服务</span><b>自动检测</b></div>
+      <div class="sb-kpi"><span>版本</span><b>v{esc(ver)}</b></div>
     </div>
   </aside>
   <div class="workarea">
     <div class="topbar">
       <div>
-        <div class="tb-path"><span>newsig</span><span>/</span><b id="crumbNow">总览</b></div>
-        <h1><span id="viewTitle">总览</span><span class="view-desc" id="viewDesc">交付结论、口径与数据集</span></h1>
+        <div class="tb-path"><span>newsig</span><span>/</span><b id="crumbNow">自选数据</b></div>
+        <h1><span id="viewTitle">自选数据</span><span class="view-desc" id="viewDesc">上传文件或选择本机目录 · 本机服务实时推理 · 导出结果</span></h1>
       </div>
       <div class="topbar-right">
         <button class="btn" type="button" onclick="location.hash='run'">⇪ 自选数据</button>
@@ -2361,7 +2274,6 @@ def render() -> str:
       {view("run", run_body)}
       {view("dev", dev_body)}
       {view("java", java_body)}
-      {view("compare", compare_body)}
       {view("detector", detector_body)}
       {view("more", more_body)}
       {view("history", history_body)}

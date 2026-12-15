@@ -197,3 +197,26 @@ def test_launcher_bat_and_offline_guide():
     assert "打开实时工作台" in html
     assert "runOfflineBrowserHtml" in html
     assert "runScheduleReconnect" in html
+
+
+def test_page_data_first_and_no_compare():
+    """数据优先与视图收敛（v0.2.11 回归防线）：默认落在自选数据空态、无「对比 MenSAD」、推理演示不自动运行。"""
+    from newsig.scripts import build_delivery_page
+
+    html = build_delivery_page.render()
+    # 1) 移除「对比 MenSAD」视图与对比表述（仅保留数据来源说明）
+    assert "对比 MenSAD" not in html
+    assert 'href="#compare"' not in html and 'id="compare"' not in html and 'data-view="compare"' not in html
+    assert "对比_MenSAD_vs_newsig" not in html
+    assert "均略超 MenSAD" not in html and "反超 MenSAD" not in html
+    # 2) 默认落地「自选数据」空态：无 hash 时进入 run；侧栏把自选数据排在总览之前
+    assert "return VIEWS[h]?h:'run'" in html
+    assert "return VIEWS[h]?h:'overview'" not in html
+    assert 'id="crumbNow">自选数据' in html
+    assert html.index('data-view="run"') < html.index('data-view="overview"')
+    # 3) 推理演示不自动选样本 / 自动运行；未选样本点运行时提示先选样本
+    assert "if(!wbBusy) runWB(); }, 220" not in html
+    assert "请先从左侧选择一条样本" in html
+    # 4) 侧栏底部不再常驻预置评测 KPI（结果只在用户操作后出现）
+    assert "开发集高价值识别率" not in html
+    assert "本机服务" in html and "自动检测" in html
