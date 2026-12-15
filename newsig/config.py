@@ -2,10 +2,19 @@
 from __future__ import annotations
 
 import os
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+
+def _base_root() -> Path:
+    """仓库根目录；PyInstaller 冻结打包后指向解包目录（sys._MEIPASS）。"""
+    if getattr(sys, "frozen", False):
+        return Path(getattr(sys, "_MEIPASS", Path(sys.executable).resolve().parent))
+    return Path(__file__).resolve().parents[1]
+
+
+ROOT = _base_root()
 ARTIFACTS = Path(os.environ.get("NEWSIG_ARTIFACTS", ROOT / "newsig" / "artifacts"))
 REPORTS = Path(os.environ.get("NEWSIG_REPORTS", ROOT / "reports"))
 

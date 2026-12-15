@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>newsig 工作台 · 自选数据 → 结果</title>
-<meta name="description" content="newsig 开集高价值信号识别与筛选 · 自选数据交付工作台（v0.2.12）">
+<meta name="description" content="newsig 开集高价值信号识别与筛选 · 自选数据交付工作台（v0.2.13）">
 <style>
 :root{
   --bg:#f3f5fa;--surface:#ffffff;--surface-2:#f8fafc;--ink:#0f172a;--muted:#64748b;
@@ -323,6 +323,10 @@ html[data-theme="dark"] .mini-tag.warn{background:#3a2a0a;color:#fcd34d}
 .ex-pager .btn{padding:4px 10px;font-size:12px}
 .ex-pager .btn:disabled{opacity:.45;cursor:default}
 
+/* ================= 桌面版（?app=1）：原生窗口内运行 ================= */
+body.app-mode #runOpenLive{display:none!important}
+body.app-mode #runOffline{display:none!important}
+
 /* ================= 响应式 & 打印 ================= */
 @media (max-width:1080px){
   .wb-layout{grid-template-columns:1fr}
@@ -490,11 +494,11 @@ html[data-theme="dark"] .mini-tag.warn{background:#3a2a0a;color:#fcd34d}
       <span class="app-mark" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h3l2-6 3 12 3-9 2 3h5"/></svg></span>
       <span class="tb-name">newsig · 新信号筛选算法</span>
       <span class="tb-sub">开集高价值信号识别与筛选 · 自选数据交付工作台</span>
-      <span class="tb-pill">v0.2.12</span>
+      <span class="tb-pill">v0.2.13</span>
     </div>
     <div class="tb-right">
       <span class="tb-chip">数据：本次运行（本机）</span>
-      <span class="tb-chip">单文件 · 可离线</span>
+      <span class="tb-chip" id="chipMode">单文件 · 可离线</span>
       <button class="tb-btn" id="themeBtn" type="button">深色模式</button>
       <button class="tb-btn" type="button" onclick="window.print()">打印 / 导出 PDF</button>
     </div>
@@ -503,9 +507,9 @@ html[data-theme="dark"] .mini-tag.warn{background:#3a2a0a;color:#fcd34d}
     <div class="sb-group">工作台</div><div class="sb-group-items"><a class="sb-item" href="#run" data-view="run"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg><span>自选数据</span></a><a class="sb-item" href="#overview" data-view="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>结果总览</span></a><a class="sb-item" href="#explorer" data-view="explorer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 4v16"/></svg><span>结果明细</span></a><a class="sb-item" href="#wb" data-view="wb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l6 3.5-6 3.5v-7z"/></svg><span>推理演示</span></a></div><div class="sb-group">说明</div><div class="sb-group-items"><a class="sb-item" href="#doc" data-view="doc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M6.8 7.2l3.6 9M17.2 7.2l-3.6 9M7 6h10"/></svg><span>算法说明</span></a></div>
     <div class="sb-foot">
       <div class="sb-kpi"><span>评测样本</span><b>不预置</b></div>
-      <div class="sb-kpi"><span>单元测试</span><b>55 项</b></div>
+      <div class="sb-kpi"><span>单元测试</span><b>61 项</b></div>
       <div class="sb-kpi"><span>本机服务</span><b id="sbSvc">检测中…</b></div>
-      <div class="sb-kpi"><span>版本</span><b>v0.2.12</b></div>
+      <div class="sb-kpi"><span>版本</span><b>v0.2.13</b></div>
       <div class="sb-kpi"><span>结果来源</span><b>本次运行</b></div>
     </div>
   </aside>
@@ -758,12 +762,12 @@ html[data-theme="dark"] .mini-tag.warn{background:#3a2a0a;color:#fcd34d}
     </main>
     <div class="statusbar">
       <span><span class="sb-dot" id="sbDot"></span><span id="sbReady">就绪</span></span>
-      <span>离线查看 · 0 外网请求</span>
+      <span id="sbNet">离线查看 · 0 外网请求</span>
       <span id="svcStatus">本机服务：检测中…</span>
       <span id="runStat">尚未运行</span>
       <span class="sp"></span>
-      <span>newsig v0.2.12</span>
-      <span>生成于 2026-12-15 19:39</span>
+      <span>newsig v0.2.13</span>
+      <span>生成于 2026-12-15 19:46</span>
     </div>
   </div>
 </div>
@@ -773,6 +777,12 @@ html[data-theme="dark"] .mini-tag.warn{background:#3a2a0a;color:#fcd34d}
   function applyTheme(t){ root.setAttribute('data-theme',t); var b=document.getElementById('themeBtn'); if(b){ b.textContent = t==='dark' ? '浅色模式' : '深色模式'; } }
   var saved=null; try{ saved=localStorage.getItem('newsig-theme'); }catch(e){}
   applyTheme(saved||'light');
+  var IS_APP=/[?&]app=1(?:&|$)/.test(location.search);
+  if(IS_APP){
+    try{ document.body.classList.add('app-mode'); }catch(e){}
+    var _chipMode=document.getElementById('chipMode'); if(_chipMode) _chipMode.textContent='桌面版 · 本机离线';
+    var _sbNet=document.getElementById('sbNet'); if(_sbNet) _sbNet.textContent='本地桌面应用 · 0 外网请求';
+  }
   var themeBtn=document.getElementById('themeBtn');
   if(themeBtn){ themeBtn.addEventListener('click',function(){ var t=root.getAttribute('data-theme')==='dark'?'light':'dark'; applyTheme(t); try{ localStorage.setItem('newsig-theme',t); }catch(e){} }); }
 
@@ -1257,6 +1267,7 @@ html[data-theme="dark"] .mini-tag.warn{background:#3a2a0a;color:#fcd34d}
     el.innerHTML=RUN.errors.map(function(x){ return '<div>⚠ '+esc(x)+'</div>'; }).join('');
   }
   function runOfflineBrowserHtml(){
+    if(IS_APP) return '<div class="run-offline"><b>本机服务未响应</b><br>请关闭本窗口后重新打开桌面应用；已选择的数据不受影响。</div>';
     return '<div class="run-offline"><b>本机分析服务未连接</b><br>请在上方点「重新检测服务」，或运行 <code>python -m newsig serve --open</code> / 双击 <code>启动交付工作台.bat</code>；连接后这里会自动加载目录。</div>';
   }
   function updateRunOfflineUI(){
@@ -1288,7 +1299,7 @@ html[data-theme="dark"] .mini-tag.warn{background:#3a2a0a;color:#fcd34d}
       if(wasOffline && runDirState==='offline'){ runDirState='loading'; runLoadDir(runWantDir); }
     }).catch(function(){
       runOnline=false;
-      if(box){ box.className='run-svc off'; box.innerHTML='<span>●</span> 未连接本机分析服务：请运行 <code>python -m newsig serve --open</code>（或双击 <code>启动交付工作台.bat</code>）；本页每 2 秒自动重连，离线查看其它视图不受影响。'; }
+      if(box){ box.className='run-svc off'; box.innerHTML=IS_APP ? '<span>●</span> 本机服务未响应，请关闭后重新打开桌面应用。' : '<span>●</span> 未连接本机分析服务：请运行 <code>python -m newsig serve --open</code>（或双击 <code>启动交付工作台.bat</code>）；本页每 2 秒自动重连，离线查看其它视图不受影响。'; }
       if(sb) sb.textContent='本机服务：未连接';
       if(sbs) sbs.textContent='未连接';
       if(runDirState!=='loaded'){

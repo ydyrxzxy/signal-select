@@ -134,6 +134,13 @@ def cmd_serve(args) -> int:
     return 0
 
 
+def cmd_app(args) -> int:
+    """启动桌面版交付工作台（原生窗口，不打开浏览器）。"""
+    from .app import main as app_main
+
+    return app_main(["--no-gui"] if getattr(args, "no_gui", False) else [])
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m newsig")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -192,6 +199,10 @@ def main(argv: list[str] | None = None) -> int:
     p_s.add_argument("--open", action="store_true", help="启动后自动打开浏览器")
     p_s.add_argument("--no-build", action="store_true", help="不重建交付页，直接服务现有页面")
     p_s.set_defaults(func=cmd_serve)
+
+    p_g = sub.add_parser("app", help="启动桌面版交付工作台（原生窗口，不打开浏览器）")
+    p_g.add_argument("--no-gui", action="store_true", help="只启动内嵌本机服务（调试/自动化用）")
+    p_g.set_defaults(func=cmd_app)
 
     p_a = sub.add_parser("aci", help="在线 ACI 漂移状态查看/反馈更新")
     p_a.add_argument("--state", default=None, help="状态文件（默认 artifacts/aci_state.json）")

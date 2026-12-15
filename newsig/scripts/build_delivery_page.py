@@ -761,6 +761,10 @@ html[data-theme="dark"] .mini-tag.warn{background:#3a2a0a;color:#fcd34d}
 .ex-pager .btn{padding:4px 10px;font-size:12px}
 .ex-pager .btn:disabled{opacity:.45;cursor:default}
 
+/* ================= 桌面版（?app=1）：原生窗口内运行 ================= */
+body.app-mode #runOpenLive{display:none!important}
+body.app-mode #runOffline{display:none!important}
+
 /* ================= 响应式 & 打印 ================= */
 @media (max-width:1080px){
   .wb-layout{grid-template-columns:1fr}
@@ -894,6 +898,12 @@ APP_JS = r"""(function(){
   function applyTheme(t){ root.setAttribute('data-theme',t); var b=document.getElementById('themeBtn'); if(b){ b.textContent = t==='dark' ? '浅色模式' : '深色模式'; } }
   var saved=null; try{ saved=localStorage.getItem('newsig-theme'); }catch(e){}
   applyTheme(saved||'light');
+  var IS_APP=/[?&]app=1(?:&|$)/.test(location.search);
+  if(IS_APP){
+    try{ document.body.classList.add('app-mode'); }catch(e){}
+    var _chipMode=document.getElementById('chipMode'); if(_chipMode) _chipMode.textContent='桌面版 · 本机离线';
+    var _sbNet=document.getElementById('sbNet'); if(_sbNet) _sbNet.textContent='本地桌面应用 · 0 外网请求';
+  }
   var themeBtn=document.getElementById('themeBtn');
   if(themeBtn){ themeBtn.addEventListener('click',function(){ var t=root.getAttribute('data-theme')==='dark'?'light':'dark'; applyTheme(t); try{ localStorage.setItem('newsig-theme',t); }catch(e){} }); }
 
@@ -1378,6 +1388,7 @@ APP_JS = r"""(function(){
     el.innerHTML=RUN.errors.map(function(x){ return '<div>⚠ '+esc(x)+'</div>'; }).join('');
   }
   function runOfflineBrowserHtml(){
+    if(IS_APP) return '<div class="run-offline"><b>本机服务未响应</b><br>请关闭本窗口后重新打开桌面应用；已选择的数据不受影响。</div>';
     return '<div class="run-offline"><b>本机分析服务未连接</b><br>请在上方点「重新检测服务」，或运行 <code>python -m newsig serve --open</code> / 双击 <code>启动交付工作台.bat</code>；连接后这里会自动加载目录。</div>';
   }
   function updateRunOfflineUI(){
@@ -1409,7 +1420,7 @@ APP_JS = r"""(function(){
       if(wasOffline && runDirState==='offline'){ runDirState='loading'; runLoadDir(runWantDir); }
     }).catch(function(){
       runOnline=false;
-      if(box){ box.className='run-svc off'; box.innerHTML='<span>●</span> 未连接本机分析服务：请运行 <code>python -m newsig serve --open</code>（或双击 <code>启动交付工作台.bat</code>）；本页每 2 秒自动重连，离线查看其它视图不受影响。'; }
+      if(box){ box.className='run-svc off'; box.innerHTML=IS_APP ? '<span>●</span> 本机服务未响应，请关闭后重新打开桌面应用。' : '<span>●</span> 未连接本机分析服务：请运行 <code>python -m newsig serve --open</code>（或双击 <code>启动交付工作台.bat</code>）；本页每 2 秒自动重连，离线查看其它视图不受影响。'; }
       if(sb) sb.textContent='本机服务：未连接';
       if(sbs) sbs.textContent='未连接';
       if(runDirState!=='loaded'){
@@ -1784,7 +1795,7 @@ def render() -> str:
     </div>
     <div class="tb-right">
       <span class="tb-chip">数据：本次运行（本机）</span>
-      <span class="tb-chip">单文件 · 可离线</span>
+      <span class="tb-chip" id="chipMode">单文件 · 可离线</span>
       <button class="tb-btn" id="themeBtn" type="button">深色模式</button>
       <button class="tb-btn" type="button" onclick="window.print()">打印 / 导出 PDF</button>
     </div>
@@ -1816,7 +1827,7 @@ def render() -> str:
     </main>
     <div class="statusbar">
       <span><span class="sb-dot" id="sbDot"></span><span id="sbReady">就绪</span></span>
-      <span>离线查看 · 0 外网请求</span>
+      <span id="sbNet">离线查看 · 0 外网请求</span>
       <span id="svcStatus">本机服务：检测中…</span>
       <span id="runStat">尚未运行</span>
       <span class="sp"></span>

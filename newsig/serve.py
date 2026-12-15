@@ -201,22 +201,24 @@ def row_from_result(res: dict, name: str, *, truth_fam: str | None, truth_label:
 # 目录浏览 / 路径展开
 # --------------------------------------------------------------------------- #
 def shortcuts() -> list[dict]:
+    frozen = bool(getattr(sys, "frozen", False))
+    root_label = "程序目录" if frozen else "仓库根目录"
+    root_path = Path(sys.executable).resolve().parent if frozen else ROOT
     cands = [
         ("MenSAD 开发与测试", MENSAD_DEV),
         ("MenSAD 仅开集测试", MENSAD_UNSEEN),
-        ("仓库根目录", ROOT),
+        (root_label, root_path),
         ("桌面", Path.home() / "Desktop"),
         ("用户目录", Path.home()),
     ]
     return [{"label": label, "path": str(p)} for label, p in cands if p.exists()]
 
 
-def _ask_directory(initial: str | None = None) -> str:
-    """在用户桌面弹出系统文件夹选择框（独立 tkinter 子进程），返回所选目录；取消返回 ''。
+_TK_PICK_TITLE = "选择数据目录（IQ 文件所在目录）"
 
-    HTTP 处理线程里不能直接跑 Tk 主循环（Tk 非线程安全），所以用子进程；子进程独立主线程、
-    自建隐藏 root 并置顶，通过 ``PYTHONIOENCODING=utf-8`` 回传 UTF-8 路径以兼容中文目录。
-    """
+
+def _start_dir(initial: str | None) -> str:
+    """文件夹选择框的起始目录：合法则用给定目录，否则回退到 MenSAD 开发集 / 用户目录。"""
     start = (initial or "").strip()
     try:
         ok = bool(start) and Path(start).expanduser().is_dir()
@@ -224,6 +226,66 @@ def _ask_directory(initial: str | None = None) -> str:
         ok = False
     if not ok:
         start = str(MENSAD_DEV) if MENSAD_DEV.exists() else str(Path.home())
+    return start
+
+
+def _tk_pickdir(initial: str | None = None) -> str:
+    """在当前进程内弹出系统文件夹选择框，返回所选目录；取消返回 ''。
+
+    只应由独立子进程调用（本进程即 Tk 主线程）：源码模式走 ``python -c`` 子进程，
+    冻结打包后由 ``newsig.app`` 的 ``--pickdir`` 分支调用。
+    """
+    import tkinter as tk
+    from tkinter import filedialog
+
+    start = _start_dir(initial)
+    root = tk.Tk()
+    root.withdraw()
+    try:
+        root.attributes("-topmost", True)
+    except Exception:  # noqa: BLE001 - 个别窗口管理器不支持置顶
+        pass
+    root.update()
+    path = filedialog.askdirectory(title=_TK_PICK_TITLE, mustexist=True, initialdir=start) or ""
+    try:
+        root.destroy()
+    except Exception:  # noqa: BLE001
+        pass
+    return path
+
+
+def _ask_directory(initial: str | None = None) -> str:
+    """在用户桌面弹出系统文件夹选择框（独立 tkinter 子进程），返回所选目录；取消返回 ''。
+
+    HTTP 处理线程里不能直接跑 Tk 主循环（Tk 非线程安全），所以用子进程；子进程独立主线程、
+    自建隐藏 root 并置顶，通过 ``PYTHONIOENCODING=utf-8`` 回传 UTF-8 路径以兼容中文目录。
+    冻结打包（PyInstaller）后没有 python 解释器可用，改为再次调用自身 exe 的
+    ``--pickdir <初始目录> <输出文件>`` 模式（见 :mod:`newsig.app`）。
+    """
+    start = _start_dir(initial)
+    env = dict(os.environ)
+    env["PYTHONIOENCODING"] = "utf-8"
+    if getattr(sys, "frozen", False):
+        fd, out_file = tempfile.mkstemp(prefix="newsig-pickdir-", suffix=".txt")
+        os.close(fd)
+        try:
+            r = subprocess.run([sys.executable, "--pickdir", start, out_file],
+                               capture_output=True, text=True, encoding="utf-8",
+                               errors="replace", timeout=300, env=env)
+            text = ""
+            p = Path(out_file)
+            if p.exists():
+                text = p.read_text(encoding="utf-8", errors="replace").strip()
+        except subprocess.TimeoutExpired as exc:
+            raise TimeoutError("等待选择目录超时（300 秒）") from exc
+        finally:
+            try:
+                os.unlink(out_file)
+            except OSError:
+                pass
+        if r.returncode != 0:
+            raise RuntimeError("文件夹选择失败（--pickdir 子进程异常退出）")
+        return text
     script = (
         "import sys\n"
         "try:\n"
@@ -248,8 +310,6 @@ def _ask_directory(initial: str | None = None) -> str:
         "except Exception:\n"
         "    pass\n"
     )
-    env = dict(os.environ)
-    env["PYTHONIOENCODING"] = "utf-8"
     try:
         r = subprocess.run(
             [sys.executable, "-c", script, start],

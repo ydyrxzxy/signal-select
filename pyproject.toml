@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "newsig"
-version = "0.2.12"
+version = "0.2.13"
 description = "开集高价值信号识别（清洗→检测→表征→开集判定）独立实现"
 requires-python = ">=3.10"
 dependencies = [
@@ -16,6 +16,8 @@ dependencies = [
 [project.optional-dependencies]
 ml = ["torch>=2.0"]
 dev = ["pytest>=7"]
+desktop = ["pywebview>=6", "pillow>=10"]
+build = ["pyinstaller>=6", "pywebview>=6", "pillow>=10"]
 
 [project.scripts]
 newsig = "newsig.cli:main"

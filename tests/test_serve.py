@@ -248,3 +248,19 @@ def test_page_doc_view_has_no_eval_numbers():
     assert "high_value_starlink" in meta["reason"] and "starlink" in meta["family"]
     for token in ("98.3%", "117/120", "46/103", "63/122", "开发集高价值识别率"):
         assert token not in html, f"算法说明 / 页面不应出现评测数字：{token}"
+
+
+def test_page_app_mode_markers():
+    """桌面版（?app=1）回归防线：原生窗口模式隐藏浏览器向引导、切换桌面文案。"""
+    from newsig.scripts import build_delivery_page
+
+    html = build_delivery_page.render()
+    assert "IS_APP=/[?&]app=1(?:&|$)/.test(location.search)" in html
+    assert "classList.add('app-mode')" in html
+    assert 'id="chipMode"' in html and 'id="sbNet"' in html
+    assert "桌面版 · 本机离线" in html and "本地桌面应用 · 0 外网请求" in html
+    assert "body.app-mode #runOpenLive{display:none!important}" in html
+    assert "body.app-mode #runOffline{display:none!important}" in html
+    assert "本机服务未响应，请关闭后重新打开桌面应用" in html
+    assert "请关闭本窗口后重新打开桌面应用" in html
+
