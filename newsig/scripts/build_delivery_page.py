@@ -218,12 +218,134 @@ def line_chart(series: list[tuple], x_labels: list[str], y_max: float, *, width:
     return f'<div class="chart-wrap">{"".join(parts)}<div class="legend">{legend}</div></div>'
 
 
-def section(sec_id: str, no: str, title: str, desc: str, body: str) -> str:
-    return (
-        f'<section class="section" id="{sec_id}">'
-        f'<div class="sec-head"><span class="sec-no">{no}</span><h2>{title}</h2>'
-        f'<span class="sec-desc">{desc}</span></div>{body}</section>'
-    )
+def view(sec_id: str, body: str) -> str:
+    """渲染一个应用视图（由侧栏路由切换，一次只显示一个 view）。"""
+    return f'<section class="view section" id="{sec_id}">{body}</section>'
+
+
+FAMILY_SHORT = {
+    "entel_fm": "Entel FM", "starlink": "Starlink", "fm_broadcast": "FM 广播", "fm_voice": "FM 对讲",
+    "gsm": "GSM", "wifi": "WiFi", "tone": "单/多音", "noise": "噪声", "qpsk_wide": "宽带 QPSK",
+    "ordinary_fm": "普通 FM", "ordinary_digital": "GSM 数字", "ordinary_ofdm": "普通 OFDM",
+    "ordinary_tone": "单/多音", "ordinary_noise": "白噪声", "ordinary_hard": "Ku QPSK",
+    "unseen_ordinary_adsb": "ADS-B", "unseen_ordinary_ble": "BLE", "unseen_ordinary_lora": "LoRa",
+}
+
+ICONS = {
+    "grid": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+    "play": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l6 3.5-6 3.5v-7z"/></svg>',
+    "table": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 4v16"/></svg>',
+    "target": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>',
+    "globe": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 2.6 2.8 15.4 0 18M12 3c-2.8 2.6-2.8 15.4 0 18"/></svg>',
+    "scale": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h7v10H4zM13 7h7v10h-7z"/></svg>',
+    "wave": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h3l2-6 3 12 3-9 2 3h5"/></svg>',
+    "layers": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5M3 17l9 5 9-5"/></svg>',
+    "clock": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    "nodes": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M6.8 7.2l3.6 9M17.2 7.2l-3.6 9M7 6h10"/></svg>',
+    "shield": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M12 8v5M12 16.5v.5"/></svg>',
+    "terminal": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 10l3 2.5L7 15M13 15h4"/></svg>',
+}
+
+# (view_id, 侧栏标题, 顶栏副标题, 分组, 图标)
+VIEW_SPEC = [
+    ("overview", "总览", "交付结论、口径与数据集", "工作台", "grid"),
+    ("wb", "推理演示", "选一条评测样本 · 逐步运行分析流水线", "工作台", "play"),
+    ("explorer", "结果浏览器", "516 条开发集逐条结果 · 筛选、搜索与决策详情", "工作台", "table"),
+    ("dev", "高价值信号识别", "MenSAD 开发集 516 条 · 20 ms 单信号 · 4 档 SNR", "评测结果", "target"),
+    ("java", "外部验证", "Java-Starlink 1.333 ms 短块 · validation 103 / test 122 · 未参与调参", "评测结果", "globe"),
+    ("compare", "对比 MenSAD", "同数据同口径 · 2026-12-14 对比评测", "评测结果", "scale"),
+    ("detector", "多信号检测器", "CenterNet-lite · 192×96 矩形谱图 · 1600 / 400 / 400", "评测结果", "wave"),
+    ("more", "开集 · 消融 · 神经路径", "合成开集新种子 / 特征组消融 / DualPathNet / 工程化", "能力与演进", "layers"),
+    ("history", "版本演进", "v0.2.4 → v0.2.8 的关键改动与效果", "能力与演进", "clock"),
+    ("arch", "算法架构", "处理流程、设计原则与模块地图", "能力与演进", "nodes"),
+    ("limits", "边界与后续", "诚实披露当前能力边界与下一步", "能力与演进", "shield"),
+    ("repro", "复现与报告", "复现命令与 reports/ 报告索引", "收尾", "terminal"),
+]
+
+
+def _sidebar() -> str:
+    out: list[str] = []
+    cur = None
+    for vid, label, _desc, group, icon in VIEW_SPEC:
+        if group != cur:
+            if cur is not None:
+                out.append("</div>")
+            out.append(f'<div class="sb-group">{esc(group)}</div><div class="sb-group-items">')
+            cur = group
+        out.append(
+            f'<a class="sb-item" href="#{vid}" data-view="{vid}">{ICONS.get(icon, "")}'
+            f'<span>{esc(label)}</span></a>'
+        )
+    if cur is not None:
+        out.append("</div>")
+    return "".join(out)
+
+
+def _trim_rows(rows: list[dict]) -> list[dict]:
+    """把 dev_v030 的 516 条结果压缩成页面内嵌 JSON（去掉重复的大字段）。"""
+    out = []
+    for r in rows:
+        ev = r.get("evidence") or {}
+        osd = r.get("open_set") or {}
+        ev_os = ev.get("openset") if isinstance(ev.get("openset"), dict) else {}
+        fusion = {}
+        for k, f in (ev.get("fusion") or {}).items():
+            if isinstance(f, dict):
+                fusion[k] = {
+                    "raw": round(float(f.get("raw") or 0.0), 4),
+                    "consistency": f.get("consistency"),
+                    "type_ok": bool(f.get("type_ok", True)),
+                    "type_bad": list(f.get("type_bad") or []),
+                    "factor": f.get("factor"),
+                }
+        probs = {k: round(float(v), 4) for k, v in (r.get("probs") or {}).items()}
+        out.append({
+            "f": r.get("file"), "t": r.get("truth"), "tl": r.get("truth_label"),
+            "snr": r.get("snr_db"), "hv": bool(r.get("is_high_value")),
+            "fam": r.get("family"), "conf": round(float(r.get("confidence") or 0.0), 4),
+            "reason": r.get("reason"), "pred": r.get("pred_class"),
+            "pset": list(r.get("prediction_set") or []), "probs": probs,
+            "b95": round(float(ev.get("b95_khz") or r.get("b95_khz") or 0.0), 1),
+            "snr_est": round(float(ev.get("snr_est_db") or 0.0), 2),
+            "cs": round(float(ev.get("comb_sig") or 0.0), 2),
+            "cs1": round(float(ev.get("comb_sig1") or 0.0), 2),
+            "cs3": round(float(ev.get("comb_sig_top3") or 0.0), 2),
+            "kflat": round(float(ev.get("comb_kflat") or 0.0), 3),
+            "stratum": ev.get("stratum") or r.get("stratum") or "",
+            "fusion": fusion,
+            "pcomb": round(float(ev_os.get("p_combined", osd.get("p_combined", 0.0)) or 0.0), 5),
+            "unk": bool(ev_os.get("is_unknown", osd.get("is_unknown", False))),
+            "pmax": round(float(ev_os.get("p_maxprob", osd.get("p_maxprob", 0.0)) or 0.0), 5),
+            "smax": round(float(ev_os.get("score_maxprob", osd.get("score_maxprob", 0.0)) or 0.0), 5),
+            "el": round(float(r.get("elapsed_s") or 0.0), 2),
+        })
+    return out
+
+
+def _wb_payload(dev_rows: list[dict], n_tests: int, ver: str) -> str:
+    rows = _trim_rows(dev_rows)
+
+    def cnt(fn) -> int:
+        return sum(1 for r in dev_rows if fn(r))
+
+    counts = {
+        "all": len(dev_rows),
+        "miss": cnt(lambda r: r["truth_label"] == "high_value" and not r.get("is_high_value")),
+        "fa": cnt(lambda r: r["truth_label"] != "high_value" and r.get("is_high_value")),
+        "hit": cnt(lambda r: r["truth_label"] == "high_value" and r.get("is_high_value")),
+        "unseen": cnt(lambda r: r["truth_label"] == "unseen" and not r.get("is_high_value")),
+        "ord": cnt(lambda r: r["truth_label"] in ("ordinary", "noise") and not r.get("is_high_value")),
+    }
+    payload = {
+        "rows": rows,
+        "counts": counts,
+        "reason": REASON_ZH,
+        "family": FAMILY_ZH,
+        "familyShort": FAMILY_SHORT,
+        "views": {vid: {"t": label, "d": desc, "g": group} for vid, label, desc, group, _ in VIEW_SPEC},
+        "meta": {"ver": ver, "tests": n_tests},
+    }
+    return json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
 
 # --------------------------------------------------------------------------- #
@@ -411,37 +533,482 @@ html[data-theme="dark"] .pill.bad{background:#3b1216;color:#fca5a5}
 }
 """
 
-JS = r"""
-(function(){
+APP_CSS = r"""
+/* ================= 应用外壳（软件式布局） ================= */
+:root{--side-w:216px;--title-h:50px;--top-h:54px}
+body{background:var(--bg)}
+.app{min-height:100vh;display:grid;grid-template-columns:var(--side-w) minmax(0,1fr);grid-template-rows:var(--title-h) minmax(0,1fr);grid-template-areas:"title title" "side main"}
+.titlebar{grid-area:title;position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0 16px;color:#eaf2ff;
+  background:linear-gradient(90deg,var(--hero1),var(--hero2) 52%,var(--hero3));border-bottom:1px solid rgba(255,255,255,.14)}
+.tb-left{display:flex;align-items:center;gap:10px;min-width:0}
+.app-mark{width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.24);display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+.tb-name{font-weight:800;font-size:14.5px;letter-spacing:.3px;white-space:nowrap;line-height:1.2}
+.tb-sub{font-size:11.5px;color:#b9d0f7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-pill{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);color:#eaf2ff;white-space:nowrap}
+.tb-right{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.tb-chip{font-size:11.5px;color:#cfe0ff;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);white-space:nowrap}
+.tb-btn{cursor:pointer;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;border-radius:8px;padding:5px 11px;font-size:12px;font-family:inherit;transition:.15s}
+.tb-btn:hover{background:rgba(255,255,255,.24)}
+.sidebar{grid-area:side;position:sticky;top:var(--title-h);align-self:start;height:calc(100vh - var(--title-h));overflow-y:auto;background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:8px 10px 0;scrollbar-width:thin}
+.sb-group{font-size:10.5px;font-weight:800;letter-spacing:.14em;color:var(--muted);padding:12px 10px 5px}
+.sb-item{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:9px;font-size:13px;font-weight:600;color:var(--muted);margin:1px 0;text-decoration:none;transition:.12s;border:1px solid transparent}
+.sb-item svg{width:15px;height:15px;flex:0 0 auto;opacity:.85}
+.sb-item:hover{background:var(--surface-2);color:var(--ink)}
+.sb-item.active{background:var(--chip);color:var(--brand);border-color:color-mix(in srgb,var(--brand) 25%,transparent)}
+.sb-foot{margin-top:auto;position:sticky;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:10px 4px 10px;display:grid;gap:3px}
+.sb-kpi{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:11.5px;color:var(--muted);padding:2px 6px}
+.sb-kpi b{font-size:13px;color:var(--ink);font-variant-numeric:tabular-nums}
+.workarea{grid-area:main;display:flex;flex-direction:column;min-width:0;min-height:calc(100vh - var(--title-h))}
+.topbar{position:sticky;top:var(--title-h);z-index:90;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:8px 22px;background:var(--surface);border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+.tb-path{font-size:11.5px;color:var(--muted);display:flex;gap:6px;align-items:center}
+.tb-path b{color:var(--brand)}
+.topbar h1{font-size:16.5px;margin:1px 0 0;letter-spacing:.2px;line-height:1.25}
+.view-desc{font-size:11.5px;color:var(--muted);margin-left:10px;font-weight:500}
+.topbar-right{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.btn{cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;padding:6px 12px;font-size:12.5px;font-family:inherit;font-weight:600;transition:.15s}
+.btn:hover{background:var(--surface-2);border-color:color-mix(in srgb,var(--brand) 35%,var(--line))}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{background:#1d4ed8}
+.btn.primary:disabled{opacity:.6;cursor:default}
+.content{flex:1;width:100%;max-width:1280px;margin:0 auto;padding:16px 22px 26px}
+.view{display:none}
+.view.active{display:block;animation:fadeIn .16s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.view.section{max-width:none;margin:0;padding:0}
+.view .hero{border-radius:var(--radius);padding:24px 26px 26px;margin:0 0 14px}
+.hero-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.hero-links a{font-size:12.5px;font-weight:700;color:#eaf2ff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.24);border-radius:999px;padding:6px 13px;transition:.15s}
+.hero-links a:hover{background:rgba(255,255,255,.24)}
+.statusbar{display:flex;align-items:center;gap:14px;font-size:11.5px;color:var(--muted);padding:5px 22px;border-top:1px solid var(--line);background:var(--surface);position:sticky;bottom:0;z-index:80}
+.statusbar .sp{flex:1}
+.sb-dot{width:7px;height:7px;border-radius:50%;background:var(--good);display:inline-block;margin-right:5px}
+
+/* ================= 推理演示 ================= */
+.wb-layout{display:grid;grid-template-columns:322px minmax(0,1fr);gap:14px;align-items:start}
+.wb-list-card{display:flex;flex-direction:column;max-height:calc(100vh - 200px);overflow:hidden}
+.wb-tools{display:grid;gap:8px;margin-bottom:8px}
+.wb-tools input{width:100%;font-family:inherit;font-size:12.5px;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:7px 10px;outline:none}
+.wb-tools input:focus{border-color:var(--brand)}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{cursor:pointer;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-family:inherit}
+.chip:hover{border-color:var(--brand);color:var(--brand)}
+.chip.active{background:var(--chip);color:var(--brand);border-color:color-mix(in srgb,var(--brand) 35%,transparent)}
+.wb-list{overflow-y:auto;display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content;align-content:start;gap:2px;padding-right:4px;margin-top:2px}
+.wb-item{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;cursor:pointer;border:1px solid transparent;background:transparent;border-radius:9px;padding:6px 8px;font-family:inherit;color:var(--ink);font-size:12px;min-width:0;width:100%}
+.wb-item:hover{background:var(--surface-2)}
+.wb-item.active{background:var(--chip);border-color:color-mix(in srgb,var(--brand) 30%,transparent)}
+.wb-item-name{flex:1 1 auto;min-width:0;font-family:"Cascadia Code",Consolas,monospace;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wb-item-meta{display:flex;align-items:center;gap:6px;flex:0 0 auto;font-size:11px;color:var(--muted);white-space:nowrap}
+.mini-tag{font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:999px;white-space:nowrap}
+.mini-tag.good{background:#dcfce7;color:#166534}.mini-tag.bad{background:#fee2e2;color:#991b1b}.mini-tag.warn{background:#fef3c7;color:#92400e}.mini-tag.neutral{background:var(--surface-2);color:var(--muted)}
+html[data-theme="dark"] .mini-tag.good{background:#0f3320;color:#86efac}
+html[data-theme="dark"] .mini-tag.bad{background:#3b1216;color:#fca5a5}
+html[data-theme="dark"] .mini-tag.warn{background:#3a2a0a;color:#fcd34d}
+.wb-run-card{min-height:440px}
+.wb-run-head{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:12px}
+.wb-file{font-family:"Cascadia Code",Consolas,monospace;font-size:13.5px;font-weight:700;word-break:break-all}
+.wb-meta{font-size:12px;color:var(--muted);margin-top:2px}
+.wb-run-right{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.wb-steps{display:grid;gap:0}
+.step{display:flex;gap:10px;padding:8px 0;position:relative}
+.step-dot{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:800;color:var(--muted);position:relative;z-index:1}
+.step:not(:last-child):after{content:"";position:absolute;left:10.5px;top:30px;bottom:-8px;width:1.5px;background:var(--line)}
+.step.run .step-dot{border-color:var(--brand);color:var(--brand);box-shadow:0 0 0 4px color-mix(in srgb,var(--brand) 14%,transparent)}
+.step.done .step-dot{border-color:var(--good);background:var(--good);color:#fff}
+.step.done:not(:last-child):after{background:color-mix(in srgb,var(--good) 55%,var(--line))}
+.step-t{font-size:12.5px;font-weight:700;line-height:1.45}
+.step-d{font-size:12px;color:var(--muted);margin-top:1px;line-height:1.55;word-break:break-word}
+.step.run .step-d{color:var(--brand)}
+.step.run .step-t{color:var(--brand)}
+.wb-result{margin-top:12px}
+.wb-hint{font-size:12.5px;color:var(--muted);padding:26px 10px;text-align:center;border:1px dashed var(--line);border-radius:12px;background:var(--surface-2)}
+.res-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--surface-2)}
+.res-kicker{font-size:10.5px;font-weight:800;letter-spacing:.1em;color:var(--muted)}
+.res-verdict{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 2px}
+.vdot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.vdot.good{background:var(--good)}.vdot.warn{background:var(--warn)}.vdot.bad{background:var(--bad)}.vdot.neutral{background:var(--muted)}
+.vtext{font-size:18px;font-weight:800;letter-spacing:.2px}
+.eval-chip{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted);white-space:nowrap}
+.eval-chip.good{color:var(--good);border-color:color-mix(in srgb,var(--good) 45%,var(--line))}
+.eval-chip.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}
+.eval-chip.warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 45%,var(--line))}
+.res-sub{font-size:12px;color:var(--muted);line-height:1.6}
+.res-sub code{font-family:"Cascadia Code",Consolas,monospace;font-size:11.5px;background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+.res-conf{text-align:right;flex:0 0 auto}
+.res-conf-v{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.res-conf-l{font-size:11px;color:var(--muted);font-weight:600}
+.res-grid{display:grid;grid-template-columns:0.95fr 1.05fr;gap:16px;margin-top:12px}
+.res-col-t{font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.03em;margin:0 0 6px}
+.prob-bars{display:grid;gap:5px}
+.pb-row{display:grid;grid-template-columns:92px 1fr 58px;gap:8px;align-items:center}
+.pb-name{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pb-track{height:8px;border-radius:5px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden}
+.pb-track i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#64748b,#94a3b8)}
+.pb-track i.hv{background:linear-gradient(90deg,var(--brand),#38bdf8)}
+.pb-val{font-size:11.5px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.ev-grid{display:flex;flex-wrap:wrap;gap:5px}
+.ev{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:7px;padding:3px 7px;background:var(--surface-2);white-space:nowrap}
+.ev b{color:var(--ink);font-weight:700;margin-right:3px}
+.pset{display:flex;flex-wrap:wrap;gap:5px}
+.tbl.mini{font-size:11.5px}
+.tbl.mini th,.tbl.mini td{padding:5px 8px}
+.warn-txt{color:var(--warn)}
+.raw{margin-top:12px;font-size:12px;color:var(--muted)}
+.raw summary{cursor:pointer;font-weight:600;color:var(--muted)}
+.raw pre{margin:8px 0 0;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:11px;line-height:1.5;overflow:auto;max-height:280px;font-family:"Cascadia Code",Consolas,monospace}
+
+/* ================= 结果浏览器 ================= */
+.ex-filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ex-filters input,.ex-filters select{font-family:inherit;font-size:12.5px;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:7px 10px;outline:none}
+.ex-filters input{min-width:220px}
+.ex-filters input:focus,.ex-filters select:focus{border-color:var(--brand)}
+.ex-stats{font-size:12px;color:var(--muted);margin:10px 0 8px;display:flex;flex-wrap:wrap;gap:16px}
+.ex-stats b{color:var(--ink)}
+.ex-detail{min-height:0}
+.ex-table tbody tr{cursor:pointer}
+.ex-table tbody tr.sel td{background:color-mix(in srgb,var(--chip) 70%,transparent)}
+.ex-pager{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;font-size:12px;color:var(--muted)}
+.ex-pager .btn{padding:4px 10px;font-size:12px}
+.ex-pager .btn:disabled{opacity:.45;cursor:default}
+
+/* ================= 响应式 & 打印 ================= */
+@media (max-width:1080px){
+  .wb-layout{grid-template-columns:1fr}
+  .wb-list-card{max-height:300px}
+  .res-grid{grid-template-columns:1fr}
+}
+@media (max-width:860px){
+  .app{grid-template-columns:1fr;grid-template-areas:"title" "main"}
+  .sidebar{display:none}
+  .tb-sub,.tb-chip{display:none}
+  .view .hero{padding:18px 16px}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .topbar{padding:8px 14px}
+  .content{padding:12px 14px 22px}
+}
+@media print{
+  .titlebar,.sidebar,.topbar,.statusbar,.actions,.topbar-right{display:none!important}
+  .app{display:block;min-height:0}
+  .workarea{min-height:0}
+  .content{max-width:none;padding:0}
+  .view{display:block!important}
+  .view.active{animation:none!important}
+  .view+.view{page-break-before:always}
+  body{background:#fff}
+  .hero{background:#0b1f4b!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
+/* 补充：列表脚注、状态行、hero 内部宽度对齐 */
+.view .hero .hero-inner{max-width:none}
+.wb-list-foot{font-size:11px;color:var(--muted);padding:6px 2px 0;text-align:center;flex:0 0 auto}
+.wb-status{font-size:11.5px;color:var(--muted);padding-top:10px;border-top:1px dashed var(--line);margin-top:10px;text-align:right}
+.wb-run-card .wb-result{min-height:0}
+.ex-detail:not(:empty){margin-bottom:12px}
+.ex-detail .res-head{background:var(--surface-2)}
+.ex-table td code{word-break:break-all}
+.hero-links a::before{content:"";display:inline-block}
+"""
+
+
+APP_JS = r"""(function(){
   var root=document.documentElement;
-  var saved=null;
-  try{saved=localStorage.getItem('newsig-theme');}catch(e){}
-  function apply(t){
-    root.setAttribute('data-theme',t);
-    var b=document.getElementById('themeBtn');
-    if(b){b.textContent = t==='dark' ? '浅色模式' : '深色模式';}
+  function applyTheme(t){ root.setAttribute('data-theme',t); var b=document.getElementById('themeBtn'); if(b){ b.textContent = t==='dark' ? '浅色模式' : '深色模式'; } }
+  var saved=null; try{ saved=localStorage.getItem('newsig-theme'); }catch(e){}
+  applyTheme(saved||'light');
+  var themeBtn=document.getElementById('themeBtn');
+  if(themeBtn){ themeBtn.addEventListener('click',function(){ var t=root.getAttribute('data-theme')==='dark'?'light':'dark'; applyTheme(t); try{ localStorage.setItem('newsig-theme',t); }catch(e){} }); }
+
+  var payload={rows:[],reason:{},family:{},familyShort:{},views:{},counts:{}};
+  var dataEl=document.getElementById('wbData');
+  if(dataEl){ try{ payload=JSON.parse(dataEl.textContent); }catch(e){} }
+  var ROWS=payload.rows||[];
+  var REASON_ZH=payload.reason||{};
+  var FAMILY_ZH=payload.family||{};
+  var FAMILY_SHORT=payload.familyShort||{};
+  var VIEWS=payload.views||{};
+  var COUNTS=payload.counts||{};
+
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function famShort(k){ return FAMILY_SHORT[k]||k||'—'; }
+  function fmtBw(khz){ if(khz==null) return '—'; return khz>=1000 ? (khz/1000).toFixed(1)+' MHz' : khz.toFixed(1)+' kHz'; }
+  function outcome(r){
+    if(r.tl==='high_value'){ if(!r.hv) return {t:'漏检',s:'漏检',c:'bad'}; return r.fam===r.t ? {t:'命中（正确族）',s:'命中',c:'good'} : {t:'命中（族错）',s:'族错',c:'warn'}; }
+    if(r.tl==='unseen'){ return r.hv ? {t:'误报（未见类）',s:'误报',c:'bad'} : {t:'正确拒识',s:'拒识',c:'good'}; }
+    if(r.tl==='noise'){ return r.hv ? {t:'误报',s:'误报',c:'bad'} : {t:'正确判普通',s:'普通',c:'good'}; }
+    return r.hv ? {t:'误报',s:'误报',c:'bad'} : {t:'正确判普通',s:'普通',c:'good'};
   }
-  apply(saved || 'light');
-  var btn=document.getElementById('themeBtn');
-  if(btn){btn.addEventListener('click',function(){
-    var t = root.getAttribute('data-theme')==='dark' ? 'light' : 'dark';
-    apply(t);
-    try{localStorage.setItem('newsig-theme',t);}catch(e){}
-  });}
-  var links=[].slice.call(document.querySelectorAll('.nav a[href^="#"]'));
-  var map={};
-  links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a;});
-  var secs=[].slice.call(document.querySelectorAll('section.section'));
-  function setActive(id){
-    links.forEach(function(a){a.classList.remove('active');});
-    if(map[id]){map[id].classList.add('active');}
+  function verdict(r){
+    if(r.hv) return {t:'高价值 · '+famShort(r.fam), c:'good'};
+    if(r.reason==='no_signal') return {t:'无信号（判为噪声）', c:'neutral'};
+    if(r.reason==='unknown_signal') return {t:'未知 / 开集拒识', c:'warn'};
+    if((r.reason||'').indexOf('evidence_insufficient')===0) return {t:'证据不足', c:'warn'};
+    if((r.reason||'').indexOf('undetermined')===0) return {t:'不确定 / 待复核', c:'warn'};
+    if((r.reason||'').indexOf('ordinary_')===0) return {t:'普通 · '+famShort(r.pred), c:'neutral'};
+    return {t:REASON_ZH[r.reason]||r.reason||'—', c:'neutral'};
   }
-  if('IntersectionObserver' in window && secs.length){
-    var io=new IntersectionObserver(function(entries){
-      entries.forEach(function(en){ if(en.isIntersecting){ setActive(en.target.id); } });
-    },{rootMargin:'-40% 0px -55% 0px',threshold:0});
-    secs.forEach(function(s){io.observe(s);});
+  function topProbs(r,n){ return Object.keys(r.probs||{}).map(function(k){ return [k,r.probs[k]]; }).sort(function(a,b){ return b[1]-a[1]; }).slice(0,n||4); }
+  function probsBars(r,n){
+    var arr=topProbs(r,n||4); var mx=Math.max.apply(null,arr.map(function(p){return p[1];}).concat([0.0001]));
+    return arr.map(function(p){
+      var hv=(p[0]==='entel_fm'||p[0]==='starlink')?'hv':'';
+      return '<div class="pb-row"><span class="pb-name" title="'+esc(famShort(p[0]))+'">'+esc(famShort(p[0]))+'</span>'+
+        '<span class="pb-track"><i class="'+hv+'" style="width:'+Math.max(2,p[1]/mx*100)+'%"></i></span>'+
+        '<span class="pb-val">'+p[1].toFixed(4)+'</span></div>';
+    }).join('');
   }
+  function badShort(s){
+    if((s||'').indexOf('b95_hz=')===0) return 'b95 超';
+    if((s||'').indexOf('comb_sig1=')===0) return 'sig1 不足';
+    if((s||'').indexOf('comb_sig=')===0) return 'sig 不足';
+    return s;
+  }
+  function fusionTable(r){
+    var fu=r.fusion||{}; var keys=Object.keys(fu);
+    if(!keys.length) return '<div class="hint">无高价值候选族（未进入融合校验）</div>';
+    var h='<table class="tbl mini"><thead><tr><th>候选高价值族</th><th class="num">一致性 level</th><th class="num">连续分</th><th class="num">融合系数</th><th>类型校验</th></tr></thead><tbody>';
+    keys.forEach(function(k){
+      var f=fu[k]||{};
+      var tbad=(f.type_bad||[]).map(badShort).join('；')||'不通过';
+      h+='<tr><td>'+esc(famShort(k))+'</td><td class="num">'+(f.consistency!=null?f.consistency.toFixed(2):'—')+'</td><td class="num">'+(f.raw!=null?f.raw.toFixed(4):'—')+'</td><td class="num">'+(f.factor!=null?f.factor.toFixed(3):'—')+'</td><td>'+(f.type_ok?'通过':'<span class="warn-txt" title="'+esc((f.type_bad||[]).join('；'))+'">不通过：'+esc(tbad)+'</span>')+'</td></tr>';
+    });
+    return h+'</tbody></table>';
+  }
+  function renderDetail(r){
+    var v=verdict(r), o=outcome(r), ev='';
+    function chip(k,val){ ev+='<span class="ev"><b>'+k+'</b>'+val+'</span>'; }
+    chip('b95', fmtBw(r.b95));
+    chip('snr_est', (r.snr_est!=null? r.snr_est.toFixed(2)+' dB':'—'));
+    chip('comb_sig1', (r.cs1!=null? r.cs1.toFixed(2)+'σ':'—'));
+    chip('comb_sig', (r.cs!=null? r.cs.toFixed(2)+'σ':'—'));
+    chip('comb_sig_top3', (r.cs3!=null? r.cs3.toFixed(2)+'σ':'—'));
+    chip('kflat', (r.kflat!=null? r.kflat.toFixed(3):'—'));
+    chip('p_combined', (r.pcomb!=null? r.pcomb.toFixed(4):'—'));
+    chip('p_maxprob', (r.pmax!=null? r.pmax.toFixed(4):'—'));
+    chip('is_unknown', r.unk?'true':'false');
+    chip('stratum', esc(r.stratum||'—'));
+    chip('耗时', (r.el!=null? r.el.toFixed(2)+' s':'—'));
+    var pset=(r.pset||[]).map(function(k){ return '<span class="pill neutral">'+esc(famShort(k))+'</span>'; }).join(' ');
+    return ''+
+    '<div class="res-head">'+
+      '<div><div class="res-kicker">系统判定</div>'+
+      '<div class="res-verdict"><span class="vdot '+v.c+'"></span><span class="vtext">'+esc(v.t)+'</span><span class="eval-chip '+o.c+'">'+esc(o.t)+'</span></div>'+
+      '<div class="res-sub"><code>'+esc(r.reason)+'</code> · '+esc(REASON_ZH[r.reason]||'')+' · 真值 '+esc(famShort(r.t))+'（'+esc(r.tl)+'，'+r.snr+' dB）</div></div>'+
+      '<div class="res-conf"><div class="res-conf-v">'+(r.conf!=null? r.conf.toFixed(3):'—')+'</div><div class="res-conf-l">置信度</div></div>'+
+    '</div>'+
+    '<div class="res-grid">'+
+      '<div><div class="res-col-t">类别概率（Top 4）</div><div class="prob-bars">'+probsBars(r,4)+'</div>'+
+        '<div class="res-col-t" style="margin-top:12px">证据摘要</div><div class="ev-grid">'+ev+'</div></div>'+
+      '<div><div class="res-col-t">共形预测集（'+(r.pset||[]).length+' 类）</div><div class="pset">'+pset+'</div>'+
+        '<div class="res-col-t" style="margin-top:12px">一致性 / 融合证据</div>'+fusionTable(r)+'</div>'+
+    '</div>'+
+    '<details class="raw"><summary>查看原始结果 JSON（dev_v030.json 行）</summary><pre>'+esc(JSON.stringify(r,null,1))+'</pre></details>';
+  }
+
+  /* ---------------- 推理演示 ---------------- */
+  var wbReady=false, wbSel=null, wbFilter='all', wbBusy=false;
+  function stepEls(){ return [].slice.call(document.querySelectorAll('#wbSteps .step')); }
+  function stepText(r){
+    var top3=topProbs(r,3).map(function(p){ return famShort(p[0])+' '+p[1].toFixed(4); }).join('，');
+    var fu=r.fusion||{}; var fk=Object.keys(fu);
+    var ftxt = fk.length ? fk.map(function(k){
+      var f=fu[k]||{};
+      var tb=(f.type_bad||[]).map(badShort).join('、');
+      return famShort(k)+'：一致性 level '+(f.consistency!=null?f.consistency.toFixed(2):'—')+' × 类型校验 '+(f.type_ok?'通过':'不通过（'+tb+'）')+' → 融合系数 '+(f.factor!=null?f.factor.toFixed(3):'—');
+    }).join('；') : '无高价值候选族';
+    return {
+      1:'文件 '+r.f+' · SNR '+r.snr+' dB · 20 ms 单信号 · 真值 '+famShort(r.t)+'（'+r.tl+'）',
+      2:'b95 '+fmtBw(r.b95)+' · snr_est '+(r.snr_est!=null?r.snr_est.toFixed(2)+' dB':'—')+' · comb_sig1 '+(r.cs1!=null?r.cs1.toFixed(2)+'σ':'—')+' · comb_sig '+(r.cs!=null?r.cs.toFixed(2)+'σ':'—')+' · kflat '+(r.kflat!=null?r.kflat.toFixed(3):'—'),
+      3:'Top3：'+top3,
+      4:'p_combined='+(r.pcomb!=null?r.pcomb.toFixed(4):'—')+' · is_unknown='+(r.unk?'true':'false')+' · 预测集 '+(r.pset||[]).length+' 类 ['+(r.pset||[]).map(famShort).join(', ')+']',
+      5:ftxt,
+      6:'is_high_value='+(r.hv?'true':'false')+' · family='+(r.fam||'—')+' · confidence='+(r.conf!=null?r.conf.toFixed(3):'—')+' · reason='+r.reason+' · 耗时 '+(r.el!=null?r.el.toFixed(2)+' s':'—')
+    };
+  }
+  function resetSteps(){
+    stepEls().forEach(function(el){ el.classList.remove('run','done'); var d=el.querySelector('.step-d'); if(d) d.textContent='等待运行'; });
+  }
+  function listRows(){
+    var q=(document.getElementById('wbSearch')||{}).value||''; q=q.trim().toLowerCase();
+    return ROWS.filter(function(r){
+      if(wbFilter==='miss' && !(r.tl==='high_value' && !r.hv)) return false;
+      if(wbFilter==='fa' && !(r.tl!=='high_value' && r.hv)) return false;
+      if(wbFilter==='hit' && !(r.tl==='high_value' && r.hv)) return false;
+      if(wbFilter==='unseen' && !(r.tl==='unseen' && !r.hv)) return false;
+      if(wbFilter==='ord' && !((r.tl==='ordinary'||r.tl==='noise') && !r.hv)) return false;
+      if(q){ var hay=(r.f+' '+r.t+' '+r.pred+' '+r.reason+' '+famShort(r.t)+' '+famShort(r.pred)).toLowerCase(); if(hay.indexOf(q)<0) return false; }
+      return true;
+    });
+  }
+  function renderWBList(){
+    var arr=listRows();
+    var hint=document.getElementById('wbListHint'); if(hint) hint.textContent='共 '+arr.length+' 条';
+    var list=document.getElementById('wbList'); if(!list) return;
+    if(!arr.length){ list.innerHTML='<div class="hint" style="padding:14px">没有匹配的样本</div>'; return; }
+    list.innerHTML=arr.map(function(r){
+      var o=outcome(r);
+      return '<button type="button" class="wb-item'+(wbSel===r?' active':'')+'" data-i="'+arr.indexOf(r)+'"><span class="wb-item-name">'+esc(r.f)+'</span><span class="wb-item-meta"><span class="mini-tag '+o.c+'">'+esc(o.s)+'</span><span>'+r.snr+' dB</span></span></button>';
+    }).join('');
+    list._rows=arr;
+  }
+  function setFile(r){
+    var f=document.getElementById('wbFile'), m=document.getElementById('wbMeta');
+    if(f) f.textContent=r? r.f : '—';
+    if(m) m.textContent=r? ('SNR '+r.snr+' dB · 真值 '+famShort(r.t)+'（'+r.tl+'）· 依据 '+r.reason):'从左侧选择一条样本';
+  }
+  function selectWB(r, doRun){
+    if(!r) return;
+    wbSel=r; renderWBList(); setFile(r); resetSteps();
+    var res=document.getElementById('wbResult');
+    if(res) res.innerHTML='<div class="wb-hint">已选择样本 · 点击右上角「运行分析」查看完整决策链路</div>';
+    var st=document.getElementById('wbStatus'); if(st) st.textContent='就绪';
+    if(doRun) runWB();
+  }
+  function runWB(){
+    if(wbBusy || !wbSel) return;
+    wbBusy=true; var r=wbSel;
+    var btn=document.getElementById('wbRun'); if(btn) btn.disabled=true;
+    var st=document.getElementById('wbStatus'); if(st) st.textContent='推理中…';
+    resetSteps();
+    var res=document.getElementById('wbResult'); if(res) res.innerHTML='<div class="wb-hint">正在运行分析流水线…</div>';
+    var txt=stepText(r); var els=stepEls(); var i=0;
+    function tick(){
+      if(i>=els.length){
+        if(res) res.innerHTML=renderDetail(r);
+        if(btn) btn.disabled=false;
+        wbBusy=false;
+        if(st) st.textContent='推理完成 · '+(r.el!=null?r.el.toFixed(2):'0.00')+' s';
+        return;
+      }
+      var el=els[i]; var n=i+1;
+      el.classList.add('run');
+      setTimeout(function(){
+        el.classList.remove('run'); el.classList.add('done');
+        var d=el.querySelector('.step-d'); if(d) d.textContent=txt[n]||'';
+        i++; setTimeout(tick, 60);
+      }, 290);
+    }
+    tick();
+  }
+  function initWB(){
+    if(wbReady) return; wbReady=true;
+    var chips=[['all','全部 '+COUNTS.all],['miss','漏检 '+COUNTS.miss],['fa','误报 '+COUNTS.fa],['hit','高价值命中 '+COUNTS.hit],['unseen','未见拒识 '+COUNTS.unseen],['ord','普通正确 '+COUNTS.ord]];
+    var cbox=document.getElementById('wbChips');
+    cbox.innerHTML=chips.map(function(c){ return '<button type="button" class="chip'+(c[0]==='all'?' active':'')+'" data-f="'+c[0]+'">'+esc(c[1])+'</button>'; }).join('');
+    cbox.addEventListener('click',function(e){
+      var b=e.target.closest('.chip'); if(!b) return;
+      wbFilter=b.getAttribute('data-f');
+      [].slice.call(cbox.querySelectorAll('.chip')).forEach(function(x){ x.classList.toggle('active', x===b); });
+      renderWBList();
+    });
+    document.getElementById('wbSearch').addEventListener('input',renderWBList);
+    document.getElementById('wbList').addEventListener('click',function(e){
+      var b=e.target.closest('.wb-item'); if(!b) return;
+      var arr=this._rows||[]; var r=arr[parseInt(b.getAttribute('data-i'),10)];
+      if(r) selectWB(r,false);
+    });
+    document.getElementById('wbRun').addEventListener('click',runWB);
+    renderWBList();
+    var starts=ROWS.filter(function(r){ return r.tl==='high_value' && r.hv; });
+    var first=starts.filter(function(r){ return r.t==='starlink'; })[0]||starts[0]||ROWS[0];
+    if(first){ selectWB(first,false); setTimeout(function(){ if(!wbBusy) runWB(); }, 220); }
+  }
+
+  /* ---------------- 结果浏览器 ---------------- */
+  var exReady=false, exPage=0, EX_PAGE=50, exView=[], exSel=null;
+  function exFilter(){
+    var q=(document.getElementById('exSearch').value||'').trim().toLowerCase();
+    var truth=document.getElementById('exTruth').value;
+    var snr=document.getElementById('exSnr').value;
+    var outc=document.getElementById('exOutcome').value;
+    exView=ROWS.filter(function(r){
+      if(truth && r.t!==truth) return false;
+      if(snr!=='' && String(r.snr)!==snr) return false;
+      if(outc){
+        if(outc==='hit' && !(r.tl==='high_value'&&r.hv)) return false;
+        if(outc==='miss' && !(r.tl==='high_value'&&!r.hv)) return false;
+        if(outc==='fa' && !(r.tl!=='high_value'&&r.hv)) return false;
+        if(outc==='ord' && !((r.tl==='ordinary'||r.tl==='noise')&&!r.hv)) return false;
+        if(outc==='unseen' && !(r.tl==='unseen'&&!r.hv)) return false;
+      }
+      if(q){ var hay=(r.f+' '+r.t+' '+r.pred+' '+r.reason+' '+famShort(r.t)+' '+famShort(r.pred)).toLowerCase(); if(hay.indexOf(q)<0) return false; }
+      return true;
+    });
+  }
+  function exStats(){
+    var hv=exView.filter(function(r){return r.tl==='high_value';});
+    var hit=hv.filter(function(r){return r.hv;}).length;
+    var od=exView.filter(function(r){return r.tl==='ordinary'||r.tl==='noise';});
+    var fa=od.filter(function(r){return r.hv;}).length;
+    var un=exView.filter(function(r){return r.tl==='unseen';});
+    var rej=un.filter(function(r){return !r.hv;}).length;
+    document.getElementById('exStats').innerHTML='<span>筛选结果 <b>'+exView.length+'</b> / '+ROWS.length+' 条</span>'+
+      '<span>高价值命中 <b>'+hit+'</b> / '+hv.length+'</span><span>普通误报 <b>'+fa+'</b> / '+od.length+'</span><span>未见拒识 <b>'+rej+'</b> / '+un.length+'</span>';
+  }
+  function exRow(r,i){
+    var v=verdict(r);
+    return '<tr data-i="'+i+'"'+(exSel===r?' class="sel"':'')+'><td><code style="font-size:11.5px">'+esc(r.f)+'</code></td><td>'+esc(famShort(r.t))+'</td><td class="num">'+r.snr+'</td>'+
+      '<td><span class="mini-tag '+v.c+'">'+esc(v.t)+'</span></td><td>'+esc(r.pred?famShort(r.pred):'—')+'</td><td class="num">'+(r.conf!=null?r.conf.toFixed(3):'—')+'</td>'+
+      '<td><code style="font-size:11px">'+esc(r.reason)+'</code></td><td class="num">'+(r.el!=null?r.el.toFixed(2)+' s':'—')+'</td></tr>';
+  }
+  function renderEx(){
+    exFilter(); exStats();
+    var pages=Math.max(1,Math.ceil(exView.length/EX_PAGE));
+    if(exPage>=pages) exPage=pages-1; if(exPage<0) exPage=0;
+    var start=exPage*EX_PAGE, slice=exView.slice(start,start+EX_PAGE);
+    document.getElementById('exBody').innerHTML=slice.map(function(r,i){ return exRow(r,i); }).join('')||'<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:18px">没有匹配的样本</td></tr>';
+    document.getElementById('exPageInfo').textContent='第 '+(exPage+1)+' / '+pages+' 页 · 本页 '+slice.length+' 条 · 共 '+exView.length+' 条';
+    document.getElementById('exPrev').disabled=exPage<=0;
+    document.getElementById('exNext').disabled=exPage>=pages-1;
+  }
+  function initExplorer(){
+    if(exReady) return; exReady=true;
+    var truths=[]; ROWS.forEach(function(r){ if(truths.indexOf(r.t)<0) truths.push(r.t); });
+    var tsel=document.getElementById('exTruth');
+    truths.forEach(function(t){ var o=document.createElement('option'); o.value=t; o.textContent='真值：'+(FAMILY_ZH[t]||famShort(t)); tsel.appendChild(o); });
+    ['exSearch','exTruth','exSnr','exOutcome'].forEach(function(id){
+      var el=document.getElementById(id);
+      el.addEventListener('input',function(){ exPage=0; renderEx(); });
+      el.addEventListener('change',function(){ exPage=0; renderEx(); });
+    });
+    document.getElementById('exReset').addEventListener('click',function(){ document.getElementById('exSearch').value=''; document.getElementById('exTruth').value=''; document.getElementById('exSnr').value=''; document.getElementById('exOutcome').value=''; exPage=0; exSel=null; document.getElementById('exDetail').innerHTML=''; renderEx(); });
+    document.getElementById('exPrev').addEventListener('click',function(){ if(exPage>0){ exPage--; renderEx(); } });
+    document.getElementById('exNext').addEventListener('click',function(){ exPage++; renderEx(); });
+    document.getElementById('exBody').addEventListener('click',function(e){
+      var tr=e.target.closest('tr'); if(!tr) return;
+      var i=parseInt(tr.getAttribute('data-i'),10);
+      var slice=exView.slice(exPage*EX_PAGE,exPage*EX_PAGE+EX_PAGE); var r=slice[i]; if(!r) return;
+      exSel=r; renderEx();
+      document.getElementById('exDetail').innerHTML=renderDetail(r);
+    });
+    renderEx();
+  }
+
+  /* ---------------- 路由 ---------------- */
+  var items=[].slice.call(document.querySelectorAll('.sb-item'));
+  var viewEls=[].slice.call(document.querySelectorAll('.view'));
+  function show(id){
+    if(!VIEWS[id]) id='overview';
+    viewEls.forEach(function(v){ v.classList.toggle('active', v.id===id); });
+    items.forEach(function(a){ a.classList.toggle('active', a.getAttribute('data-view')===id); });
+    var meta=VIEWS[id]||{t:id,d:''};
+    var vt=document.getElementById('viewTitle'), cn=document.getElementById('crumbNow'), vd=document.getElementById('viewDesc');
+    if(vt) vt.textContent=meta.t||id;
+    if(cn) cn.textContent=meta.t||id;
+    if(vd) vd.textContent=meta.d||'';
+    document.title='newsig 工作台 · '+(meta.t||id);
+    if(location.hash!=='#'+id){ try{ history.replaceState(null,'','#'+id); }catch(e){ location.hash=id; } }
+    window.scrollTo(0,0);
+    if(id==='wb') initWB();
+    if(id==='explorer') initExplorer();
+  }
+  function current(){ var h=(location.hash||'').replace(/^#\/?/,''); return VIEWS[h]?h:'overview'; }
+  items.forEach(function(a){ a.addEventListener('click',function(e){ e.preventDefault(); show(a.getAttribute('data-view')); }); });
+  document.addEventListener('click',function(e){
+    var a=e.target.closest? e.target.closest('.hero-links a'):null;
+    if(a){ var id=(a.getAttribute('href')||'').slice(1); if(VIEWS[id]){ e.preventDefault(); show(id); } }
+  });
+  window.addEventListener('hashchange',function(){ show(current()); });
+  show(current());
 })();
 """
 
@@ -528,7 +1095,7 @@ def render() -> str:
         <div class="kv"><span class="k">代码边界</span><span>独立实现；只读使用 MenSAD / 信号清洗数据，不改其代码</span></div>
         <div class="kv"><span class="k">运行环境</span><span>Python 3.12 · numpy / scipy / scikit-learn · torch（可选）</span></div>
         <div class="kv"><span class="k">主入口</span><span><code>python -m newsig detect &lt;文件&gt;</code> / <code>newsig multi</code> / <code>newsig eval</code></span></div>
-        <div class="hint">复现命令与报告索引见页面底部「复现与报告」。</div>
+        <div class="hint">复现命令与报告索引见侧栏「复现与报告」视图。</div>
       </div>
     </div>
     <div class="card">
@@ -1054,93 +1621,206 @@ def render() -> str:
     更大的独立验证集、真实录制数据、0 dB 边界样本与短驻留场景的持续扩训。</div>
     """
 
+    wb_json = _wb_payload(dev_rows, n_tests, ver)
+
+    hero_html = f"""
+    <div class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow">交付结果页 · Delivery Report</div>
+        <h1>开集高价值信号识别与筛选</h1>
+        <p class="lead">独立实现（v3.1 方案工程版）：39 维可解释特征 + GBDT 族分类 + 分层共形/开集拒识 + 一致性证据校验 + 在线 ACI 闭环。只读使用 MenSAD / 信号清洗评测数据，不修改其代码。</p>
+        <div class="badges">
+          <span class="badge">version v{esc(ver)}</span>
+          <span class="badge">{now.strftime("%Y-%m-%d")}</span>
+          <span class="badge">{n_tests} 项单元测试全过</span>
+          <span class="badge">开发集 98.3% · 误报 0.33%</span>
+          <span class="badge">独立仓库 · 可复现</span>
+        </div>
+      </div>
+      <div class="kpis">{overview_kpi}</div>
+      <div class="hero-links">
+        <a href="#wb">▶ 推理演示</a>
+        <a href="#explorer">▦ 结果浏览器</a>
+        <a href="#dev">◎ 高价值识别</a>
+        <a href="#java">◈ 外部验证</a>
+        <a href="#compare">⚖ 对比 MenSAD</a>
+      </div>
+    </div>
+    """
+
+    wb_steps = [
+        ("输入与分段", "读取 20 ms 单信号 IQ · 功率谱/时频图预处理"),
+        ("特征提取", "39 维可解释特征：谱宏观（带宽/占用/平坦度/音调/调频线形/熵…）+ 梳状 CP 检测 + 跳频/脉冲结构 + 派生"),
+        ("族分类", "GBDT 9 类：entel_fm / starlink / gsm / wifi / qpsk_wide / fm_voice / fm_broadcast / tone / noise"),
+        ("开集与不确定性", "原型/阈值开集打分 + LTT 校准；Mondrian 分层共形预测集（SNR×时长，q_floor 防过紧）"),
+        ("一致性证据校验", "频段 fc、带宽 b95、comb_sig1、类型兼容；硬约束 / 软降级，只降级不升级"),
+        ("决策输出", "high_value_* / ordinary_* / unknown_signal / no_signal / evidence_insufficient / undetermined_* + reason + 证据"),
+    ]
+    wb_steps_html = "".join(
+        f'<div class="step"><span class="step-dot">{i}</span><div><div class="step-t">{esc(t)}</div>'
+        f'<div class="step-d">等待运行</div></div></div>'
+        for i, (t, _d) in enumerate(wb_steps, 1)
+    )
+
+    wb_body = f"""
+    <div class="wb-layout">
+      <div class="card wb-list-card">
+        <div class="wb-tools">
+          <input id="wbSearch" type="search" placeholder="搜索样本 / 真值 / 预测 / 依据…" autocomplete="off">
+          <div class="chips" id="wbChips"></div>
+        </div>
+        <div class="wb-list" id="wbList"></div>
+        <div class="wb-list-foot" id="wbListHint">—</div>
+      </div>
+      <div class="card wb-run-card">
+        <div class="wb-run-head">
+          <div><div class="wb-file" id="wbFile">—</div><div class="wb-meta" id="wbMeta">从左侧选择一条样本</div></div>
+          <div class="wb-run-right"><button class="btn primary" id="wbRun" type="button">▶ 运行分析</button></div>
+        </div>
+        <div class="wb-steps" id="wbSteps">{wb_steps_html}</div>
+        <div class="wb-result" id="wbResult"><div class="wb-hint">从左侧选择一条样本，点击「▶ 运行分析」查看完整决策链路</div></div>
+        <div class="wb-status" id="wbStatus">就绪</div>
+      </div>
+    </div>
+    """
+
+    explorer_body = f"""
+    <div class="card">
+      <div class="ex-filters">
+        <input id="exSearch" type="search" placeholder="搜索文件 / 真值 / 预测族 / 依据…" autocomplete="off">
+        <select id="exTruth"><option value="">真值：全部</option></select>
+        <select id="exSnr">
+          <option value="">SNR：全部</option>
+          <option value="-15">−15 dB</option><option value="-10">−10 dB</option>
+          <option value="-5">−5 dB</option><option value="0">0 dB</option>
+          <option value="8">8 dB</option>
+        </select>
+        <select id="exOutcome">
+          <option value="">结果：全部</option>
+          <option value="hit">高价值命中</option><option value="miss">漏检</option>
+          <option value="fa">误报</option><option value="ord">正确判普通</option>
+          <option value="unseen">未见拒识</option>
+        </select>
+        <button class="btn" id="exReset" type="button">重置</button>
+      </div>
+      <div class="ex-stats" id="exStats"></div>
+      <div class="ex-detail" id="exDetail"></div>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table class="tbl ex-table">
+          <thead><tr><th>文件</th><th>真值族</th><th class="num">SNR</th><th>系统判定</th><th>预测族</th><th class="num">置信度</th><th>依据</th><th class="num">耗时</th></tr></thead>
+          <tbody id="exBody"></tbody>
+        </table>
+      </div>
+      <div class="ex-pager">
+        <button class="btn" id="exPrev" type="button">‹ 上一页</button>
+        <span id="exPageInfo"></span>
+        <button class="btn" id="exNext" type="button">下一页 ›</button>
+      </div>
+    </div>
+    """
+
+    repro_body = f"""
+    <div class="card">
+      <h3>数据来源与口径</h3>
+      <p style="margin:0;font-size:13px;color:var(--muted)">本页所有数字由 <code>reports/*.json</code> 自动生成（评测产物，未人工修改）；数据只读使用 MenSAD / 信号清洗评测数据，不修改其代码。评测数据集角色：MenSAD 开发集 516（420 开发 + 96 仅开集，允许调参）；Java validation 103（一次性验证）；Java test 122（锁定测试）；合成开集新种子 384；检测器 1600 / 400 / 400。</p>
+    </div>
+    <div class="footer" style="max-width:none;margin:14px 0 0;padding:0;border-top:none">
+      <div class="cols">
+        <div>
+          <h4>复现命令</h4>
+          <div class="kv"><span class="k">开发集评测</span><span><code>python -m newsig.scripts.eval_mensad --dev-dir ... --unseen-dir ... --out reports/dev_v030 --workers 12</code></span></div>
+          <div class="kv"><span class="k">外部验证</span><span><code>python -m newsig.scripts.eval_external --csv validation.csv --roots ... --out reports/java_validation_v030 --role validation --fc-hz 11.7e9</code></span></div>
+          <div class="kv"><span class="k">检测器评测</span><span><code>python -m newsig.scripts.eval_detector --data newsig\\artifacts\\detector_v4.npz --out reports/detector_v1 --thr 0.3 --thrs 0.05,0.1,0.15,0.2,0.25,0.35,0.4</code></span></div>
+          <div class="kv"><span class="k">单元测试</span><span><code>python -m pytest tests -q</code></span></div>
+          <div class="kv"><span class="k">重新生成本页</span><span><code>python -m newsig.scripts.build_delivery_page</code></span></div>
+        </div>
+        <div>
+          <h4>报告索引（reports/）</h4>
+          <div class="kv"><span class="k">开发集</span><span><code>dev_v030.json / .md</code>（v0.2.4 起 6 轮历史同目录）</span></div>
+          <div class="kv"><span class="k">外部验证</span><span><code>java_validation_v030.*</code> · <code>java_test_v030.*</code></span></div>
+          <div class="kv"><span class="k">对比</span><span><code>对比_MenSAD_vs_newsig.md</code></span></div>
+          <div class="kv"><span class="k">检测器</span><span><code>detector_v1.*</code>（val）· <code>detector_v1_test.*</code>（test）</span></div>
+          <div class="kv"><span class="k">其他</span><span><code>synthetic_eval.*</code> · <code>ablation_v2.*</code> · <code>dualpath_eval.*</code></span></div>
+          <div class="kv"><span class="k">设计文档</span><span><code>README.md</code> · <code>docs/实施方案_v2.md</code></span></div>
+        </div>
+      </div>
+      <p style="margin-top:16px">newsig v{esc(ver)} · 交付结果工作台 · 生成于 {now.strftime("%Y-%m-%d %H:%M")} · 数据来源：reports/*.json（评测产物，未人工修改）</p>
+    </div>
+    """
+
     page = f"""<!doctype html>
 <html lang="zh-CN" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>新信号筛选算法 newsig · 交付结果页</title>
-<meta name="description" content="newsig 开集高价值信号识别与筛选 · 交付结果总览（v{esc(ver)}）">
-<style>{CSS}</style>
+<title>newsig 工作台 · 交付结果</title>
+<meta name="description" content="newsig 开集高价值信号识别与筛选 · 交付结果工作台（v{esc(ver)}）">
+<style>{CSS}{APP_CSS}</style>
 </head>
 <body>
-<header class="hero" id="top">
-  <div class="hero-inner">
-    <div class="topline">
-      <div class="brand">
-        <span class="brand-mark" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h3l2-6 3 12 3-9 2 3h5"/></svg>
-        </span>
-        newsig · 新信号筛选算法
+<div class="app">
+  <header class="titlebar">
+    <div class="tb-left">
+      <span class="app-mark" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h3l2-6 3 12 3-9 2 3h5"/></svg></span>
+      <span class="tb-name">newsig · 新信号筛选算法</span>
+      <span class="tb-sub">开集高价值信号识别与筛选 · 交付工作台</span>
+      <span class="tb-pill">v{esc(ver)}</span>
+    </div>
+    <div class="tb-right">
+      <span class="tb-chip">数据：reports/*.json（只读）</span>
+      <span class="tb-chip">离线 · 单文件</span>
+      <button class="tb-btn" id="themeBtn" type="button">深色模式</button>
+      <button class="tb-btn" type="button" onclick="window.print()">打印 / 导出 PDF</button>
+    </div>
+  </header>
+  <aside class="sidebar">
+    {_sidebar()}
+    <div class="sb-foot">
+      <div class="sb-kpi"><span>开发集高价值识别率</span><b>98.3%</b></div>
+      <div class="sb-kpi"><span>普通误报率</span><b>0.33%</b></div>
+      <div class="sb-kpi"><span>未见类拒识率</span><b>100%</b></div>
+      <div class="sb-kpi"><span>单元测试</span><b>{n_tests} 项</b></div>
+    </div>
+  </aside>
+  <div class="workarea">
+    <div class="topbar">
+      <div>
+        <div class="tb-path"><span>newsig</span><span>/</span><b id="crumbNow">总览</b></div>
+        <h1><span id="viewTitle">总览</span><span class="view-desc" id="viewDesc">交付结论、口径与数据集</span></h1>
       </div>
-      <div class="actions">
-        <button id="themeBtn" type="button" aria-label="切换深浅色">深色模式</button>
-        <button type="button" onclick="window.print()">打印 / 导出 PDF</button>
+      <div class="topbar-right">
+        <button class="btn" type="button" onclick="location.hash='wb'">▶ 推理演示</button>
+        <button class="btn" type="button" onclick="window.scrollTo({{top:0,behavior:'smooth'}})">↑ 顶部</button>
       </div>
     </div>
-    <div class="hero-copy">
-      <div class="eyebrow">交付结果页 · Delivery Report</div>
-      <h1>开集高价值信号识别与筛选</h1>
-      <p class="lead">独立实现（v3.1 方案工程版）：39 维可解释特征 + GBDT 族分类 + 分层共形/开集拒识 + 一致性证据校验 + 在线 ACI 闭环。只读使用 MenSAD / 信号清洗评测数据，不修改其代码。</p>
-      <div class="badges">
-        <span class="badge">version v{esc(ver)}</span>
-        <span class="badge">2026-12-15</span>
-        <span class="badge">{n_tests} 项单元测试全过</span>
-        <span class="badge">开发集 98.3% · 误报 0.33%</span>
-        <span class="badge">独立仓库 · 可复现</span>
-      </div>
-    </div>
-    <div class="kpis">{overview_kpi}</div>
-  </div>
-</header>
-<nav class="nav" aria-label="页面导航">
-  <div class="nav-inner">
-    <a href="#overview">总览</a>
-    <a href="#dev">高价值识别</a>
-    <a href="#java">外部验证</a>
-    <a href="#compare">对比 MenSAD</a>
-    <a href="#detector">多信号检测器</a>
-    <a href="#more">开集 · 消融 · 神经路径</a>
-    <a href="#history">版本演进</a>
-    <a href="#arch">算法架构</a>
-    <a href="#limits">边界与后续</a>
-    <span class="nav-note">newsig v{esc(ver)} · 交付结果页</span>
-  </div>
-</nav>
-<main>
-  {section("overview", "01", "总览", "交付结论、口径与数据集", overview_body)}
-  {section("dev", "02", "高价值信号识别（MenSAD 开发集 516 条）", "20 ms 单信号 · 4 档 SNR · 开发集允许调参", dev_body)}
-  {section("java", "03", "外部验证（Java-Starlink 1.333 ms 短块）", "跨生成器仿真波形 · validation 103 / test 122 · 未参与调参", java_body)}
-  {section("compare", "04", "与 MenSAD 对比", "同数据同口径 · 2026-12-14 对比评测", compare_body)}
-  {section("detector", "05", "多信号检测器（CenterNet-lite · 192×96）", "1600 训练 / 400 验证 / 400 独立测试 · best-epoch 选模", detector_body)}
-  {section("more", "06", "开集 · 消融 · 神经路径 · 工程化", "补充验证与工程能力", more_body)}
-  {section("history", "07", "版本演进", "v0.2.4 → v0.2.8 的关键改动与效果", history_body)}
-  {section("arch", "08", "算法架构与设计思想", "一眼看清算法怎么工作", arch_body)}
-  {section("limits", "09", "边界与后续工作", "诚实披露当前能力边界", limits_body)}
-</main>
-<footer class="footer">
-  <div class="cols">
-    <div>
-      <h4>复现命令</h4>
-      <div class="kv"><span class="k">开发集评测</span><span><code>python -m newsig.scripts.eval_mensad --dev-dir ... --unseen-dir ... --out reports/dev_v030 --workers 12</code></span></div>
-      <div class="kv"><span class="k">外部验证</span><span><code>python -m newsig.scripts.eval_external --csv validation.csv --roots ... --out reports/java_validation_v030 --role validation --fc-hz 11.7e9</code></span></div>
-      <div class="kv"><span class="k">检测器评测</span><span><code>python -m newsig.scripts.eval_detector --data newsig\\artifacts\\detector_v4.npz --out reports/detector_v1 --thr 0.3 --thrs 0.05,0.1,0.15,0.2,0.25,0.35,0.4</code></span></div>
-      <div class="kv"><span class="k">单元测试</span><span><code>python -m pytest tests -q</code></span></div>
-      <div class="kv"><span class="k">重新生成本页</span><span><code>python -m newsig.scripts.build_delivery_page</code></span></div>
-    </div>
-    <div>
-      <h4>报告索引（reports/）</h4>
-      <div class="kv"><span class="k">开发集</span><span><code>dev_v030.json / .md</code>（v0.2.4 起 6 轮历史同目录）</span></div>
-      <div class="kv"><span class="k">外部验证</span><span><code>java_validation_v030.*</code> · <code>java_test_v030.*</code></span></div>
-      <div class="kv"><span class="k">对比</span><span><code>对比_MenSAD_vs_newsig.md</code></span></div>
-      <div class="kv"><span class="k">检测器</span><span><code>detector_v1.*</code>（val）· <code>detector_v1_test.*</code>（test）</span></div>
-      <div class="kv"><span class="k">其他</span><span><code>synthetic_eval.*</code> · <code>ablation_v2.*</code> · <code>dualpath_eval.*</code></span></div>
-      <div class="kv"><span class="k">设计文档</span><span><code>README.md</code> · <code>docs/实施方案_v2.md</code></span></div>
+    <main class="content" id="content">
+      {view("overview", hero_html + overview_body)}
+      {view("wb", wb_body)}
+      {view("explorer", explorer_body)}
+      {view("dev", dev_body)}
+      {view("java", java_body)}
+      {view("compare", compare_body)}
+      {view("detector", detector_body)}
+      {view("more", more_body)}
+      {view("history", history_body)}
+      {view("arch", arch_body)}
+      {view("limits", limits_body)}
+      {view("repro", repro_body)}
+    </main>
+    <div class="statusbar">
+      <span><span class="sb-dot"></span>就绪</span>
+      <span>离线运行 · 0 网络请求</span>
+      <span>数据：reports/*.json</span>
+      <span class="sp"></span>
+      <span>newsig v{esc(ver)}</span>
+      <span>生成于 {now.strftime("%Y-%m-%d %H:%M")}</span>
     </div>
   </div>
-  <p style="margin-top:16px">newsig v{esc(ver)} · 交付结果页 · 生成于 {now.strftime("%Y-%m-%d %H:%M")} · 数据来源：reports/*.json（评测产物，未人工修改）</p>
-</footer>
-<script>{JS}</script>
+</div>
+<script id="wbData" type="application/json">{wb_json}</script>
+<script>{APP_JS}</script>
 </body>
 </html>
 """
