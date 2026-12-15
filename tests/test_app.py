@@ -4,8 +4,10 @@
 """
 from __future__ import annotations
 
+import importlib.util
 import sys
 import types
+import zipfile
 from pathlib import Path
 
 from newsig import app, serve
@@ -118,3 +120,43 @@ def test_desktop_packaging_entry_points():
     ):
         assert token in text, f"spec 缺少：{token}"
     assert (ROOT / "packaging" / "make_icon.py").is_file()
+
+
+def test_desktop_launchers_and_release(tmp_path):
+    """根目录启动/打包 bat、使用说明与发布打包脚本（避免再误点 build 中间 exe）。"""
+    start = ROOT / "启动桌面版.bat"
+    build = ROOT / "打包桌面版.bat"
+    assert start.is_file() and build.is_file()
+    start_txt = start.read_text(encoding="utf-8")
+    assert "dist\\newsig交付工作台\\newsig交付工作台.exe" in start_txt
+    assert "pause" in start_txt.lower()
+    build_txt = build.read_text(encoding="utf-8")
+    for token in ("newsig_workbench.spec", "--workpath", "%TEMP%\\newsig_build", "make_release.py"):
+        assert token in build_txt, f"打包 bat 缺少：{token}"
+
+    note = ROOT / "docs" / "使用说明_桌面版.txt"
+    assert note.is_file()
+    note_txt = note.read_text(encoding="utf-8")
+    for token in ("newsig交付工作台.exe", "dist\\newsig交付工作台", "python312.dll"):
+        assert token in note_txt, f"使用说明缺少：{token}"
+
+    # 发布打包：在 tmp_path 里造 app 目录与 zip，不触碰真实 dist
+    spec = importlib.util.spec_from_file_location(
+        "newsig_make_release", ROOT / "packaging" / "make_release.py"
+    )
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    app_dir = tmp_path / "dist" / "newsig交付工作台"
+    app_dir.mkdir(parents=True)
+    (app_dir / "newsig交付工作台.exe").write_bytes(b"MZ" + b"\0" * 64)
+    (app_dir / "使用说明.txt").write_text("old", encoding="utf-8")
+    (app_dir / "data.txt").write_text("x", encoding="utf-8")
+    out = mod.pack_release(app_dir=app_dir, dist_dir=tmp_path / "dist", version="9.9.9", note_src=note)
+    assert out == tmp_path / "dist" / "newsig交付工作台-v9.9.9-win64.zip"
+    assert (app_dir / "使用说明.txt").read_text(encoding="utf-8") == note_txt
+    with zipfile.ZipFile(out) as zf:
+        names = set(zf.namelist())
+    assert "newsig交付工作台/newsig交付工作台.exe" in names
+    assert "newsig交付工作台/使用说明.txt" in names
+    assert "newsig交付工作台/data.txt" in names

@@ -7,7 +7,7 @@
 **唯一数据源是本次运行**：页面不预置任何评测数字、报告或静态结果。打开后默认进入「自选数据」空态；只有上传或选择数据并点「▶ 开始分析」后，结果总览（命中 / 漏检 / 误报 / 拒识、按 SNR / 真值族 / 原因 / 置信度分布、漏检误报明细）、结果明细（逐条筛选、搜索、分页、完整判定 / 证据 / 概率 / 融合表、CSV / JSON 导出）与推理演示（从本次结果选样本、6 步流水线、手动运行）才会基于本次运行填充；未运行前均为空态。分析完成后会自动跳到「结果总览」。**算法说明**只讲方法、设计原则、模块地图与使用边界，不含评测数字。原「对比 MenSAD」视图及所有预置评测视图已删除（仅保留数据来源说明）。
 「自选数据」需要在本机启动分析服务：**双击项目根目录 `启动交付工作台.bat`**（自动启动服务并打开 `http://127.0.0.1:8765/`），或执行 `& $py -m newsig serve --open`（见快速开始第 9 步）；也可先直接 `file://` 打开页面，再启动服务（页面每 2 秒自动重连）。未启动服务时「自选数据」显示离线引导面板（一键复制命令、重新检测服务、打开实时工作台），服务就绪后可直接点「📂 选择数据目录…」弹出系统文件夹选择框。
 
-**桌面版（免浏览器，像下载的软件一样点击运行）**：`dist\newsig交付工作台\newsig交付工作台.exe`（Windows 原生窗口，内嵌本机分析服务；双击即用，不打开浏览器；图标/任务栏/桌面快捷方式均可用）。源码运行 `& $py -m newsig app`；重新打包 `& $py -m PyInstaller --clean --noconfirm packaging\newsig_workbench.spec`（见快速开始第 10 步）。桌面版与浏览器版共用同一份数据驱动工作台：打开默认「自选数据」空态，选/传数据 → 「开始分析」→ 结果总览 / 结果明细 / 推理演示。桌面版仅打包页面与主路径 artifact（`family_v1.pkl` / `policy_v2.json` / `openset_v1.npz`），不带 torch 与评测数据；多信号入口在无学习式检测器时按设计自动回退能量分割。
+**桌面版（免浏览器，像下载的软件一样点击运行）**：双击项目根目录 `启动桌面版.bat`，或直接运行 `dist\newsig交付工作台\newsig交付工作台.exe`（Windows 原生窗口，内嵌本机分析服务；双击即用，不打开浏览器；图标/任务栏/桌面快捷方式均可用）。发布包：`dist\newsig交付工作台-v0.2.13-win64.zip`（解压到任意目录后双击其中的 exe）。注意：**不要运行 `build\` 目录里的 exe**——那是 PyInstaller 的中间产物，缺少 `_internal` 会报「Failed to load Python DLL ... python312.dll」；现在打包改用系统临时目录作 workpath，项目里不再生成 `build\`（旧的可直接删除）。源码运行 `& $py -m newsig app`；重新打包双击 `打包桌面版.bat`（等价于 `& $py -m PyInstaller --clean --noconfirm --workpath "%TEMP%\newsig_build" packaging\newsig_workbench.spec` 后执行 `& $py packaging\make_release.py`，见快速开始第 10 步）。桌面版与浏览器版共用同一份数据驱动工作台：打开默认「自选数据」空态，选/传数据 → 「开始分析」→ 结果总览 / 结果明细 / 推理演示。桌面版仅打包页面与主路径 artifact（`family_v1.pkl` / `policy_v2.json` / `openset_v1.npz`），不带 torch 与评测数据；多信号入口在无学习式检测器时按设计自动回退能量分割。
 
 ## 快速开始
 
@@ -50,7 +50,7 @@ cd 'D:\新信号筛选算法'
 # 7) 合成开集新种子评测（384 条，约 147 s）与外部验证集评测见上
 & $py -m newsig.scripts.eval_synthetic --out reports/synthetic_eval --n-per 8 --seed 20261215 --workers 12
 
-# 8) 单元测试（63 条，含在线 ACI、对抗/鲁棒性、本机分析服务与桌面版）
+# 8) 单元测试（64 条，含在线 ACI、对抗/鲁棒性、本机分析服务与桌面版）
 & $py -m pytest tests -q
 
 # 9) 交付工作台 · 自选数据（本机分析服务：127.0.0.1:8765，自动重建页面并打开浏览器；
@@ -61,10 +61,12 @@ cd 'D:\新信号筛选算法'
 #    （选中目录自动加入待分析并打开浏览列表）；或浏览本机目录（点击目录进入、点击文件加入、
 #    绿色「✓ 选择当前目录（N 文件）」整目录加入，最多 300 个）→ 运行分析 → 查看判定/证据详情 → 导出 CSV/JSON
 
-# 10) 桌面版交付工作台（原生窗口，不打开浏览器；等同直接双击 exe）
+# 10) 桌面版交付工作台（原生窗口，不打开浏览器；等同双击 启动桌面版.bat / dist 下的 exe）
 & $py -m newsig app
-#    重新打包（PyInstaller onedir，约 1–2 分钟；产物 dist\newsig交付工作台\newsig交付工作台.exe）：
-& $py -m PyInstaller --clean --noconfirm packaging\newsig_workbench.spec
+#    重新打包（可双击根目录 打包桌面版.bat；PyInstaller onedir，约 1–2 分钟；中间文件放系统临时目录，
+#    不在项目内生成 build\；产物 dist\newsig交付工作台\newsig交付工作台.exe + 发布 zip）：
+& $py -m PyInstaller --clean --noconfirm --workpath "$env:TEMP\newsig_build" packaging\newsig_workbench.spec
+& $py packaging\make_release.py     # 同步 docs\使用说明_桌面版.txt → dist，并打 zip 发布包
 #    图标重绘（可选，需要 Pillow）：& $py packaging\make_icon.py
 ```
 
@@ -85,10 +87,11 @@ cd 'D:\新信号筛选算法'
 
 v0.2.13 变更（桌面版交付工作台：打包为 Windows 原生窗口应用，不打开浏览器；不改变算法主路径）：
 1. **桌面应用**：新增 `newsig/app.py`——进程内启动本机分析服务（随机空闲端口）+ pywebview（Edge WebView2）原生窗口加载交付工作台 `http://127.0.0.1:{port}/?app=1`；窗口关闭即停服务；`python -m newsig app`（`cli.py` 新增 `app` 子命令；`--no-gui` 只起服务用于调试/自动化）。窗口默认 1400×920，`window_geometry()` 按屏幕 DIP 自适应并居中（宽 ≤ 屏幕 94%、高 ≤ 82%，给任务栏留余量，不低于最小尺寸 1120×700）。
-2. **打包**：`packaging/newsig_workbench.spec`（PyInstaller onedir、窗口化 `console=False`、`packaging/icon.ico`）+ `packaging/launch_app.py` 入口 + `packaging/make_icon.py` 图标生成；页面与主路径 artifact 随包进 `_internal/`。产物 `dist\newsig交付工作台\newsig交付工作台.exe`（整目录压缩分发）。冻结分支：`config.ROOT` 指向 `sys._MEIPASS`；`serve.shortcuts()` 用「程序目录」代替「仓库根目录」；文件夹选择框在冻结后改走自身 exe 的 `--pickdir <初始目录> <临时文件>` 子进程（窗口化 exe 无 stdout）。
+2. **打包**：`packaging/newsig_workbench.spec`（PyInstaller onedir、窗口化 `console=False`、`packaging/icon.ico`）+ `packaging/launch_app.py` 入口 + `packaging/make_icon.py` 图标生成 + `packaging/make_release.py` 发布收尾（同步 `docs\使用说明_桌面版.txt` 并打 zip）；页面与主路径 artifact 随包进 `_internal/`。产物 `dist\newsig交付工作台\newsig交付工作台.exe` 与 `dist\newsig交付工作台-v0.2.13-win64.zip`。冻结分支：`config.ROOT` 指向 `sys._MEIPASS`；`serve.shortcuts()` 用「程序目录」代替「仓库根目录」；文件夹选择框在冻结后改走自身 exe 的 `--pickdir <初始目录> <临时文件>` 子进程（窗口化 exe 无 stdout）。
 3. **页面桌面模式**：`?app=1` 时隐藏「打开实时工作台」与离线引导面板，顶栏 chip 改「桌面版 · 本机离线」、状态栏改「本地桌面应用 · 0 外网请求」，服务异常文案改为「请重启桌面应用」；其余数据驱动语义不变。
-4. 测试：新增 `tests/test_app.py`（窗口地址、窗口尺寸自适应与居中、`--pickdir` 文件回传、冻结 `_ask_directory`、冻结 ROOT/快捷入口、打包入口与 spec 清单）+ `tests/test_serve.py` 桌面模式标记与 hash 路由回归，全量 **63 条** pytest 通过；版本号 0.2.13。
+4. 测试：新增 `tests/test_app.py`（窗口地址、窗口尺寸自适应与居中、`--pickdir` 文件回传、冻结 `_ask_directory`、冻结 ROOT/快捷入口、打包入口与 spec 清单、启动/打包 bat 与发布打包）+ `tests/test_serve.py` 桌面模式标记与 hash 路由回归，全量 **64 条** pytest 通过；版本号 0.2.13。
 5. 修复：页面 hash 路由由 `#run` 改为 `#/run`（视图元素 id 仍为 `run`），避免 Chromium/WebView2 把 hash 当锚点滚动到视图元素——曾在较矮窗口打开时自动滚到页底、页头说明被顶栏遮住；旧式 `#run` 深链仍兼容；新增回归测试 `test_page_hash_routes_avoid_anchor_scroll`。
+6. 修复打包易误点：PyInstaller 中间产物不再落在项目 `build\`（改用 `--workpath "%TEMP%\newsig_build"`，`打包桌面版.bat` 已内置），避免运行到缺 `_internal` 的中间 exe 而报「Failed to load Python DLL ... python312.dll」；新增根目录 `启动桌面版.bat`、`打包桌面版.bat`，使用说明源文件入库 `docs\使用说明_桌面版.txt`（随 `make_release.py` 同步进 dist 与 zip）。
 
 v0.2.12 变更（数据驱动工作台：删除全部预置结果，结果只来自本次运行；不改变算法主路径）：
 1. **唯一数据源 = 本次运行**：交付工作台不再内嵌 `reports/*.json` 的 12 个评测视图（高价值识别 / 外部验证 / 多信号检测器 / 开集·消融·神经路径 / 版本演进 / 算法架构 / 边界与后续 / 复现与报告 等全部移除），页面不再出现任何预置评测数字（98.3%、117/120、46/103、63/122、516 条等）。
@@ -278,7 +281,7 @@ newsig/
                        build_detector_data / train_detector / eval_detector / train_dualpath /
                        eval_dualpath / analyze_one / bench / drift_weekly / mine_hardneg / export_onnx /
                        build_delivery_page
-tests/                 63 条单元测试（core / extended / neural / engineering / taxonomy / online / adversarial / serve / app）
+tests/                 64 条单元测试（core / extended / neural / engineering / taxonomy / online / adversarial / serve / app）
 packaging/             PyInstaller 打包：newsig_workbench.spec、launch_app.py、make_icon.py、icon.ico
 dist/                  桌面版产物：newsig交付工作台\newsig交付工作台.exe（整目录分发，可压缩 zip）
 docs/                  交付结果页.html（数据驱动工作台，无预置评测数字）、实施方案_v1.md、实施方案_v2.md
