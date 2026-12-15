@@ -244,6 +244,7 @@ ICONS = {
     "nodes": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M6.8 7.2l3.6 9M17.2 7.2l-3.6 9M7 6h10"/></svg>',
     "shield": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M12 8v5M12 16.5v.5"/></svg>',
     "terminal": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 10l3 2.5L7 15M13 15h4"/></svg>',
+    "upload": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg>',
 }
 
 # (view_id, 侧栏标题, 顶栏副标题, 分组, 图标)
@@ -251,12 +252,13 @@ VIEW_SPEC = [
     ("overview", "总览", "交付结论、口径与数据集", "工作台", "grid"),
     ("wb", "推理演示", "选一条评测样本 · 逐步运行分析流水线", "工作台", "play"),
     ("explorer", "结果浏览器", "516 条开发集逐条结果 · 筛选、搜索与决策详情", "工作台", "table"),
+    ("run", "自选数据", "上传文件或选择本机目录 · 本机服务实时推理 · 导出结果", "工作台", "upload"),
     ("dev", "高价值信号识别", "MenSAD 开发集 516 条 · 20 ms 单信号 · 4 档 SNR", "评测结果", "target"),
     ("java", "外部验证", "Java-Starlink 1.333 ms 短块 · validation 103 / test 122 · 未参与调参", "评测结果", "globe"),
     ("compare", "对比 MenSAD", "同数据同口径 · 2026-12-14 对比评测", "评测结果", "scale"),
     ("detector", "多信号检测器", "CenterNet-lite · 192×96 矩形谱图 · 1600 / 400 / 400", "评测结果", "wave"),
     ("more", "开集 · 消融 · 神经路径", "合成开集新种子 / 特征组消融 / DualPathNet / 工程化", "能力与演进", "layers"),
-    ("history", "版本演进", "v0.2.4 → v0.2.8 的关键改动与效果", "能力与演进", "clock"),
+    ("history", "版本演进", "v0.2.4 → v0.2.9 的关键改动与效果", "能力与演进", "clock"),
     ("arch", "算法架构", "处理流程、设计原则与模块地图", "能力与演进", "nodes"),
     ("limits", "边界与后续", "诚实披露当前能力边界与下一步", "能力与演进", "shield"),
     ("repro", "复现与报告", "复现命令与 reports/ 报告索引", "收尾", "terminal"),
@@ -707,6 +709,76 @@ html[data-theme="dark"] .mini-tag.warn{background:#3a2a0a;color:#fcd34d}
 .ex-detail .res-head{background:var(--surface-2)}
 .ex-table td code{word-break:break-all}
 .hero-links a::before{content:"";display:inline-block}
+
+/* ---------------- 自选数据（本机分析服务） ---------------- */
+.run-grid{display:grid;grid-template-columns:minmax(340px,.92fr) minmax(0,1.08fr);gap:14px;align-items:start}
+.run-src h3{font-size:15px;margin:0 0 10px}
+.run-svc{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--muted);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:10px;line-height:1.5}
+.run-svc.on{color:#166534;border-color:#bbf7d0;background:#f0fdf4}
+[data-theme=dark] .run-svc.on{color:#86efac;border-color:#14532d;background:#052e16}
+.run-svc.off{color:#92400e;border-color:#fde68a;background:#fffbeb}
+[data-theme=dark] .run-svc.off{color:#fcd34d;border-color:#78350f;background:#451a03}
+.run-svc code{font-size:11px;background:transparent;padding:0;color:inherit}
+.run-opt-grid{display:grid;gap:8px}
+.run-cardbtn{display:block;text-align:left;width:100%;border:1px dashed var(--line);background:var(--surface);border-radius:10px;padding:10px 12px;cursor:pointer;transition:.15s;font:inherit;color:inherit}
+.run-cardbtn:hover{border-color:var(--brand);background:var(--chip)}
+.run-cardbtn b{display:block;font-size:13px;margin-bottom:2px}
+.run-cardbtn span{display:block;font-size:11.5px;color:var(--muted);line-height:1.5}
+.run-upload-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.run-filechip{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:3px 9px;max-width:100%}
+.run-filechip b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:230px}
+.run-filechip i{font-style:normal;cursor:pointer;color:var(--muted)}
+.run-filechip i:hover{color:var(--bad)}
+.run-pathbox{margin-top:8px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--surface-2)}
+.run-row{display:flex;gap:6px;align-items:center}
+.run-row input{flex:1 1 auto;min-width:0}
+.run-row .btn{flex:0 0 auto}
+.run-shortcuts{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+.run-shortcuts button{font-size:11px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:2px 9px;cursor:pointer;color:var(--muted);font:inherit}
+.run-shortcuts button:hover{color:var(--brand);border-color:var(--brand)}
+.run-browser-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--muted);margin:6px 0 4px}
+.run-browser-head code{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;max-width:100%}
+.run-browser{max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:2px 0}
+.run-brow{display:flex;align-items:center;gap:6px;padding:5px 9px;font-size:12px;border-bottom:1px solid var(--line)}
+.run-brow:last-child{border-bottom:none}
+.run-brow .rn{flex:1 1 auto;min-width:0;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.run-brow .rn:hover{color:var(--brand)}
+.run-brow .rd{color:var(--muted);font-size:11px;flex:0 0 auto}
+.run-brow .ra{flex:0 0 auto;font-size:11px;border:1px solid var(--line);border-radius:6px;padding:1px 6px;cursor:pointer;background:var(--surface-2);color:var(--muted);font:inherit}
+.run-brow .ra:hover{color:var(--brand);border-color:var(--brand)}
+.run-picked{margin-top:8px;display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--muted)}
+.run-picked .pk{display:flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:3px 8px;color:var(--ink)}
+.run-picked .pk span{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.run-picked .pk i{font-style:normal;cursor:pointer;color:var(--muted)}
+.run-picked .pk i:hover{color:var(--bad)}
+.run-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.run-opts label{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--muted)}
+.run-opts label.chk{flex-direction:row;align-items:center;gap:6px;color:var(--ink);font-size:12px;grid-column:1 / -1}
+.run-opts input,.run-opts select{font:inherit;font-size:12.5px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);width:100%}
+.run-opts label.chk input{width:auto}
+.run-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:12px}
+.run-status{font-size:12px;color:var(--muted);margin-left:auto}
+.run-status.busy{color:var(--brand)}
+.run-status.bad{color:var(--bad)}
+.run-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.run-kpi{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.run-kpi b{display:block;font-size:18px;letter-spacing:-.02em}
+.run-kpi span{font-size:11px;color:var(--muted)}
+.run-kpi.good b{color:var(--good)}.run-kpi.bad b{color:var(--bad)}.run-kpi.warn b{color:var(--warn)}
+.run-detail:not(:empty){margin-bottom:12px}
+.run-detail .res-head{background:var(--surface-2)}
+.run-table td code{word-break:break-all}
+.run-res-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.run-res-head h3{margin:0}
+.run-res-head .run-actions{margin:0}
+.run-res{margin-top:14px}
+.run-errors{margin-top:8px;font-size:11.5px;color:var(--warn);display:flex;flex-direction:column;gap:3px}
+.run-errors:empty{display:none}
+.run-hint{font-size:12px;color:var(--muted);line-height:1.6}
+.run-pager{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:10px;font-size:12px;color:var(--muted)}
+@media (max-width:1100px){.run-grid{grid-template-columns:1fr}}
+@media (max-width:700px){.run-kpis{grid-template-columns:repeat(2,1fr)}.run-opts{grid-template-columns:1fr}}
+@media print{.run-src,.run-actions,.run-browser,.run-pathbox,.run-opt-grid,.run-shortcuts{display:none!important}.run-grid{display:block}.run-kpis{grid-template-columns:repeat(4,1fr)}}
 """
 
 
@@ -731,7 +803,9 @@ APP_JS = r"""(function(){
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function famShort(k){ return FAMILY_SHORT[k]||k||'—'; }
   function fmtBw(khz){ if(khz==null) return '—'; return khz>=1000 ? (khz/1000).toFixed(1)+' MHz' : khz.toFixed(1)+' kHz'; }
+  function tlTxt(tl){ return tl==='high_value'?'高价值':tl==='ordinary'?'普通':tl==='noise'?'噪声':tl==='unseen'?'未见类':tl==='unknown'?'未标注':(tl||'未标注'); }
   function outcome(r){
+    if(r.tl==='unknown'||!r.tl) return {t:'未标注',s:'未标注',c:'neutral'};
     if(r.tl==='high_value'){ if(!r.hv) return {t:'漏检',s:'漏检',c:'bad'}; return r.fam===r.t ? {t:'命中（正确族）',s:'命中',c:'good'} : {t:'命中（族错）',s:'族错',c:'warn'}; }
     if(r.tl==='unseen'){ return r.hv ? {t:'误报（未见类）',s:'误报',c:'bad'} : {t:'正确拒识',s:'拒识',c:'good'}; }
     if(r.tl==='noise'){ return r.hv ? {t:'误报',s:'误报',c:'bad'} : {t:'正确判普通',s:'普通',c:'good'}; }
@@ -792,7 +866,7 @@ APP_JS = r"""(function(){
     '<div class="res-head">'+
       '<div><div class="res-kicker">系统判定</div>'+
       '<div class="res-verdict"><span class="vdot '+v.c+'"></span><span class="vtext">'+esc(v.t)+'</span><span class="eval-chip '+o.c+'">'+esc(o.t)+'</span></div>'+
-      '<div class="res-sub"><code>'+esc(r.reason)+'</code> · '+esc(REASON_ZH[r.reason]||'')+' · 真值 '+esc(famShort(r.t))+'（'+esc(r.tl)+'，'+r.snr+' dB）</div></div>'+
+      '<div class="res-sub"><code>'+esc(r.reason)+'</code> · '+esc(REASON_ZH[r.reason]||'')+' · 真值 '+(r.t?esc(famShort(r.t)):'未标注')+'（'+esc(tlTxt(r.tl))+(r.snr!=null?('，'+r.snr+' dB'):'')+'）</div></div>'+
       '<div class="res-conf"><div class="res-conf-v">'+(r.conf!=null? r.conf.toFixed(3):'—')+'</div><div class="res-conf-l">置信度</div></div>'+
     '</div>'+
     '<div class="res-grid">'+
@@ -801,7 +875,7 @@ APP_JS = r"""(function(){
       '<div><div class="res-col-t">共形预测集（'+(r.pset||[]).length+' 类）</div><div class="pset">'+pset+'</div>'+
         '<div class="res-col-t" style="margin-top:12px">一致性 / 融合证据</div>'+fusionTable(r)+'</div>'+
     '</div>'+
-    '<details class="raw"><summary>查看原始结果 JSON（dev_v030.json 行）</summary><pre>'+esc(JSON.stringify(r,null,1))+'</pre></details>';
+    '<details class="raw"><summary>查看原始结果 JSON（当前记录）</summary><pre>'+esc(JSON.stringify(r,null,1))+'</pre></details>';
   }
 
   /* ---------------- 推理演示 ---------------- */
@@ -983,6 +1057,274 @@ APP_JS = r"""(function(){
     renderEx();
   }
 
+  /* ---------------- 自选数据（本机分析服务） ---------------- */
+  var runReady=false, runUploads=[], runPicked=[], runRows=[], runSel=null, runPage=0, RUN_PAGE=50, runBusy=false;
+  var runErrs=[], runParent=null, runBrowseInit=false;
+  var RUN_BASE=(location.protocol==='http:'||location.protocol==='https:')?location.origin:'http://127.0.0.1:8765';
+  function apiUrl(p){ return (location.protocol==='http:'||location.protocol==='https:')?p:(RUN_BASE+p); }
+  function numOrNull(el){ if(!el) return null; var v=(el.value||'').trim(); if(v==='') return null; var n=Number(v); return isFinite(n)?n:null; }
+  function runSetStatus(msg, cls){
+    var st=document.getElementById('runStatus');
+    if(st){ st.textContent=msg||'就绪'; st.className='run-status'+(cls?(' '+cls):''); }
+  }
+  function runErrsSet(arr){
+    runErrs=arr||[];
+    var el=document.getElementById('runErrors'); if(!el) return;
+    el.innerHTML=runErrs.map(function(e){ return '<div>⚠ '+esc(e)+'</div>'; }).join('');
+  }
+  function runAddErr(e){
+    if(!e) return; if(runErrs.indexOf(e)<0) runErrs.push(e);
+    var el=document.getElementById('runErrors'); if(!el) return;
+    el.innerHTML=runErrs.map(function(x){ return '<div>⚠ '+esc(x)+'</div>'; }).join('');
+  }
+  function runHealth(){
+    var box=document.getElementById('runSvc'), sb=document.getElementById('svcStatus');
+    if(box){ box.className='run-svc'; box.innerHTML='<span class="sb-dot"></span> 正在连接本机分析服务…'; }
+    fetch(apiUrl('/api/health')).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(function(h){
+      var miss=Object.keys(h.artifacts||{}).filter(function(k){ return !h.artifacts[k].exists; });
+      var detail=miss.length?(' · 缺失 artifact：'+esc(miss.join('、'))+(miss.indexOf('family')>=0||miss.indexOf('policy')>=0?'（请先运行训练 / 标定脚本）':'')):' · 主路径 artifact 齐全';
+      if(box){ box.className='run-svc on'; box.innerHTML='<span>●</span> 本机分析服务已连接 · newsig v'+esc(h.version)+detail; }
+      if(sb) sb.textContent='本机服务：已连接 v'+h.version;
+    }).catch(function(){
+      if(box){ box.className='run-svc off'; box.innerHTML='<span>●</span> 未连接本机分析服务：请在项目目录运行 <code>python -m newsig serve --open</code> 后刷新本页；「自选数据」需要它，离线查看其它视图不受影响。'; }
+      if(sb) sb.textContent='本机服务：未连接';
+    });
+  }
+  function renderUploads(){
+    var el=document.getElementById('runUploadList'); if(!el) return;
+    el.innerHTML=runUploads.length?runUploads.map(function(u,i){
+      return '<span class="run-filechip"><b title="'+esc(u.name)+'">'+esc(u.name)+'</b><i data-rmu="'+i+'" title="移除">✕</i></span>';
+    }).join(''):'<span class="hint">尚未选择上传文件</span>';
+  }
+  function renderPicked(){
+    var el=document.getElementById('runPicked'); if(!el) return;
+    el.innerHTML=runPicked.length?runPicked.map(function(p,i){
+      return '<div class="pk"><span title="'+esc(p)+'">'+esc(p)+'</span><i data-rmp="'+i+'" title="移除">✕</i></div>';
+    }).join(''):'<span class="hint">未加入路径：可在上方目录里点「＋整目录」批量加入，或给文件点「＋加入」</span>';
+  }
+  function runPick(path, isDir){
+    if(!path) return;
+    if(runPicked.indexOf(path)<0) runPicked.push(path);
+    renderPicked();
+    runSetStatus('已加入 '+(isDir?'目录':'文件')+' · 待分析 '+runPicked.length+' 项');
+  }
+  function initRun(){
+    if(runReady) return; runReady=true;
+    runHealth();
+    renderUploads(); renderPicked(); renderRunKpis(); renderRunTable();
+    var fi=document.getElementById('runFile');
+    if(fi) fi.addEventListener('change',function(){
+      var fs=[].slice.call(fi.files||[]);
+      fs.forEach(function(f){ if(!runUploads.some(function(u){return u.name===f.name && u.file.size===f.size;})) runUploads.push({name:f.name,file:f}); });
+      fi.value=''; renderUploads();
+      runSetStatus('已选择 '+runUploads.length+' 个上传文件');
+    });
+    var ul=document.getElementById('runUploadList');
+    if(ul) ul.addEventListener('click',function(e){
+      var i=e.target.getAttribute&&e.target.getAttribute('data-rmu'); if(i==null) return;
+      runUploads.splice(parseInt(i,10),1); renderUploads();
+    });
+    var pk=document.getElementById('runPicked');
+    if(pk) pk.addEventListener('click',function(e){
+      var i=e.target.getAttribute&&e.target.getAttribute('data-rmp'); if(i==null) return;
+      runPicked.splice(parseInt(i,10),1); renderPicked();
+    });
+    var bb=document.getElementById('runBrowseBtn');
+    if(bb) bb.addEventListener('click',function(){
+      var pb=document.getElementById('runPathBox'); if(!pb) return;
+      pb.hidden=!pb.hidden;
+      if(!pb.hidden && !runBrowseInit){ runBrowseInit=true; runLoadDir(''); }
+    });
+    var go=document.getElementById('runGo');
+    if(go) go.addEventListener('click',function(){ runLoadDir((document.getElementById('runPath')||{}).value||''); });
+    var pathEl=document.getElementById('runPath');
+    if(pathEl) pathEl.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); runLoadDir(pathEl.value||''); } });
+    var add=document.getElementById('runAdd');
+    if(add) add.addEventListener('click',function(){ var v=((document.getElementById('runPath')||{}).value||'').trim(); if(v) runPick(v,false); });
+    var sc=document.getElementById('runShortcuts');
+    if(sc) sc.addEventListener('click',function(e){ var b=e.target.closest('button'); if(b&&b.getAttribute('data-path')) runLoadDir(b.getAttribute('data-path')); });
+    var up=document.getElementById('runUp');
+    if(up) up.addEventListener('click',function(){ if(runParent) runLoadDir(runParent); });
+    var br=document.getElementById('runBrowser');
+    if(br) br.addEventListener('click',function(e){
+      var t=e.target;
+      var dd=t.getAttribute&&t.getAttribute('data-adddir');
+      if(dd!=null){ runPick(dd,true); return; }
+      var af=t.getAttribute&&t.getAttribute('data-addfile');
+      if(af!=null){ runPick(af,false); return; }
+      var rn=t.closest?t.closest('.rn'):null; if(!rn) return;
+      var p=rn.getAttribute('data-path');
+      if(rn.getAttribute('data-dir')) runLoadDir(p);
+      else if(rn.getAttribute('data-file')) runPick(p,false);
+    });
+    var runBtn=document.getElementById('runRun'); if(runBtn) runBtn.addEventListener('click',runStart);
+    var clr=document.getElementById('runClear'); if(clr) clr.addEventListener('click',runClear);
+    var cs=document.getElementById('runCsv'); if(cs) cs.addEventListener('click',runCsv);
+    var js=document.getElementById('runJson'); if(js) js.addEventListener('click',runJson);
+    var body=document.getElementById('runBody');
+    if(body) body.addEventListener('click',function(e){
+      var tr=e.target.closest('tr'); if(!tr) return;
+      var i=parseInt(tr.getAttribute('data-i'),10); var r=runRows[i]; if(!r) return;
+      runSel=r; renderRunTable(); var d=document.getElementById('runDetail'); if(d) d.innerHTML=renderDetail(r);
+    });
+    var prev=document.getElementById('runPrev'), next=document.getElementById('runNext');
+    if(prev) prev.addEventListener('click',function(){ if(runPage>0){ runPage--; renderRunTable(); } });
+    if(next) next.addEventListener('click',function(){ runPage++; renderRunTable(); });
+  }
+  function runLoadDir(path){
+    runSetStatus('正在读取目录…','busy');
+    fetch(apiUrl('/api/ls'+(path?('?path='+encodeURIComponent(path)):''))).then(function(r){ return r.json(); }).then(function(d){
+      if(!d || d.error){ runSetStatus('目录读取失败','bad'); runAddErr(d&&d.error?d.error:'目录读取失败'); return; }
+      runParent=d.parent; runBrowseInit=true;
+      var cr=document.getElementById('runCrumb'); if(cr) cr.textContent=d.path;
+      var pe=document.getElementById('runPath'); if(pe) pe.value=d.path;
+      var sc=document.getElementById('runShortcuts');
+      if(sc) sc.innerHTML=(d.shortcuts||[]).map(function(s){ return '<button type="button" data-path="'+esc(s.path)+'">'+esc(s.label)+'</button>'; }).join('');
+      var b=document.getElementById('runBrowser');
+      if(b){
+        var arr=d.entries||[], dirs=arr.filter(function(e){return e.dir;}), files=arr.filter(function(e){return !e.dir;});
+        var h='';
+        dirs.forEach(function(e){ h+='<div class="run-brow"><span class="rn" data-dir="1" data-path="'+esc(e.path)+'" title="'+esc(e.path)+'">📁 '+esc(e.name)+'</span><span class="rd">目录</span><button type="button" class="ra" data-adddir="'+esc(e.path)+'">＋整目录</button></div>'; });
+        files.forEach(function(e){ h+='<div class="run-brow"><span class="rn" data-file="1" data-path="'+esc(e.path)+'" title="'+esc(e.path)+'">▤ '+esc(e.name)+'</span><span class="rd">'+(e.size!=null?((e.size/1024).toFixed(0)+' KB'):'')+'</span><button type="button" class="ra" data-addfile="'+esc(e.path)+'">＋加入</button></div>'; });
+        b.innerHTML=h||'<div class="run-hint" style="padding:10px">此目录下没有支持的 IQ 文件（.mat / .npy / .npz）</div>';
+      }
+      runSetStatus('目录：子目录 '+d.n_dirs+' · IQ 文件 '+d.n_files+(d.truncated?'+':'')+(d.truncated?'（列表已截断）':''),'');
+    }).catch(function(e){
+      runSetStatus('无法连接本机分析服务','bad');
+      runAddErr('读取目录失败：'+e+'（请确认已运行 python -m newsig serve）');
+    });
+  }
+  function renderRunKpis(){
+    var el=document.getElementById('runKpis'); if(!el) return;
+    if(!runRows.length){ el.innerHTML='<div class="run-hint" style="grid-column:1/-1">分析结果会显示在这里：KPI、逐条判定与决策详情。可上传文件，或浏览本机目录批量分析。</div>'; return; }
+    var hv=runRows.filter(function(r){return r.hv;}).length;
+    var hit=runRows.filter(function(r){return r.tl==='high_value'&&r.hv;}).length;
+    var miss=runRows.filter(function(r){return r.tl==='high_value'&&!r.hv;}).length;
+    var fa=runRows.filter(function(r){return (r.tl==='ordinary'||r.tl==='noise'||r.tl==='unseen')&&r.hv;}).length;
+    var unk=runRows.filter(function(r){return r.tl==='unknown'||!r.tl;}).length;
+    var elsum=runRows.reduce(function(a,r){return a+(r.el||0);},0);
+    var parts=[['记录数',String(runRows.length),''],['判为高价值',String(hv),''],['高价值命中',String(hit),'good'],['漏检',String(miss),'bad'],['误报（未标注不计）',String(fa),'bad']];
+    if(unk) parts.push(['未标注（不计命中/误报）',String(unk),'']);
+    parts.push(['累计耗时',elsum.toFixed(1)+' s','']);
+    el.innerHTML=parts.map(function(p){ return '<div class="run-kpi '+p[2]+'"><b>'+esc(p[1])+'</b><span>'+esc(p[0])+'</span></div>'; }).join('');
+  }
+  function runRow(r,i){
+    var v=verdict(r);
+    var tcell=(r.tl==='unknown'||!r.tl)?'<span class="mini-tag neutral">未标注</span>':esc(famShort(r.t));
+    return '<tr data-i="'+i+'"'+(runSel===r?' class="sel"':'')+'><td><code style="font-size:11.5px">'+esc(r.f)+'</code></td><td>'+tcell+'</td><td class="num">'+(r.snr!=null?r.snr:'—')+'</td>'+
+      '<td><span class="mini-tag '+v.c+'">'+esc(v.t)+'</span></td><td>'+esc(r.pred?famShort(r.pred):'—')+'</td><td class="num">'+(r.conf!=null?r.conf.toFixed(3):'—')+'</td>'+
+      '<td><code style="font-size:11px">'+esc(r.reason)+'</code></td><td class="num">'+(r.el!=null?r.el.toFixed(2)+' s':'—')+'</td></tr>';
+  }
+  function renderRunTable(){
+    var body=document.getElementById('runBody'); if(!body) return;
+    var pages=Math.max(1,Math.ceil(runRows.length/RUN_PAGE));
+    if(runPage>=pages) runPage=pages-1; if(runPage<0) runPage=0;
+    var start=runPage*RUN_PAGE, slice=runRows.slice(start,start+RUN_PAGE);
+    body.innerHTML=slice.length?slice.map(function(r,i){ return runRow(r,start+i); }).join(''):'<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:18px">还没有结果：选择数据后点「▶ 开始分析」</td></tr>';
+    var info=document.getElementById('runPageInfo'); if(info) info.textContent='第 '+(runPage+1)+' / '+pages+' 页 · 本页 '+slice.length+' 条 · 共 '+runRows.length+' 条';
+    var prev=document.getElementById('runPrev'), next=document.getElementById('runNext');
+    if(prev) prev.disabled=runPage<=0; if(next) next.disabled=runPage>=pages-1;
+  }
+  function renderRunErrors(){
+    var el=document.getElementById('runErrors'); if(!el) return;
+    el.innerHTML=runErrs.map(function(e){ return '<div>⚠ '+esc(e)+'</div>'; }).join('');
+  }
+  function runClear(){
+    runUploads=[]; runPicked=[]; runRows=[]; runSel=null; runPage=0; runErrs=[];
+    renderUploads(); renderPicked(); renderRunKpis(); renderRunTable(); renderRunErrors();
+    var d=document.getElementById('runDetail'); if(d) d.innerHTML='';
+    ['runCsv','runJson'].forEach(function(id){ var b=document.getElementById(id); if(b) b.disabled=true; });
+    runSetStatus('已清空');
+  }
+  function finishRun(t0){
+    runBusy=false;
+    var btn=document.getElementById('runRun'); if(btn) btn.disabled=false;
+    renderRunKpis(); renderRunTable(); renderRunErrors();
+    if(runRows.length){
+      runSel=runRows[0]; renderRunTable();
+      var d=document.getElementById('runDetail'); if(d) d.innerHTML=renderDetail(runRows[0]);
+    }
+    var secs=((Date.now()-t0)/1000);
+    ['runCsv','runJson'].forEach(function(id){ var b=document.getElementById(id); if(b) b.disabled=!runRows.length; });
+    runSetStatus('分析完成 · 记录 '+runRows.length+' 条 · 用时 '+secs.toFixed(1)+' s'+(runErrs.length?(' · 警告 '+runErrs.length+' 条'):''), runErrs.length?'bad':'');
+  }
+  function runStart(){
+    if(runBusy) return;
+    var uploads=runUploads.slice(), paths=runPicked.slice();
+    if(!uploads.length && !paths.length){ runSetStatus('请先上传文件，或浏览本机目录选择文件 / 目录','bad'); return; }
+    var mode=(document.getElementById('runMode')||{}).value||'single';
+    var fs=numOrNull(document.getElementById('runFs'));
+    var fc=numOrNull(document.getElementById('runFc'));
+    var thr=numOrNull(document.getElementById('runThr')); if(thr==null) thr=0.3;
+    var maxf=parseInt((document.getElementById('runMax')||{}).value||'100',10); if(!isFinite(maxf)) maxf=100;
+    var useDet=!(document.getElementById('runDetector')&&!document.getElementById('runDetector').checked);
+    var truthAuto=!(document.getElementById('runTruth')&&!document.getElementById('runTruth').checked);
+    runBusy=true; runRows=[]; runSel=null; runPage=0; runErrs=[];
+    renderRunKpis(); renderRunTable(); renderRunErrors();
+    var dd=document.getElementById('runDetail'); if(dd) dd.innerHTML='<div class="run-hint">正在分析，请稍候…</div>';
+    var btn=document.getElementById('runRun'); if(btn) btn.disabled=true;
+    var t0=Date.now();
+    var jobs=[];
+    uploads.forEach(function(u){
+      jobs.push(function(){
+        var q='/api/analyze_upload?name='+encodeURIComponent(u.name)+'&mode='+encodeURIComponent(mode)+'&thr='+encodeURIComponent(String(thr))+'&use_detector='+(useDet?'1':'0');
+        if(fs!=null) q+='&fs_hz='+encodeURIComponent(String(fs));
+        if(fc!=null) q+='&fc_hz='+encodeURIComponent(String(fc));
+        return fetch(apiUrl(q),{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:u.file}).then(function(r){ return r.json(); });
+      });
+    });
+    if(paths.length){
+      jobs.push(function(){
+        var body={paths:paths,mode:mode,thr:thr,use_detector:useDet,max_files:maxf,truth:truthAuto?'auto':'off'};
+        if(fs!=null) body.fs_hz=fs; if(fc!=null) body.fc_hz=fc;
+        return fetch(apiUrl('/api/analyze'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){ return r.json(); });
+      });
+    }
+    runSetStatus('分析中… 0 / '+jobs.length,'busy');
+    var done=0, p=Promise.resolve();
+    jobs.forEach(function(job){
+      p=p.then(function(){
+        return job().then(function(res){
+          done++;
+          if(res && res.error){ runAddErr(res.error); }
+          else if(res){
+            (res.rows||[]).forEach(function(r){ runRows.push(r); });
+            (res.errors||[]).forEach(function(e){ runAddErr(e); });
+          }
+        }).catch(function(e){
+          done++; runAddErr('请求失败：'+e+'（请确认已运行 python -m newsig serve）');
+        }).then(function(){ runSetStatus('分析中… '+done+' / '+jobs.length,'busy'); });
+      });
+    });
+    p.then(function(){ finishRun(t0); });
+  }
+  function csvCell(v){ v=String(v==null?'':v); return /[",\r\n]/.test(v) ? ('"'+v.replace(/"/g,'""')+'"') : v; }
+  function downloadFile(name, text, mime){
+    try{
+      var blob=new Blob([text],{type:mime});
+      var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name;
+      document.body.appendChild(a); a.click();
+      setTimeout(function(){ try{ URL.revokeObjectURL(a.href); a.remove(); }catch(e){} }, 300);
+    }catch(e){ runSetStatus('导出失败：'+e,'bad'); }
+  }
+  function runCsv(){
+    if(!runRows.length) return;
+    var head=['文件','真值族','真值标签','SNR(dB)','系统判定','判为高价值','预测族','置信度','依据','预测集','耗时(s)'];
+    var lines=[head.map(csvCell).join(',')];
+    runRows.forEach(function(r){
+      var v=verdict(r);
+      lines.push([r.f, r.t?famShort(r.t):'', tlTxt(r.tl), (r.snr!=null?r.snr:''), v.t, (r.hv?'是':'否'), (r.pred?famShort(r.pred):''), (r.conf!=null?r.conf.toFixed(4):''), (r.reason||''), (r.pset||[]).map(famShort).join(' / '), (r.el!=null?r.el.toFixed(2):'')].map(csvCell).join(','));
+    });
+    downloadFile('newsig_自选结果.csv','\ufeff'+lines.join('\r\n'),'text/csv;charset=utf-8');
+    runSetStatus('已导出 CSV（'+runRows.length+' 条）');
+  }
+  function runJson(){
+    if(!runRows.length) return;
+    var out={generated:new Date().toISOString(), source:'newsig 自选数据（本机分析服务）', n_rows:runRows.length, rows:runRows};
+    downloadFile('newsig_自选结果.json',JSON.stringify(out,null,1),'application/json;charset=utf-8');
+    runSetStatus('已导出 JSON（'+runRows.length+' 条）');
+  }
+
   /* ---------------- 路由 ---------------- */
   var items=[].slice.call(document.querySelectorAll('.sb-item'));
   var viewEls=[].slice.call(document.querySelectorAll('.view'));
@@ -1000,6 +1342,7 @@ APP_JS = r"""(function(){
     window.scrollTo(0,0);
     if(id==='wb') initWB();
     if(id==='explorer') initExplorer();
+    if(id==='run') initRun();
   }
   function current(){ var h=(location.hash||'').replace(/^#\/?/,''); return VIEWS[h]?h:'overview'; }
   items.forEach(function(a){ a.addEventListener('click',function(e){ e.preventDefault(); show(a.getAttribute('data-view')); }); });
@@ -1477,6 +1820,10 @@ def render() -> str:
          "频率轴 2× 分辨率使窄带框高度翻倍；按 val 保存最佳 epoch；新增独立 test400 折。"
          "检测器 val 0.1296→0.1598（+23%），test 0.1557；高价值识别率不变。",
          [(118, 120), (46, 103), (63, 122)]),
+        ("v0.2.9", "pending", "交付工作台「自选数据」+ 本机分析服务",
+         "新增 newsig serve（127.0.0.1:8765）与页面「自选数据」视图：上传 .mat/.npy/.npz 或浏览本机目录，"
+         "单/多信号模式实时调用 analyze / analyze_multi，结果表 / 决策详情 / CSV·JSON 导出；离线查看不受影响。",
+         [(118, 120), (46, 103), (63, 122)]),
     ]
     tl_items = []
     for ver_tag, commit, title, desc, nums in timelines:
@@ -1497,11 +1844,11 @@ def render() -> str:
 
     trend = line_chart(
         [
-            ("开发集 高价值识别率", [104 / 120, 118 / 120, 118 / 120, 118 / 120, 118 / 120], "#16a34a"),
-            ("Java validation", [34 / 103, 34 / 103, 46 / 103, 46 / 103, 46 / 103], "#2563eb"),
-            ("Java test", [45 / 122, 45 / 122, 63 / 122, 63 / 122, 63 / 122], "#f59e0b"),
+            ("开发集 高价值识别率", [104 / 120, 118 / 120, 118 / 120, 118 / 120, 118 / 120, 118 / 120], "#16a34a"),
+            ("Java validation", [34 / 103, 34 / 103, 46 / 103, 46 / 103, 46 / 103, 46 / 103], "#2563eb"),
+            ("Java test", [45 / 122, 45 / 122, 63 / 122, 63 / 122, 63 / 122, 63 / 122], "#f59e0b"),
         ],
-        ["v0.2.4", "v0.2.5", "v0.2.6", "v0.2.7", "v0.2.8"], 1.0, y_ticks=4, y_fmt="{:.0%}",
+        ["v0.2.4", "v0.2.5", "v0.2.6", "v0.2.7", "v0.2.8", "v0.2.9"], 1.0, y_ticks=4, y_fmt="{:.0%}",
     )
 
     history_body = f"""
@@ -1639,6 +1986,7 @@ def render() -> str:
       </div>
       <div class="kpis">{overview_kpi}</div>
       <div class="hero-links">
+        <a href="#run">⇪ 自选数据</a>
         <a href="#wb">▶ 推理演示</a>
         <a href="#explorer">▦ 结果浏览器</a>
         <a href="#dev">◎ 高价值识别</a>
@@ -1721,6 +2069,86 @@ def render() -> str:
     </div>
     """
 
+    run_body = """
+    <div class="run-grid">
+      <div class="card run-src">
+        <h3>1 · 选择数据</h3>
+        <div class="run-svc" id="runSvc"><span class="sb-dot"></span> 正在连接本机分析服务…</div>
+        <div class="run-opt-grid">
+          <label class="run-cardbtn" for="runFile">
+            <b>⇧ 上传文件</b>
+            <span>从本机选择 .mat / .npy / .npz（支持多选；浏览器上传后由本机服务分析，临时文件用完即删）</span>
+            <input id="runFile" type="file" accept=".mat,.npy,.npz" multiple hidden>
+          </label>
+          <button class="run-cardbtn" id="runBrowseBtn" type="button">
+            <b>▤ 选择本机目录 / 文件</b>
+            <span>在服务端浏览目录，直接分析 MenSAD 等目录（递归收集 IQ 文件，最多 300 个）</span>
+          </button>
+        </div>
+        <div class="run-upload-list" id="runUploadList"></div>
+        <div class="run-pathbox" id="runPathBox" hidden>
+          <div class="run-row">
+            <input id="runPath" type="text" placeholder="目录或文件路径，例如 D:\\MenSAD\\_data\\civil\\MenSAD\\数据\\开发与测试\\starlink">
+            <button class="btn" id="runGo" type="button">浏览</button>
+            <button class="btn" id="runAdd" type="button">加入待分析</button>
+          </div>
+          <div class="run-shortcuts" id="runShortcuts"></div>
+          <div class="run-browser-head">
+            <code id="runCrumb">—</code>
+            <button class="btn" id="runUp" type="button">↑ 上级</button>
+          </div>
+          <div class="run-browser" id="runBrowser"><div class="run-hint" style="padding:10px">正在读取目录…</div></div>
+          <div class="run-picked" id="runPicked"></div>
+        </div>
+        <h3 style="margin-top:14px">2 · 分析选项</h3>
+        <div class="run-opts">
+          <label>模式
+            <select id="runMode">
+              <option value="single">单信号（整段直接 analyze）</option>
+              <option value="multi">多信号（检测器 / 能量分割 + 逐事件）</option>
+            </select>
+          </label>
+          <label>检测阈值（多信号）<input id="runThr" type="number" step="0.05" min="0.05" max="0.95" value="0.3"></label>
+          <label>采样率 fs（Hz，可选）<input id="runFs" type="number" placeholder="默认读取文件内 fs_hz"></label>
+          <label>中心频率 fc（Hz，可选）<input id="runFc" type="number" placeholder="默认读取文件内 fc_hz / 留空"></label>
+          <label>最多文件数<input id="runMax" type="number" min="1" max="300" value="100"></label>
+          <label class="chk"><input id="runDetector" type="checkbox" checked> 多信号启用学习式检测器（不可用 / 失败时回退能量分割）</label>
+          <label class="chk"><input id="runTruth" type="checkbox" checked> 自动推断真值（MenSAD 索引 / 路径约定；仅用于统计命中与误报，不参与识别）</label>
+        </div>
+        <div class="run-actions">
+          <button class="btn primary" id="runRun" type="button">▶ 开始分析</button>
+          <button class="btn" id="runClear" type="button">清空</button>
+          <span class="run-status" id="runStatus">就绪</span>
+        </div>
+      </div>
+      <div class="card run-out">
+        <div class="run-kpis" id="runKpis"></div>
+        <div class="run-detail" id="runDetail"></div>
+      </div>
+    </div>
+    <div class="card run-res">
+      <div class="run-res-head">
+        <h3>3 · 分析结果 <span class="run-hint" style="font-weight:400;margin-left:6px">点任一行查看完整判定 / 证据 / 概率 / 融合表</span></h3>
+        <div class="run-actions">
+          <button class="btn" id="runCsv" type="button" disabled>导出 CSV</button>
+          <button class="btn" id="runJson" type="button" disabled>导出 JSON</button>
+        </div>
+      </div>
+      <div class="run-errors" id="runErrors"></div>
+      <div class="table-wrap">
+        <table class="tbl ex-table run-table">
+          <thead><tr><th>文件</th><th>真值族</th><th class="num">SNR</th><th>系统判定</th><th>预测族</th><th class="num">置信度</th><th>依据</th><th class="num">耗时</th></tr></thead>
+          <tbody id="runBody"></tbody>
+        </table>
+      </div>
+      <div class="run-pager">
+        <button class="btn" id="runPrev" type="button">‹ 上一页</button>
+        <span id="runPageInfo"></span>
+        <button class="btn" id="runNext" type="button">下一页 ›</button>
+      </div>
+    </div>
+    """
+
     repro_body = f"""
     <div class="card">
       <h3>数据来源与口径</h3>
@@ -1735,6 +2163,7 @@ def render() -> str:
           <div class="kv"><span class="k">检测器评测</span><span><code>python -m newsig.scripts.eval_detector --data newsig\\artifacts\\detector_v4.npz --out reports/detector_v1 --thr 0.3 --thrs 0.05,0.1,0.15,0.2,0.25,0.35,0.4</code></span></div>
           <div class="kv"><span class="k">单元测试</span><span><code>python -m pytest tests -q</code></span></div>
           <div class="kv"><span class="k">重新生成本页</span><span><code>python -m newsig.scripts.build_delivery_page</code></span></div>
+          <div class="kv"><span class="k">本机分析服务</span><span><code>python -m newsig serve --open</code>（浏览器打开后即可在「自选数据」里实时推理）</span></div>
         </div>
         <div>
           <h4>报告索引（reports/）</h4>
@@ -1770,7 +2199,7 @@ def render() -> str:
     </div>
     <div class="tb-right">
       <span class="tb-chip">数据：reports/*.json（只读）</span>
-      <span class="tb-chip">离线 · 单文件</span>
+      <span class="tb-chip">单文件 · 可离线</span>
       <button class="tb-btn" id="themeBtn" type="button">深色模式</button>
       <button class="tb-btn" type="button" onclick="window.print()">打印 / 导出 PDF</button>
     </div>
@@ -1791,6 +2220,7 @@ def render() -> str:
         <h1><span id="viewTitle">总览</span><span class="view-desc" id="viewDesc">交付结论、口径与数据集</span></h1>
       </div>
       <div class="topbar-right">
+        <button class="btn" type="button" onclick="location.hash='run'">⇪ 自选数据</button>
         <button class="btn" type="button" onclick="location.hash='wb'">▶ 推理演示</button>
         <button class="btn" type="button" onclick="window.scrollTo({{top:0,behavior:'smooth'}})">↑ 顶部</button>
       </div>
@@ -1799,6 +2229,7 @@ def render() -> str:
       {view("overview", hero_html + overview_body)}
       {view("wb", wb_body)}
       {view("explorer", explorer_body)}
+      {view("run", run_body)}
       {view("dev", dev_body)}
       {view("java", java_body)}
       {view("compare", compare_body)}
@@ -1811,7 +2242,8 @@ def render() -> str:
     </main>
     <div class="statusbar">
       <span><span class="sb-dot"></span>就绪</span>
-      <span>离线运行 · 0 网络请求</span>
+      <span>离线查看 · 0 外网请求</span>
+      <span id="svcStatus">本机服务：未连接</span>
       <span>数据：reports/*.json</span>
       <span class="sp"></span>
       <span>newsig v{esc(ver)}</span>
@@ -1827,15 +2259,21 @@ def render() -> str:
     return page
 
 
+def build(out: str | Path | None = None) -> Path:
+    """生成交付页并写入（默认 docs/交付结果页.html）；返回输出路径。供 serve 复用。"""
+    out = Path(out) if out else (DOCS / "交付结果页.html")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    html_text = render()
+    out.write_text(html_text, encoding="utf-8", newline="\n")
+    return out
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="生成交付结果页（单文件 HTML）")
     ap.add_argument("--out", default=str(DOCS / "交付结果页.html"))
     a = ap.parse_args()
-    out = Path(a.out)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    html_text = render()
-    out.write_text(html_text, encoding="utf-8", newline="\n")
-    print(f"written: {out} ({len(html_text.encode('utf-8')) / 1024:.1f} KB)")
+    out = build(a.out)
+    print(f"written: {out} ({out.stat().st_size / 1024:.1f} KB)")
 
 
 if __name__ == "__main__":

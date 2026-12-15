@@ -7,6 +7,7 @@
   eval          对 MenSAD 数据集跑评测（带 CI 与角色）
   train         训练族模型 + 策略 v2 + 开集打分器
   aci           在线 ACI 漂移状态查看/反馈更新
+  serve         启动本机分析服务（交付工作台「自选数据」实时推理）
   version       打印版本与默认 artifact 信息
 """
 from __future__ import annotations
@@ -125,6 +126,14 @@ def cmd_aci(args) -> int:
     return 0
 
 
+def cmd_serve(args) -> int:
+    """启动本机分析服务（交付工作台「自选数据」实时推理）。"""
+    from .serve import serve
+
+    serve(args.host, args.port, open_browser=args.open, build=not args.no_build)
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m newsig")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -176,6 +185,13 @@ def main(argv: list[str] | None = None) -> int:
 
     p_v = sub.add_parser("version", help="版本信息")
     p_v.set_defaults(func=cmd_version)
+
+    p_s = sub.add_parser("serve", help="启动本机分析服务（交付工作台「自选数据」）")
+    p_s.add_argument("--host", default="127.0.0.1")
+    p_s.add_argument("--port", type=int, default=8765)
+    p_s.add_argument("--open", action="store_true", help="启动后自动打开浏览器")
+    p_s.add_argument("--no-build", action="store_true", help="不重建交付页，直接服务现有页面")
+    p_s.set_defaults(func=cmd_serve)
 
     p_a = sub.add_parser("aci", help="在线 ACI 漂移状态查看/反馈更新")
     p_a.add_argument("--state", default=None, help="状态文件（默认 artifacts/aci_state.json）")

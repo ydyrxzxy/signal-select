@@ -1,9 +1,10 @@
-# 新信号筛选算法（newsig v0.2.8）
+# 新信号筛选算法（newsig v0.2.9）
 
 按 `D:\MenSAD\docs\设计方案_v3.1_开集识别.md`（v3.1）落地的一套**独立、可运行**的开集高价值信号识别实现。
 不修改 MenSAD 与信号清洗项目任何代码，只只读使用它们的评测数据。
 
-**交付结果页**：[docs/交付结果页.html](docs/交付结果页.html)（单文件离线、软件式工作台：左侧导航 + 顶栏 + 状态栏，12 个视图——总览 / 推理演示（逐样本 6 步流水线动画）/ 结果浏览器（516 条筛选·搜索·分页·决策详情）/ 高价值信号识别 / 外部验证 / 对比 MenSAD / 多信号检测器 / 开集·消融·神经路径 / 版本演进 / 算法架构 / 边界与后续 / 复现与报告；支持深浅主题、hash 深链 `#wb` `#explorer`、打印导出全部视图；只读 `reports/*.json`，数据与页面同源；重新生成：`& $py -m newsig.scripts.build_delivery_page`）。
+**交付结果页**：[docs/交付结果页.html](docs/交付结果页.html)（单文件离线、软件式工作台：左侧导航 + 顶栏 + 状态栏，13 个视图——总览 / 推理演示（逐样本 6 步流水线动画）/ 结果浏览器（516 条筛选·搜索·分页·决策详情）/ **自选数据（上传文件或浏览本机目录 → 实时推理 → 导出 CSV/JSON）** / 高价值信号识别 / 外部验证 / 对比 MenSAD / 多信号检测器 / 开集·消融·神经路径 / 版本演进 / 算法架构 / 边界与后续 / 复现与报告；支持深浅主题、hash 深链 `#wb` `#explorer` `#run`、打印导出全部视图；只读 `reports/*.json`，数据与页面同源；重新生成：`& $py -m newsig.scripts.build_delivery_page`）。
+「自选数据」视图需要在本机启动分析服务（见下方快速开始第 9 步）：`& $py -m newsig serve --open`；直接用 `file://` 打开页面时其余视图完全离线可用，"自选数据" 会给出启动提示。
 
 ## 快速开始
 
@@ -46,8 +47,13 @@ cd 'D:\新信号筛选算法'
 # 7) 合成开集新种子评测（384 条，约 147 s）与外部验证集评测见上
 & $py -m newsig.scripts.eval_synthetic --out reports/synthetic_eval --n-per 8 --seed 20261215 --workers 12
 
-# 8) 单元测试（43 条，含在线 ACI 与对抗/鲁棒性）
+# 8) 单元测试（51 条，含在线 ACI、对抗/鲁棒性与本机分析服务）
 & $py -m pytest tests -q
+
+# 9) 交付工作台 · 自选数据（本机分析服务：127.0.0.1:8765，自动重建页面并打开浏览器）
+& $py -m newsig serve --open
+#    之后在左侧「自选数据」：上传 .mat/.npy/.npz，或浏览本机目录（默认 MenSAD 开发与测试、
+#    仅开集测试、仓库根目录等快捷入口）→ 运行分析 → 查看判定/证据详情 → 导出 CSV/JSON
 ```
 
 ## 当前开发集结果（2026-12-14 v0.2.6，516 条：420 开发 + 96 仅开集）
@@ -64,6 +70,24 @@ cd 'D:\新信号筛选算法'
 
 > 这是**开发集数字**（设计 §11.1 允许用开发集调参），不是认证结论。
 > 认证需使用未参与调参的 validation（Java-Starlink 103 块）、独立合成分层与真实录制数据。
+
+v0.2.9 变更（交付工作台「自选数据」+ 本机分析服务，不改变算法主路径）：
+1. 新增 `newsig/serve.py`：std-lib 本机 HTTP 服务（仅绑定 127.0.0.1），端点
+   `/api/health`、`/api/ls`、`/api/analyze`、`/api/analyze_upload`，并提供交付页静态入口 `/`；
+   `python -m newsig serve [--port 8765] [--open] [--no-build]`（`cli.py` 增加 `serve` 子命令）。
+2. 交付页新增第 13 个视图「自选数据」（`#run`）：
+   - 上传文件（.mat/.npy/.npz 多选）或浏览本机目录（快捷入口：MenSAD 开发与测试、仅开集测试、
+     仓库根目录、桌面、用户目录；可点选文件/目录加入待分析列表）；
+   - 选项：单信号/多信号模式、检测器开关、策略阈值、采样率/中心频率缺省值、最多文件数、按路径推断真值；
+   - 结果区：KPI 汇总、与内嵌报告同构的结果表（点行看完整判定/证据/概率/融合表）、错误提示、分页、
+     CSV / JSON 导出；真值未知时显示「未标注」，不计入命中/误报；
+   - 服务未启动时检测到离线，给出 `python -m newsig serve --open` 提示，其余 12 个视图保持离线可用。
+3. 页面生成器 `build_delivery_page.py`：`render()` 可复用、`build(out=None)` 可指定输出路径；
+   真值渲染扩展为 high_value / ordinary / noise / unseen / unknown；版本时间线与趋势图补 v0.2.9；
+   页眉标注「单文件 · 可离线」、顶栏增加「⇪ 自选数据」快捷入口、状态栏增加本机服务连接状态。
+4. 新增 `tests/test_serve.py`（6 条，数据无关：真值约定推断、目录浏览、路径展开与上限、
+   合成噪声分析、HTTP 端到端、交付页回归），全量 **51 条** pytest 通过；版本号 0.2.9。
+5. 修复 `newsig/__init__.py`、`pyproject.toml` 的中文双重编码乱码，并统一为 UTF-8。
 
 v0.2.8 变更（检测器矩形高分辨率谱图 + 最佳检查点 + 独立测试折，不影响分析主路径）：
 1. 诊断（v0.2.7）：96×96 谱图 + stride 4 下 GT 框高度 p10/50/90 仅 1/3.2/40.3 px，IoU@0.5 本质困难；
@@ -162,7 +186,8 @@ v0.2.4 变更：Starlink 一致性守卫从多谐波平均 `comb_sig ≥ 8.0` �
 ```
 newsig/
   pipeline.py          analyze() / analyze_dwells()（多 look 累积）/ analyze_multi() 统一入口
-  cli.py               统一 CLI：detect / multi / bench / eval / train / aci / version
+  cli.py               统一 CLI：detect / multi / bench / eval / train / serve / aci / version
+  serve.py             本机分析服务（交付工作台「自选数据」：目录浏览/上传 → 实时推理 → 导出）
   io.py                .mat/.npz/.npy 读取（iq/data/x，fs_hz，fc_hz）
   taxonomy.py          族口径单一真源：族名/中文名/标签/高价值与未见集合/默认采样数
   config.py            仓库路径与默认超参数（NEWSIG_ARTIFACTS / NEWSIG_REPORTS / NEWSIG_MENSAD_DATA 可覆盖）
@@ -199,7 +224,7 @@ newsig/
                        build_detector_data / train_detector / eval_detector / train_dualpath /
                        eval_dualpath / analyze_one / bench / drift_weekly / mine_hardneg / export_onnx /
                        build_delivery_page
-tests/                 45 条单元测试（core / extended / neural / engineering / taxonomy / online / adversarial）
+tests/                 51 条单元测试（core / extended / neural / engineering / taxonomy / online / adversarial / serve）
 docs/                  交付结果页.html、实施方案_v1.md、实施方案_v2.md
 reports/               dev_v2、dev_v027、dev_v029、eval_dev、ablation_v2、dualpath_eval、
                        detector_v1、detector_v1_test、java_validation_v027、java_validation_v029、
