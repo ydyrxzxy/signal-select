@@ -15,6 +15,13 @@
          （证据不足，不判高价值）。
     置信度：高价值/证据不足 = P(hv|可行)；ordinary/no_signal = 对应普通类概率；
     unknown = max(P(hv), P(ordinary))。
+
+v0.4 起：
+  * ``HV9Policy.temperature``：概率温度缩放（T>1 更保守/平滑；由 calibrate_hv9 在验证集上
+    拟合，默认 1.0 不改变概率）；
+  * ``HV9Policy.protocol``：协议仿真口径标志（``hv9_proto``：生成器打开 ``--protocol-mod``，
+    Link4A=2FSK、Link22=QPSK，可区分高带两族；``type_prior`` 关闭，模型自行区分型号）；
+    默认 canonical ``hv9`` 口径保持 ``protocol=False``，与 v0.3.1 结果同口径可比。
 """
 from __future__ import annotations
 
@@ -35,18 +42,22 @@ from . import rules
 
 DEFAULT_MODEL = config.ARTIFACTS / "hv9_family.pkl"
 DEFAULT_POLICY = config.ARTIFACTS / "hv9_policy.json"
+PROTO_MODEL = config.ARTIFACTS / "hv9_family_proto.pkl"
+PROTO_POLICY = config.ARTIFACTS / "hv9_policy_proto.json"
 
 
 @dataclass
 class HV9Policy:
     """hv9 判定策略（阈值是数据产物：由 train_hv9 在验证集上标定后写入 artifacts/hv9_policy.json）。"""
 
-    version: str = "v0.3.1"
+    version: str = "v0.4.0"
     t_hv: float = 0.60         # 高价值聚合概率门槛：P(hv|可行) ≥ t_hv 且 ≥ P(ordinary) 才判高价值
     t_low: float = 0.35        # 普通类接受门槛：最大普通类概率 ≥ t_low 且 ≥ P(hv) → ordinary_*
     t_noise: float = 0.60      # 判为 ordinary_noise 且 maxp≥此值 → no_signal（无信号）
     type_prior: bool = True    # 高带 Link4A/Link22 同波形先验归并（归并到 Link4A）
     mask_feasible: bool = True  # 用 fc/fs 规格频段裁剪候选集
+    temperature: float = 1.0   # 概率温度缩放（T=1 不缩放；calibrate_hv9 在验证集上拟合）
+    protocol: bool = False     # 协议仿真口径（hv9_proto：Link4A=2FSK、Link22=QPSK，可区分）
     classes: list[str] = field(default_factory=lambda: list(HV9_ALL_CLASSES))
     hv_classes: list[str] = field(default_factory=lambda: list(HV9_HV_CLASSES))
     ordinary_classes: list[str] = field(default_factory=lambda: list(HV9_ORDINARY_CLASSES))
@@ -88,7 +99,15 @@ class HV9Analyzer:
     def raw_probs(self, feats: dict) -> dict[str, float]:
         x = hv9_feat.vector(feats)
         raw = self.model.prob_dict(x)
-        return {c: float(raw.get(c, 0.0)) for c in HV9_ALL_CLASSES}
+        probs = {c: float(raw.get(c, 0.0)) for c in HV9_ALL_CLASSES}
+        temp = float(getattr(self.policy, "temperature", 1.0) or 1.0)
+        if abs(temp - 1.0) > 1e-9:
+            inv = 1.0 / temp
+            scaled = {c: max(v, 0.0) ** inv for c, v in probs.items()}
+            tot = sum(scaled.values())
+            if tot > 1e-12:
+                probs = {c: v / tot for c, v in scaled.items()}
+        return probs
 
     def decide(self, raw: dict[str, float], *, fc_hz: float | None, fs_hz: float | None) -> dict:
         feas = rules.feasible(fc_hz, fs_hz, self.classes)
@@ -195,13 +214,15 @@ class HV9Analyzer:
             "feats": {k: float(v) for k, v in f.items()},
             "evidence": ev,
             "meta": {
-                "profile": "hv9",
+                "profile": "hv9_proto" if self.policy.protocol else "hv9",
                 "n": int(len(x)),
                 "fs_hz": fs,
                 "fc_hz": fc,
                 "dur_ms": round(dur_ms, 3),
                 "elapsed_s": round(time.perf_counter() - t0, 3),
                 "policy_version": self.policy.version,
+                "protocol": bool(self.policy.protocol),
+                "temperature": float(getattr(self.policy, "temperature", 1.0) or 1.0),
             },
         }
         # 与 civil 结果对齐的便捷字段（页面/报告/旧调用方按需读取）
@@ -231,9 +252,10 @@ def probs_items(d: dict) -> list[tuple[str, float]]:
 _CACHE: dict[str, HV9Analyzer] = {}
 
 
-def load_hv9_defaults(model_path=None, policy_path=None) -> HV9Analyzer:
-    mp = Path(model_path or DEFAULT_MODEL)
-    pp = Path(policy_path or DEFAULT_POLICY)
+def load_hv9_defaults(model_path=None, policy_path=None, *, protocol: bool = False) -> HV9Analyzer:
+    """加载 hv9 默认模型/策略；``protocol=True`` 且未显式给路径时用协议仿真产物。"""
+    mp = Path(model_path or (PROTO_MODEL if protocol else DEFAULT_MODEL))
+    pp = Path(policy_path or (PROTO_POLICY if protocol else DEFAULT_POLICY))
     key = f"{mp.resolve()}|{pp.resolve()}"
     if key not in _CACHE:
         if not mp.exists():
@@ -243,10 +265,10 @@ def load_hv9_defaults(model_path=None, policy_path=None) -> HV9Analyzer:
 
 
 def analyze_hv9(iq, fs_hz, fc_hz=None, *, model=None, policy=None,
-                model_path=None, policy_path=None) -> dict:
+                model_path=None, policy_path=None, protocol: bool = False) -> dict:
     """单条 IQ → hv9 结果；model/policy 可注入（测试/训练用），默认加载 artifacts。"""
     if model is None and policy is None:
-        an = load_hv9_defaults(model_path, policy_path)
+        an = load_hv9_defaults(model_path, policy_path, protocol=protocol)
     else:
         an = HV9Analyzer(model, policy)
     return an.analyze(np.asarray(iq, dtype=np.complex128), fs_hz, fc_hz)

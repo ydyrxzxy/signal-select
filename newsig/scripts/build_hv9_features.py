@@ -1,4 +1,4 @@
-"""构建 hv9 特征缓存：dataset.json 目录 → artifacts/hv9_feats/<name>.npz（X 82 维 + 元信息）。
+"""构建 hv9 特征缓存：dataset.json 目录 → artifacts/hv9_feats/<name>.npz（X 88 维 + 元信息）。
 
 用法：
     python -m newsig.scripts.build_hv9_features \
@@ -109,6 +109,7 @@ def main(argv=None) -> int:
     ap.add_argument("--data", nargs="+", default=[
         "data/hv9_train", "data/hv9_val", "data/hv9_test",
         "data/hv9_train_cap", "data/hv9_val_cap", "data/hv9_test_cap",
+        "data/hv9_train_proto", "data/hv9_val_proto", "data/hv9_test_proto",
     ])
     ap.add_argument("--out", default=str(ROOT / "newsig" / "artifacts" / "hv9_feats"))
     ap.add_argument("--workers", type=int, default=12)

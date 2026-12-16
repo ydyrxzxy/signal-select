@@ -60,6 +60,16 @@ KNOWN_FAMILIES = (
 HV9_ALL_NAMES = tuple(HV9_HV_CLASSES) + ("ordinary_fm", "ordinary_digital", "ordinary_ofdm",
                                         "ordinary_tone", "ordinary_noise")
 
+
+def _norm_profile(profile: str | None) -> str:
+    """规范化识别口径：``civil`` / ``hv9``（9 族标准）/ ``hv9_proto``（9 族协议仿真）。"""
+    p = str(profile or "").lower()
+    if p == "hv9_proto":
+        return "hv9_proto"
+    if p == "hv9":
+        return "hv9"
+    return "civil"
+
 _LOCK = threading.Lock()
 _TRUTH_INDEX: dict[str, tuple[str, str, float | None]] | None = None
 
@@ -240,6 +250,7 @@ def shortcuts() -> list[dict]:
     root_path = Path(sys.executable).resolve().parent if frozen else ROOT
     cands = [
         ("9 族测试集（hv9_test）", ROOT / "data" / "hv9_test"),
+        ("9 族协议测试集（hv9_test_proto）", ROOT / "data" / "hv9_test_proto"),
         ("MenSAD 开发与测试", MENSAD_DEV),
         ("MenSAD 仅开集测试", MENSAD_UNSEEN),
         ("9 族预览（ds_preview）", MENSAD_DEV.parents[2] / "_work" / "ds_preview" if len(MENSAD_DEV.parents) > 2 else None),
@@ -482,7 +493,7 @@ def _rows_for_iq(iq, fs: float, fc, name: str, *, mode: str = "single", thr: flo
 
     t0 = time.perf_counter()
     try:
-        prof = "hv9" if str(profile or "").lower() == "hv9" else "civil"
+        prof = _norm_profile(profile)
         if mode == "multi":
             res_list = analyze_multi(iq, float(fs), fc,
                                      detector=(None if use_detector else False), thr=float(thr),
@@ -512,7 +523,7 @@ def analyze_paths(paths: list[str], *, fs_hz=None, fc_hz=None, mode: str = "sing
     from .io import load_iq
 
     mode = "multi" if str(mode).lower() == "multi" else "single"
-    profile = "hv9" if str(profile or "").lower() == "hv9" else "civil"
+    profile = _norm_profile(profile)
     try:
         max_files = int(max_files or DEFAULT_MAX_FILES)
     except (TypeError, ValueError):
@@ -566,7 +577,7 @@ def analyze_upload(data: bytes, name: str, *, fs_hz=None, fc_hz=None, mode: str 
     if suffix not in SUPPORTED_EXTS:
         raise ValueError(f"不支持的文件类型：{suffix or '(无后缀)'}（支持 .mat / .npy / .npz）")
     mode = "multi" if str(mode).lower() == "multi" else "single"
-    profile = "hv9" if str(profile or "").lower() == "hv9" else "civil"
+    profile = _norm_profile(profile)
     fs_opt, fc_opt = _num(fs_hz), _num(fc_hz)
     t_start = time.perf_counter()
     with tempfile.TemporaryDirectory(prefix="newsig_upload_") as td:
@@ -600,6 +611,9 @@ def health() -> dict:
         "detector": ARTIFACTS / "detector_v1.pt",
         "hv9_family": ARTIFACTS / "hv9_family.pkl",
         "hv9_policy": ARTIFACTS / "hv9_policy.json",
+        "hv9_family_proto": ARTIFACTS / "hv9_family_proto.pkl",
+        "hv9_policy_proto": ARTIFACTS / "hv9_policy_proto.json",
+        "hv9_recal_policy": ARTIFACTS / "hv9_policy_recal.json",
     }
     return {
         "ok": True,

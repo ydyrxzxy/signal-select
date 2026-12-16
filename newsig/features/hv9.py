@@ -9,6 +9,9 @@
     （Link 16 与 HaveQuick 的跳速差一个量级）；
   * 梳状 CP 证据（复用 features/comb.py，Starlink OFDM CP）；
   * 谱宏特征（复用 features/spectrum.py 的 18 维，同一份 Welch PSD 计算）。
+  * 调制阶数/谱峰结构（v0.4 起）：c2/c4 累积量区分 BPSK / QPSK / 2FSK，
+    平滑 PSD 的次峰间距/比值区分 2FSK 双音与 QPSK 单主瓣
+    （配合协议仿真数据，解决高带 Link4A 与 Link22 仅凭 82 维无法区分的问题）。
 
 所有特征对短记录（≥0.1 ms）与 fs 缺失容错；fc 缺失时 fc_mhz=-1、has_fc=0，
 由规则层与模型其余特征兜底。
@@ -59,7 +62,13 @@ COMB_KEYS = [
     "comb_sig_min", "comb_sig_med", "comb_sig_max", "comb_sig_top3",
 ]
 
-FEATURE_NAMES = META_KEYS + SPECTRUM_KEYS + PSD_KEYS + ENV_KEYS + TF_KEYS + COMB_KEYS
+MOD_KEYS = [
+    "mod_c2", "mod_c4",
+    "mod_peak_sep_frac", "mod_peak_sep_hz", "mod_peak2_ratio", "mod_peak_off_frac",
+]
+
+FEATURE_NAMES = (META_KEYS + SPECTRUM_KEYS + PSD_KEYS + ENV_KEYS + TF_KEYS + COMB_KEYS
+                 + MOD_KEYS)
 
 
 # --------------------------------------------------------------------------- 辅助
@@ -282,6 +291,44 @@ def _tf_features(x: np.ndarray, fs: float) -> dict:
     return out
 
 
+def _mod_features(x: np.ndarray, fs: float, f: np.ndarray, p: np.ndarray) -> dict:
+    """调制/谱峰结构特征（v0.4，6 维）：瞬时统计 c2/c4 + 平滑 PSD 双峰结构。
+
+    * ``mod_c2 = |E[x²]| / E[|x|²]``：BPSK≈1；QPSK / 2FSK / FM / OFDM ≈0；
+    * ``mod_c4 = |E[x⁴]| / E[|x|²]²``：BPSK≈1、QPSK≈1、2FSK/FM/OFDM ≈0；
+      (c2, c4) 三元组把 BPSK / QPSK / 2FSK 分开；
+    * 平滑 PSD 主峰之外（±6 bin）的次峰：2FSK 有对称双音（sep≈音间隔）、
+      QPSK/BPSK 单主瓣（次峰远且低）；``mod_peak_off_frac`` 为峰值偏离基带的程度。
+    """
+    x = np.asarray(x, dtype=np.complex128).reshape(-1)
+    m = max(float(np.mean(np.abs(x) ** 2)), _EPS)
+    out: dict[str, float] = {
+        "mod_c2": float(abs(np.mean(x * x)) / m),
+        "mod_c4": float(abs(np.mean(x ** 4)) / (m * m)),
+    }
+    n = len(p)
+    if n >= 8:
+        k = np.ones(5, np.float64) / 5.0
+        sm = np.convolve(p.astype(np.float64), k, mode="same")
+        i0 = int(np.argmax(sm))
+        mask = np.abs(np.arange(n) - i0) > 6
+        if bool(mask.any()):
+            j = int(np.argmax(np.where(mask, sm, -1.0)))
+            sep = abs(float(f[j] - f[i0]))
+            ratio = float(sm[j] / max(float(sm[i0]), _EPS))
+        else:
+            sep = 0.0
+            ratio = 0.0
+        out["mod_peak_sep_frac"] = float(sep / max(float(fs), 1e-9))
+        out["mod_peak_sep_hz"] = float(sep)
+        out["mod_peak2_ratio"] = float(ratio)
+        out["mod_peak_off_frac"] = float(abs(float(f[i0])) / max(float(fs), 1e-9))
+    else:
+        for key in ("mod_peak_sep_frac", "mod_peak_sep_hz", "mod_peak2_ratio", "mod_peak_off_frac"):
+            out[key] = 0.0
+    return out
+
+
 def extract_hv9(iq: np.ndarray, fs: float, fc_hz: float | None = None, *,
                 with_comb: bool = True) -> dict:
     """提取 hv9 特征，返回 {'feats': dict, 'parts': {...}}。"""
@@ -303,6 +350,7 @@ def extract_hv9(iq: np.ndarray, fs: float, fc_hz: float | None = None, *,
     feats.update(_psd_features(f, p))
     feats.update(_envelope_features(x, fs))
     feats.update(_tf_features(x, fs))
+    feats.update(_mod_features(x, fs, f, p))
 
     cb = comb_mod.scan(x, fs, with_alt=False) if with_comb else {"ok": False}
     feats["comb_ok"] = 1.0 if cb.get("ok") else 0.0

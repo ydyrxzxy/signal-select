@@ -8,8 +8,10 @@
     dist\\newsig交付工作台\\newsig交付工作台.exe   （整目录可压缩/拷贝分发）
 
 说明：
-- 页面 docs/交付结果页.html 与主路径 artifact（hv9：hv9_family.pkl / hv9_policy.json +
-  newsig/data/family_specs.json；civil：family_v1.pkl / policy_v2.json / openset_v1.npz）
+- 页面 docs/交付结果页.html 与主路径 artifact（hv9 标准：hv9_family.pkl / hv9_policy.json；
+  hv9 协议仿真：hv9_family_proto.pkl / hv9_policy_proto.json；真实数据重标（advisory）：
+  hv9_policy_recal.json / hv9_temperature.json；newsig/data/family_specs.json；
+  civil：family_v1.pkl / policy_v2.json / openset_v1.npz）
   随包打入 `_internal/`，运行时由 newsig.config 的冻结分支（sys._MEIPASS）定位。
 - 不打包 torch / onnx / 训练与评测数据：桌面版面向「自选数据 → 出结果」；多信号入口在
   无学习式检测器时按 pipeline 设计自动回退能量分割（detector 不可用不影响单信号主路径）。
@@ -27,11 +29,16 @@ datas = [
     (str(PAGE), "docs"),
     (str(ART / "hv9_family.pkl"), "newsig/artifacts"),
     (str(ART / "hv9_policy.json"), "newsig/artifacts"),
+    (str(ART / "hv9_family_proto.pkl"), "newsig/artifacts"),
+    (str(ART / "hv9_policy_proto.json"), "newsig/artifacts"),
     (str(ROOT / "newsig" / "data" / "family_specs.json"), "newsig/data"),
     (str(ART / "family_v1.pkl"), "newsig/artifacts"),
     (str(ART / "policy_v2.json"), "newsig/artifacts"),
     (str(ART / "openset_v1.npz"), "newsig/artifacts"),
 ]
+for optional_name in ("hv9_policy_recal.json", "hv9_temperature.json"):  # 真实数据重标（advisory，可选）
+    if (ART / optional_name).is_file():
+        datas.append((str(ART / optional_name), "newsig/artifacts"))
 
 hiddenimports = [
     "tkinter",

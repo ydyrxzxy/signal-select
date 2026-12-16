@@ -5,10 +5,12 @@
   * Pd@0/−5 与 Pd@−10/−15：按 SNR 分组统计高价值族命中率。
   * 普通误收率：普通/噪声类被判为高价值的条数 / 普通类总条数。
   * 无法判定率：no_fc / too_short（缺中心频率或过短）占比；hv9 输入均带 fc/fs 且 ≥20 ms → 0。
-  * 可分辨型号正确率（type_acc_identifiable）：Link4A/Link22 在高带 225–400 MHz 的
-    数据生成参数完全相同（同波形），只能靠先验把高带这两类归并为 Link4A；因此把
-    高带 Link22 真值记作"同波形不可分辨"样本，单独给出剔除后的型号正确率，避免
-    把物理不可分误读为算法缺陷（原 type_acc 口径保留并照常参与验收）。
+   * 可分辨型号正确率（type_acc_identifiable）：Link4A/Link22 在高带 225–400 MHz 的
+     数据生成参数完全相同（同波形），只能靠先验把高带这两类归并为 Link4A；因此把
+     高带 Link22 真值记作"同波形不可分辨"样本，单独给出剔除后的型号正确率，避免
+     把物理不可分误读为算法缺陷（原 type_acc 口径保留并照常参与验收）。
+     行里带 ``identifiable`` 字段时以它为准（协议仿真口径 hv9_proto 下 Link4A=2FSK、
+     Link22=QPSK 可区分，全部样本 identifiable=True）。
   * 验收线：Pd@0/−5 ≥ 95%、Pd@−10/−15 ≥ 80%、普通误收率 ≤ 1%、型号正确率 ≥ 90%、无法判定 ≤ 5%。
 """
 from __future__ import annotations
@@ -40,6 +42,13 @@ def _rate(num: int, den: int) -> float:
     return float(num) / float(den) if den else 0.0
 
 
+def _is_confusable(row: dict) -> bool:
+    """该样本是否"同波形不可分辨"：优先用行内 identifiable 字段，否则按真值+fc 推断。"""
+    if "identifiable" in row:
+        return not bool(row.get("identifiable"))
+    return rules.is_confusable_truth(row.get("truth"), row.get("fc_hz"))
+
+
 def summarize(rows: list[dict], *, targets: dict[str, float] | None = None) -> dict:
     """rows: 每条形如 {truth, snr_db, is_high_value, family, pred_class, reason, confidence}。"""
     tg = dict(TARGETS if targets is None else targets)
@@ -55,7 +64,7 @@ def summarize(rows: list[dict], *, targets: dict[str, float] | None = None) -> d
             continue
         hit = [r for r in sub if r.get("is_high_value")]
         ok = [r for r in hit if r.get("family") == fam]
-        ident_hit = [r for r in hit if not rules.is_confusable_truth(fam, r.get("fc_hz"))]
+        ident_hit = [r for r in hit if not _is_confusable(r)]
         ident_ok = [r for r in ident_hit if r.get("family") == fam]
         per_family[fam] = {
             "zh": HV9_FAMILY_ZH.get(fam, fam),
@@ -91,8 +100,7 @@ def summarize(rows: list[dict], *, targets: dict[str, float] | None = None) -> d
     n_hv = len(hv_rows)
     n_hit = sum(1 for r in hv_rows if r.get("is_high_value"))
     n_type_ok = sum(1 for r in hv_rows if r.get("is_high_value") and r.get("family") == r.get("truth"))
-    ident_hit = [r for r in hv_rows if r.get("is_high_value")
-                 and not rules.is_confusable_truth(r.get("truth"), r.get("fc_hz"))]
+    ident_hit = [r for r in hv_rows if r.get("is_high_value") and not _is_confusable(r)]
     n_ident = len(ident_hit)
     n_ident_ok = sum(1 for r in ident_hit if r.get("family") == r.get("truth"))
     n_ord = len(ord_rows)
@@ -175,9 +183,13 @@ def format_md(summary: dict, *, title: str = "hv9 评测") -> str:
         lines.append(f"| {c['name']} | {c['value']*100:.1f}% | {'≤' if k in LOWER_BETTER else '≥'} {c['target']*100:g}% | {'PASS' if c['pass'] else 'FAIL'} |")
     ident = summary.get("type_acc_identifiable")
     if ident:
-        lines += ["", (f"- 可分辨型号正确率（剔除高带同波形 Link22 真值样本 {ident['n_confusable']} 条后）："
-                       f"{ident['value']*100:.1f}%（{ident['n_correct']}/{ident['n_hit']}）；"
-                       "Link4A/Link22 高带波形相同，按高带窄带数据链先验归并为 Link4A")]
+        if ident["n_confusable"] > 0:
+            lines += ["", (f"- 可分辨型号正确率（剔除高带同波形 Link22 真值样本 {ident['n_confusable']} 条后）："
+                           f"{ident['value']*100:.1f}%（{ident['n_correct']}/{ident['n_hit']}）；"
+                           "Link4A/Link22 高带波形相同，按高带窄带数据链先验归并为 Link4A")]
+        else:
+            lines += ["", (f"- 可分辨型号正确率：{ident['value']*100:.1f}%（{ident['n_correct']}/{ident['n_hit']}）；"
+                           "全部样本可分辨（协议仿真口径：Link4A=2FSK、Link22=QPSK）")]
     lines += ["", "## 各高价值族 Pd / 型号正确率", "",
               "| 族 | 中文 | 样本 | 命中 | Pd | 型号正确率 | 可分辨型号 |", "| --- | --- | --- | --- | --- | --- | --- |"]
     for fam, d in summary["per_family"].items():

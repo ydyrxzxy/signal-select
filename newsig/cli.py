@@ -155,8 +155,9 @@ def main(argv: list[str] | None = None) -> int:
     p_d.add_argument("--model", default=None)
     p_d.add_argument("--aci-state", default=None, help="在线 ACI 状态文件（存在则按 gamma 放宽共形阈值并更新）")
     p_d.add_argument("--truth", default=None, help="已知真值族（仅用于 ACI 反馈）")
-    p_d.add_argument("--profile", choices=["civil", "hv9"], default="civil",
-                     help="识别口径：civil=旧 MenSAD 民用（默认）；hv9=9 族高价值")
+    p_d.add_argument("--profile", choices=["civil", "hv9", "hv9_proto"], default="civil",
+                     help="识别口径：civil=旧 MenSAD 民用（默认）；hv9=9 族高价值；"
+                          "hv9_proto=9 族协议仿真（Link4A=2FSK、Link22=QPSK 可区分）")
     p_d.set_defaults(func=cmd_detect)
 
     p_m = sub.add_parser("multi", help="多信号识别（单文件）")
@@ -168,8 +169,9 @@ def main(argv: list[str] | None = None) -> int:
     p_m.add_argument("--policy", default=None)
     p_m.add_argument("--model", default=None)
     p_m.add_argument("--aci-state", default=None, help="在线 ACI 状态文件（只读使用 gamma）")
-    p_m.add_argument("--profile", choices=["civil", "hv9"], default="civil",
-                     help="识别口径：civil=旧 MenSAD 民用（默认）；hv9=9 族高价值")
+    p_m.add_argument("--profile", choices=["civil", "hv9", "hv9_proto"], default="civil",
+                     help="识别口径：civil=旧 MenSAD 民用（默认）；hv9=9 族高价值；"
+                          "hv9_proto=9 族协议仿真（Link4A=2FSK、Link22=QPSK 可区分）")
     p_m.set_defaults(func=cmd_multi)
 
     p_b = sub.add_parser("bench", help="延迟基准")

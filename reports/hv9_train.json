@@ -1,6 +1,7 @@
 {
-  "version": "v0.3.1",
+  "version": "v0.4.0",
   "profile": "hv9",
+  "protocol": false,
   "classes": [
     "link16",
     "havequick",
@@ -28,7 +29,7 @@
     "max_leaf_nodes": 31,
     "seed": 0
   },
-  "fit_s": 3.7,
+  "fit_s": 3.65,
   "t_hv": 0.6,
   "t_hv_grid": [
     {
@@ -87,7 +88,7 @@
       "type_acc_identifiable": 0.988
     }
   ],
-  "fitted_at": "2026-12-16 21:27:02",
+  "fitted_at": "2026-12-16 22:03:56",
   "hv9_train": {
     "n": 2336,
     "n_hv": 1536,
@@ -173,8 +174,8 @@
       "link16": 1.0,
       "havequick": 1.0,
       "link22": 0.375,
-      "link11": 0.9688,
-      "link4a": 0.9688,
+      "link11": 0.9375,
+      "link4a": 1.0,
       "starlink": 1.0,
       "spy6": 1.0,
       "spy1d": 1.0,

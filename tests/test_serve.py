@@ -258,11 +258,14 @@ def test_page_doc_view_has_no_eval_numbers():
 
 
 def test_page_hv9_profile_wiring():
-    """9 族口径接入回归防线：默认 hv9、可切 civil；页面按 prof 展示证据与可行集。"""
+    """9 族口径接入回归防线：默认 hv9、可切 hv9_proto / civil；页面按 prof 展示证据与可行集。"""
     from newsig.scripts import build_delivery_page
 
     html = build_delivery_page.render()
     assert 'id="runProfile"' in html and 'value="hv9" selected' in html and 'value="civil"' in html
+    assert 'value="hv9_proto"' in html and "9 族·协议仿真" in html
+    assert "function isHV9(r)" in html and "function profileLabel(p)" in html
+    assert "isHV9(r)" in html and "profileLabel(m.profile)" in html
     assert "默认识别口径为 <b>9 族高价值</b>" in html
     assert "rules" in html and "规则可行候选集" in html and "规格校验" in html
     assert "hv9" in html and "9 族高价值" in html

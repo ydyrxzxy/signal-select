@@ -1,4 +1,4 @@
-"""9 族高价值口径（hv9）测试：分类体系、规格规则、82 维特征、指标、analyzer 与旧口径并存。
+"""9 族高价值口径（hv9）测试：分类体系、规格规则、88 维特征、协议仿真、指标、analyzer 与旧口径并存。
 
 数据无关：只用合成 IQ 与内存行数据；依赖 artifacts 的用例在没有训练产物时自动跳过（CI 可运行）。
 """
@@ -14,6 +14,7 @@ from newsig.hv9 import metrics as hv9_metrics
 from newsig.hv9 import rules as hv9_rules
 
 HAS_HV9_ARTIFACTS = (hv9_an.DEFAULT_MODEL.is_file() and hv9_an.DEFAULT_POLICY.is_file())
+HAS_HV9_PROTO_ARTIFACTS = (hv9_an.PROTO_MODEL.is_file() and hv9_an.PROTO_POLICY.is_file())
 
 
 def _noise(n: int = 200_000, fs: float = 10e6, seed: int = 1) -> np.ndarray:
@@ -81,8 +82,9 @@ def test_rules_spec_bands_and_feasible():
 
 
 def test_features_hv9_dim_and_finite():
-    """82 维特征：长度、命名、有限性；噪声与跳频信号可区分（b95/时频/包络等）。"""
-    assert len(hv9_feat.FEATURE_NAMES) == 82
+    """88 维特征（含 6 维调制特征）：长度、命名、有限性；噪声与跳频信号可区分。"""
+    assert len(hv9_feat.FEATURE_NAMES) == 88
+    assert len(hv9_feat.MOD_KEYS) == 6 and set(hv9_feat.MOD_KEYS) <= set(hv9_feat.FEATURE_NAMES)
     for name, x, fs, fc in (
         ("noise", _noise(), 10e6, 1.1e9),
         ("hop", _hop(), 10e6, 1.1e9),
@@ -92,7 +94,7 @@ def test_features_hv9_dim_and_finite():
         f = out["feats"]
         assert set(hv9_feat.FEATURE_NAMES) <= set(f), name
         v = hv9_feat.vector(f)
-        assert v.shape == (82,) and np.all(np.isfinite(v)), name
+        assert v.shape == (88,) and np.all(np.isfinite(v)), name
         assert 0.0 <= f["flatness"] <= 1.0 + 1e-9, name
         assert f["b95_hz"] >= 0.0 and f["bw_band_hz"] >= 0.0, name
     f_no = hv9_feat.extract_hv9(_noise(), 10e6, 1.1e9)["feats"]
@@ -270,3 +272,81 @@ def test_metrics_confusable_identifiable():
     assert s["per_family"]["link4a"]["type_acc_identifiable"] == 1.0
     md = hv9_metrics.format_md(s, title="单元测试")
     assert "可分辨型号正确率" in md
+
+
+def test_protocol_mod_features_separate_fsk_qpsk():
+    """协议调制特征：2FSK（Link4A 仿真）恒包络、QPSK（Link22 仿真）四相恒模 → mod_c4 强分离。"""
+    from newsig.data import gen_hv9
+
+    rng = np.random.default_rng(3)
+    n, fs, baud = 40_000, 200e3, 2400
+    x_f = gen_hv9._fsk(n, fs, rng, baud, 1.0)
+    x_q = gen_hv9._qpsk(n, fs, rng, baud)
+    noise = (rng.standard_normal(n) + 1j * rng.standard_normal(n)) * 0.1
+    f_fsk = hv9_feat.extract_hv9(x_f + noise, fs, 300e6)["feats"]
+    f_qpsk = hv9_feat.extract_hv9(x_q + noise, fs, 300e6)["feats"]
+    # FSK：4 阶累积量近 0；QPSK：mod_c4 ≈ 1
+    assert f_fsk["mod_c4"] < 0.2 and f_qpsk["mod_c4"] > 0.7
+    # FSK 双峰间隔 ≈ 2*baud=4800 Hz 量级；QPSK 单峰（主峰旁瓣间隔 ~ 1/T 的 bin 级）
+    assert f_fsk["mod_peak_sep_hz"] > 1500.0 and f_qpsk["mod_peak_sep_hz"] < 600.0
+    # 协议仿真生成器：link4a→2FSK、link22→QPSK 时调制特征分离；默认（非协议）两族同波形
+    sig_f = gen_hv9._signal("link4a", n, fs, {"symbol_rate_bd": 2400.0}, rng, protocol_mod=True)
+    sig_q = gen_hv9._signal("link22", n, fs, {"symbol_rate_bd": 2400.0}, rng, protocol_mod=True)
+    f1 = hv9_feat.extract_hv9(sig_f + noise, fs, 300e6)["feats"]
+    f2 = hv9_feat.extract_hv9(sig_q + noise, fs, 300e6)["feats"]
+    assert f1["mod_c4"] < 0.2 and f2["mod_c4"] > 0.7
+
+
+class _SkewModel:
+    """固定概率的假模型：用于判定/温度缩放单测。"""
+
+    classes = list(tx.HV9_ALL_CLASSES)
+
+    def prob_dict(self, x) -> dict:
+        d = {c: 0.0 for c in tx.HV9_ALL_CLASSES}
+        d.update(link22=0.8, link4a=0.1, ordinary_noise=0.1)
+        return d
+
+    def proba(self, X):
+        return np.array([[0.0] * len(tx.HV9_ALL_CLASSES)])
+
+
+def test_policy_protocol_and_temperature():
+    """协议口径：type_prior 关闭（link22 不再归并 link4a）；温度缩放 T=2 时概率更平滑。"""
+    feats = hv9_feat.extract_hv9(_noise(fs=200e3), 200e3, 300e6)["feats"]
+    # 标准口径（type_prior=True）：高带两族同时可行 → 归并 link4a
+    an_std = hv9_an.HV9Analyzer(_SkewModel(), hv9_an.HV9Policy(t_hv=0.5))
+    dec_std = an_std.decide(an_std.raw_probs(feats), fc_hz=300e6, fs_hz=200e3)
+    assert dec_std["is_high_value"] is True and dec_std["family"] == "link4a"
+    assert dec_std["type_prior_note"] and "link22→link4a" in dec_std["type_prior_note"]
+    # 协议口径：不归并 → 保持 link22；温度 T=2 → 概率取平方根后归一（0.8→≈0.586）
+    pol_p = hv9_an.HV9Policy(t_hv=0.5, type_prior=False, protocol=True, temperature=2.0)
+    an_p = hv9_an.HV9Analyzer(_SkewModel(), pol_p)
+    raw_p = an_p.raw_probs(feats)
+    assert raw_p["link22"] == pytest.approx(0.5857, abs=0.01)
+    dec_p = an_p.decide(raw_p, fc_hz=300e6, fs_hz=200e3)
+    assert dec_p["is_high_value"] is True and dec_p["family"] == "link22"
+    assert dec_p["reason"] == "high_value_link22" and dec_p["type_prior_note"] is None
+    # analyze 输出 meta 标记 hv9_proto / protocol / temperature
+    out = hv9_an.analyze_hv9(_noise(fs=200e3), 200e3, 300e6, model=_SkewModel(), policy=pol_p)
+    assert out["meta"]["profile"] == "hv9_proto" and out["meta"]["protocol"] is True
+    assert out["meta"]["temperature"] == pytest.approx(2.0)
+    assert out["is_high_value"] is True and out["family"] == "link22"
+
+
+@pytest.mark.skipif(not HAS_HV9_PROTO_ARTIFACTS, reason="缺少协议仿真产物（train_hv9 --protocol）")
+def test_serve_hv9_proto_profile(tmp_path):
+    """本机服务 profile=hv9_proto：行 prof=hv9_proto，分析契约同 hv9；非法 profile 回退 civil。"""
+    from newsig import serve
+
+    rng = np.random.default_rng(5)
+    iq = (rng.standard_normal(40_000) + 1j * rng.standard_normal(40_000)).astype(np.complex64) * 0.01
+    p = tmp_path / "ordinary_noise" / "noise" / "0000.npz"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    np.savez(p, iq=iq, fs_hz=np.array([200e3]), fc_hz=np.array([300e6]))
+    out = serve.analyze_paths([str(tmp_path)], mode="single", max_files=3, profile="hv9_proto")
+    assert out["errors"] == [] and len(out["rows"]) == 1
+    row = out["rows"][0]
+    assert row["prof"] == "hv9_proto" and row["tl"] == "noise"
+    assert serve._norm_profile("hv9_proto") == "hv9_proto"
+    assert serve._norm_profile("bogus") == "civil"

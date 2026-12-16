@@ -1,0 +1,274 @@
+{
+  "version": "v0.4.0-proto",
+  "t_hv": 0.6,
+  "t_low": 0.35,
+  "t_noise": 0.6,
+  "type_prior": false,
+  "mask_feasible": true,
+  "temperature": 1.0,
+  "protocol": true,
+  "classes": [
+    "link16",
+    "havequick",
+    "link22",
+    "link11",
+    "link4a",
+    "starlink",
+    "spy6",
+    "spy1d",
+    "entel_fm",
+    "ordinary_fm",
+    "ordinary_digital",
+    "ordinary_noise",
+    "ordinary_tone",
+    "ordinary_ofdm"
+  ],
+  "hv_classes": [
+    "link16",
+    "havequick",
+    "link22",
+    "link11",
+    "link4a",
+    "starlink",
+    "spy6",
+    "spy1d",
+    "entel_fm"
+  ],
+  "ordinary_classes": [
+    "ordinary_fm",
+    "ordinary_digital",
+    "ordinary_noise",
+    "ordinary_tone",
+    "ordinary_ofdm"
+  ],
+  "thresholds": {
+    "t_hv": 0.6
+  },
+  "metrics": {
+    "version": "v0.4.0-proto",
+    "profile": "hv9_proto",
+    "protocol": true,
+    "classes": [
+      "link16",
+      "havequick",
+      "link22",
+      "link11",
+      "link4a",
+      "starlink",
+      "spy6",
+      "spy1d",
+      "entel_fm",
+      "ordinary_fm",
+      "ordinary_digital",
+      "ordinary_noise",
+      "ordinary_tone",
+      "ordinary_ofdm"
+    ],
+    "n_train": 2336,
+    "train_sources": [
+      "hv9_train(非窄带)",
+      "hv9_train_cap",
+      "hv9_train_proto"
+    ],
+    "hyperparams": {
+      "max_iter": 300,
+      "lr": 0.05,
+      "max_leaf_nodes": 31,
+      "seed": 0
+    },
+    "fit_s": 3.01,
+    "t_hv": 0.6,
+    "fitted_at": "2026-12-16 22:04:36",
+    "hv9_train": {
+      "n": 2336,
+      "n_hv": 1536,
+      "n_ordinary": 800,
+      "measured": {
+        "pd_0_5db": 1.0,
+        "pd_10_15db": 1.0,
+        "false_accept": 0.0,
+        "type_acc": 1.0,
+        "undetermined": 0.0
+      },
+      "total_pass": true,
+      "type_acc_identifiable": 1.0,
+      "checks": {
+        "pd_0_5db": true,
+        "pd_10_15db": true,
+        "false_accept": true,
+        "type_acc": true,
+        "undetermined": true
+      },
+      "per_family_pd": {
+        "link16": 1.0,
+        "havequick": 1.0,
+        "link22": 1.0,
+        "link11": 1.0,
+        "link4a": 1.0,
+        "starlink": 1.0,
+        "spy6": 1.0,
+        "spy1d": 1.0,
+        "entel_fm": 1.0
+      },
+      "per_family_type_acc": {
+        "link16": 1.0,
+        "havequick": 1.0,
+        "link22": 1.0,
+        "link11": 1.0,
+        "link4a": 1.0,
+        "starlink": 1.0,
+        "spy6": 1.0,
+        "spy1d": 1.0,
+        "entel_fm": 1.0
+      },
+      "ordinary_rates": {
+        "ordinary_fm": 0.0,
+        "ordinary_digital": 0.0,
+        "ordinary_noise": 0.0,
+        "ordinary_tone": 0.0,
+        "ordinary_ofdm": 0.0
+      }
+    },
+    "hv9_val": {
+      "n": 512,
+      "n_hv": 352,
+      "n_ordinary": 160,
+      "measured": {
+        "pd_0_5db": 1.0,
+        "pd_10_15db": 0.9943,
+        "false_accept": 0.0,
+        "type_acc": 0.9915,
+        "undetermined": 0.0
+      },
+      "total_pass": true,
+      "type_acc_identifiable": 0.9915,
+      "checks": {
+        "pd_0_5db": true,
+        "pd_10_15db": true,
+        "false_accept": true,
+        "type_acc": true,
+        "undetermined": true
+      },
+      "per_family_pd": {
+        "link16": 1.0,
+        "havequick": 1.0,
+        "link22": 1.0,
+        "link11": 1.0,
+        "link4a": 1.0,
+        "starlink": 1.0,
+        "spy6": 1.0,
+        "spy1d": 1.0,
+        "entel_fm": 0.9688
+      },
+      "per_family_type_acc": {
+        "link16": 1.0,
+        "havequick": 1.0,
+        "link22": 0.9062,
+        "link11": 1.0,
+        "link4a": 1.0,
+        "starlink": 1.0,
+        "spy6": 1.0,
+        "spy1d": 1.0,
+        "entel_fm": 1.0
+      },
+      "ordinary_rates": {
+        "ordinary_fm": 0.0,
+        "ordinary_digital": 0.0,
+        "ordinary_noise": 0.0,
+        "ordinary_tone": 0.0,
+        "ordinary_ofdm": 0.0
+      }
+    },
+    "hv9_test": {
+      "n": 512,
+      "n_hv": 352,
+      "n_ordinary": 160,
+      "measured": {
+        "pd_0_5db": 1.0,
+        "pd_10_15db": 1.0,
+        "false_accept": 0.0,
+        "type_acc": 0.9943,
+        "undetermined": 0.0
+      },
+      "total_pass": true,
+      "type_acc_identifiable": 0.9943,
+      "checks": {
+        "pd_0_5db": true,
+        "pd_10_15db": true,
+        "false_accept": true,
+        "type_acc": true,
+        "undetermined": true
+      },
+      "per_family_pd": {
+        "link16": 1.0,
+        "havequick": 1.0,
+        "link22": 1.0,
+        "link11": 1.0,
+        "link4a": 1.0,
+        "starlink": 1.0,
+        "spy6": 1.0,
+        "spy1d": 1.0,
+        "entel_fm": 1.0
+      },
+      "per_family_type_acc": {
+        "link16": 1.0,
+        "havequick": 1.0,
+        "link22": 0.9375,
+        "link11": 1.0,
+        "link4a": 1.0,
+        "starlink": 1.0,
+        "spy6": 1.0,
+        "spy1d": 1.0,
+        "entel_fm": 1.0
+      },
+      "ordinary_rates": {
+        "ordinary_fm": 0.0,
+        "ordinary_digital": 0.0,
+        "ordinary_noise": 0.0,
+        "ordinary_tone": 0.0,
+        "ordinary_ofdm": 0.0
+      }
+    },
+    "ds_preview": {
+      "n": 64,
+      "n_hv": 48,
+      "n_ordinary": 16,
+      "measured": {
+        "pd_0_5db": 1.0,
+        "pd_10_15db": 1.0,
+        "false_accept": 0.0,
+        "type_acc": 1.0,
+        "undetermined": 0.0
+      },
+      "total_pass": true,
+      "type_acc_identifiable": 1.0,
+      "checks": {
+        "pd_0_5db": true,
+        "pd_10_15db": true,
+        "false_accept": true,
+        "type_acc": true,
+        "undetermined": true
+      },
+      "per_family_pd": {
+        "link16": 1.0,
+        "havequick": 1.0,
+        "starlink": 1.0,
+        "spy6": 1.0,
+        "spy1d": 1.0,
+        "entel_fm": 1.0
+      },
+      "per_family_type_acc": {
+        "link16": 1.0,
+        "havequick": 1.0,
+        "starlink": 1.0,
+        "spy6": 1.0,
+        "spy1d": 1.0,
+        "entel_fm": 1.0
+      },
+      "ordinary_rates": {
+        "ordinary_fm": 0.0,
+        "ordinary_noise": 0.0
+      }
+    }
+  }
+}

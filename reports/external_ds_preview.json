@@ -1,0 +1,1673 @@
+{
+  "schema": "newsig-hv9-external-eval-v1",
+  "tool": "newsig.scripts.eval_hv9_external",
+  "generated_at": "2026-12-16T22:32:03+08:00",
+  "profile": "hv9",
+  "role": "development",
+  "role_description": "开发集（开发调试用，数字不得作认证结论）",
+  "role_declaration": "开发集：仅用于开发调试与回归排查，允许反复迭代；不代表泛化性能，禁止用于对外验收/认证结论。",
+  "role_warning": "⚠ 开发集数字不得作认证结论：开发集允许反复调参/迭代，结果仅作 in-sample 参考；对外验收必须使用独立验证集或锁定 test 集重新评测。",
+  "source": {
+    "src": "D:\\MenSAD\\_work\\ds_preview",
+    "kind": "dataset.json",
+    "roots": [],
+    "n_records": 96
+  },
+  "n_records": 96,
+  "n_evaluated": 96,
+  "n_no_fc": 0,
+  "profile_mismatch": {
+    "n": 0,
+    "result_profiles": {
+      "hv9": 96
+    },
+    "warning": null
+  },
+  "summary": {
+    "n": 96,
+    "n_hv": 72,
+    "n_ordinary": 24,
+    "n_hit": 72,
+    "n_type_ok": 70,
+    "n_false_accept": 0,
+    "n_undetermined": 0,
+    "type_acc_identifiable": {
+      "value": 1.0,
+      "n_hit": 70,
+      "n_correct": 70,
+      "n_confusable": 2
+    },
+    "measured": {
+      "pd_0_5db": 1.0,
+      "pd_10_15db": 1.0,
+      "false_accept": 0.0,
+      "type_acc": 0.9722,
+      "undetermined": 0.0
+    },
+    "targets": {
+      "pd_0_5db": 0.95,
+      "pd_10_15db": 0.8,
+      "false_accept": 0.01,
+      "type_acc": 0.9,
+      "undetermined": 0.05
+    },
+    "checks": {
+      "pd_0_5db": {
+        "value": 1.0,
+        "target": 0.95,
+        "pass": true,
+        "name": "Pd@0/−5 dB"
+      },
+      "pd_10_15db": {
+        "value": 1.0,
+        "target": 0.8,
+        "pass": true,
+        "name": "Pd@−10/−15 dB"
+      },
+      "false_accept": {
+        "value": 0.0,
+        "target": 0.01,
+        "pass": true,
+        "name": "普通误收率"
+      },
+      "type_acc": {
+        "value": 0.9722,
+        "target": 0.9,
+        "pass": true,
+        "name": "型号正确率"
+      },
+      "undetermined": {
+        "value": 0.0,
+        "target": 0.05,
+        "pass": true,
+        "name": "无法判定率"
+      }
+    },
+    "total_pass": true,
+    "per_family": {
+      "link16": {
+        "zh": "Link 16 战术数据链",
+        "n": 8,
+        "hit": 8,
+        "correct": 8,
+        "pd": 1.0,
+        "type_acc": 1.0,
+        "n_confusable": 0,
+        "type_acc_identifiable": 1.0,
+        "by_snr": {
+          "0.0": {
+            "n": 2,
+            "hit": 2
+          },
+          "-5.0": {
+            "n": 2,
+            "hit": 2
+          },
+          "-10.0": {
+            "n": 2,
+            "hit": 2
+          },
+          "-15.0": {
+            "n": 2,
+            "hit": 2
+          }
+        }
+      },
+      "havequick": {
+        "zh": "HaveQuick 跳频电台",
+        "n": 8,
+        "hit": 8,
+        "correct": 8,
+        "pd": 1.0,
+        "type_acc": 1.0,
+        "n_confusable": 0,
+        "type_acc_identifiable": 1.0,
+        "by_snr": {
+          "0.0": {
+            "n": 2,
+            "hit": 2
+          },
+          "-5.0": {
+            "n": 2,
+            "hit": 2
+          },
+          "-10.0": {
+            "n": 2,
+            "hit": 2
+          },
+          "-15.0": {
+            "n": 2,
+            "hit": 2
+          }
+        }
+      },
+      "link22": {
+        "zh": "Link 22 战术数据链",
+        "n": 8,
+        "hit": 8,
+        "correct": 6,
+        "pd": 1.0,
+        "type_acc": 0.75,
+        "n_confusable": 2,
+        "type_acc_identifiable": 1.0,
+        "by_snr": {
+          "0.0": {
+            "n": 2,
+            "hit": 2
+          },
+          "-5.0": {
+            "n": 2,
+            "hit": 2
+          },
+          "-10.0": {
+            "n": 2,
+            "hit": 2
+          },
+          "-15.0": {
+            "n": 2,
+            "hit": 2
+          }
+        }
+      },
+      "link11": {
+        "zh": "Link 11 战术数据链",
+        "n": 8,
+        "hit": 8,
+        "correct": 8,
+        "pd": 1.0,
+        "type_acc": 1.0,
+        "n_confusable": 0,
+        "type_acc_identifiable": 1.0,
+        "by_snr": {
+          "0.0": {
+            "n": 2,
+            "hit": 2
+          },
+          "-5.0": {
+            "n": 2,
+            "hit": 2
+          },
+          "-10.0": {
+            "n": 2,
+            "hit": 2
+          },
+          "-15.0": {
+            "n": 2,
+            "hit": 2
+          }
+        }
+      },
+      "link4a": {
+        "zh": "Link 4A 战术数据链",
+        "n": 8,
+        "hit": 8,
+        "correct": 8,
+        "pd": 1.0,
+        "type_acc": 1.0,
+        "n_confusable": 0,
+        "type_acc_identifiable": 1.0,
+        "by_snr": {
+          "0.0": {
+            "n": 2,
+            "hit": 2
+          },
+          "-5.0": {
+            "n": 2,
+            "hit": 2
+          },
+          "-10.0": {
+            "n": 2,
+            "hit": 2
+          },
+          "-15.0": {
+            "n": 2,
+            "hit": 2
+          }
+        }
+      },
+      "starlink": {
+        "zh": "Starlink 卫星下行",
+        "n": 8,
+        "hit": 8,
+        "correct": 8,
+        "pd": 1.0,
+        "type_acc": 1.0,
+        "n_confusable": 0,
+        "type_acc_identifiable": 1.0,
+        "by_snr": {
+          "0.0": {
+            "n": 2,
+            "hit": 2
+          },
+          "-5.0": {
+            "n": 2,
+            "hit": 2
+          },
+          "-10.0": {
+            "n": 2,
+            "hit": 2
+          },
+          "-15.0": {
+            "n": 2,
+            "hit": 2
+          }
+        }
+      },
+      "spy6": {
+        "zh": "SPY-6 舰载雷达",
+        "n": 8,
+        "hit": 8,
+        "correct": 8,
+        "pd": 1.0,
+        "type_acc": 1.0,
+        "n_confusable": 0,
+        "type_acc_identifiable": 1.0,
+        "by_snr": {
+          "0.0": {
+            "n": 2,
+            "hit": 2
+          },
+          "-5.0": {
+            "n": 2,
+            "hit": 2
+          },
+          "-10.0": {
+            "n": 2,
+            "hit": 2
+          },
+          "-15.0": {
+            "n": 2,
+            "hit": 2
+          }
+        }
+      },
+      "spy1d": {
+        "zh": "SPY-1D 舰载雷达",
+        "n": 8,
+        "hit": 8,
+        "correct": 8,
+        "pd": 1.0,
+        "type_acc": 1.0,
+        "n_confusable": 0,
+        "type_acc_identifiable": 1.0,
+        "by_snr": {
+          "0.0": {
+            "n": 2,
+            "hit": 2
+          },
+          "-5.0": {
+            "n": 2,
+            "hit": 2
+          },
+          "-10.0": {
+            "n": 2,
+            "hit": 2
+          },
+          "-15.0": {
+            "n": 2,
+            "hit": 2
+          }
+        }
+      },
+      "entel_fm": {
+        "zh": "Entel DX544 25 kHz FM",
+        "n": 8,
+        "hit": 8,
+        "correct": 8,
+        "pd": 1.0,
+        "type_acc": 1.0,
+        "n_confusable": 0,
+        "type_acc_identifiable": 1.0,
+        "by_snr": {
+          "0.0": {
+            "n": 2,
+            "hit": 2
+          },
+          "-5.0": {
+            "n": 2,
+            "hit": 2
+          },
+          "-10.0": {
+            "n": 2,
+            "hit": 2
+          },
+          "-15.0": {
+            "n": 2,
+            "hit": 2
+          }
+        }
+      }
+    },
+    "ordinary_by_family": {
+      "ordinary_fm": {
+        "zh": "普通 FM 广播/对讲",
+        "n": 8,
+        "false_accept": 0,
+        "rate": 0.0,
+        "preds": {}
+      },
+      "ordinary_digital": {
+        "zh": "普通窄带数字通信",
+        "n": 8,
+        "false_accept": 0,
+        "rate": 0.0,
+        "preds": {}
+      },
+      "ordinary_noise": {
+        "zh": "纯噪声",
+        "n": 8,
+        "false_accept": 0,
+        "rate": 0.0,
+        "preds": {}
+      }
+    },
+    "by_snr": {
+      "0.0": {
+        "n": 18,
+        "hit": 18,
+        "pd": 1.0
+      },
+      "-5.0": {
+        "n": 18,
+        "hit": 18,
+        "pd": 1.0
+      },
+      "-10.0": {
+        "n": 18,
+        "hit": 18,
+        "pd": 1.0
+      },
+      "-15.0": {
+        "n": 18,
+        "hit": 18,
+        "pd": 1.0
+      }
+    },
+    "reasons": {
+      "high_value_link16": 8,
+      "high_value_havequick": 8,
+      "high_value_link22": 6,
+      "high_value_link4a": 10,
+      "high_value_link11": 8,
+      "high_value_starlink": 8,
+      "high_value_spy6": 8,
+      "high_value_spy1d": 8,
+      "high_value_entel_fm": 8,
+      "ordinary_ordinary_fm": 9,
+      "ordinary_ordinary_digital": 8,
+      "no_signal": 7
+    },
+    "confusion": {
+      "link16": {
+        "link16": 8
+      },
+      "havequick": {
+        "havequick": 8
+      },
+      "link22": {
+        "link22": 6,
+        "link4a": 2
+      },
+      "link11": {
+        "link11": 8
+      },
+      "link4a": {
+        "link4a": 8
+      },
+      "starlink": {
+        "starlink": 8
+      },
+      "spy6": {
+        "spy6": 8
+      },
+      "spy1d": {
+        "spy1d": 8
+      },
+      "entel_fm": {
+        "entel_fm": 8
+      }
+    },
+    "wrong_hv": [
+      {
+        "file": "D:\\MenSAD\\_work\\ds_preview\\link22\\high_value\\0019.mat",
+        "truth": "link22",
+        "snr_db": -5.0,
+        "pred": "link4a",
+        "is_hv": true,
+        "reason": "high_value_link4a",
+        "conf": 0.9998
+      },
+      {
+        "file": "D:\\MenSAD\\_work\\ds_preview\\link22\\high_value\\0021.mat",
+        "truth": "link22",
+        "snr_db": -10.0,
+        "pred": "link4a",
+        "is_hv": true,
+        "reason": "high_value_link4a",
+        "conf": 0.9776
+      }
+    ],
+    "false_accept_rows": []
+  },
+  "ci95": {
+    "pd_0_5db": {
+      "name": "检测率 pd_0_5db（snr ∈ {0,-5} dB 的 HV 样本）",
+      "k": 36,
+      "n": 36,
+      "value": 1.0,
+      "low": 0.9036,
+      "high": 1.0
+    },
+    "pd_10_15db": {
+      "name": "检测率 pd_10_15db（snr ∈ {-10,-15} dB 的 HV 样本）",
+      "k": 36,
+      "n": 36,
+      "value": 1.0,
+      "low": 0.9036,
+      "high": 1.0
+    },
+    "false_accept": {
+      "name": "普通类误收率 false_accept（ordinary 样本）",
+      "k": 0,
+      "n": 24,
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.138
+    },
+    "type_acc": {
+      "name": "型号识别准确率 type_acc（命中 HV 样本）",
+      "k": 70,
+      "n": 72,
+      "value": 0.9722,
+      "low": 0.9043,
+      "high": 0.9923
+    },
+    "type_acc_identifiable": {
+      "name": "可分辨型号识别准确率 type_acc_identifiable",
+      "k": 70,
+      "n": 70,
+      "value": 1.0,
+      "low": 0.948,
+      "high": 1.0
+    },
+    "undetermined": {
+      "name": "证据不足占比 undetermined（全部样本）",
+      "k": 0,
+      "n": 96,
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0385
+    }
+  },
+  "records": [
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\link16\\high_value\\0000.mat",
+      "raw_file": "link16/high_value/0000.mat",
+      "family": "link16",
+      "truth": "link16",
+      "label": "high_value",
+      "snr_db": 0.0,
+      "fc_hz": 979565105.6668333,
+      "fs_hz": 10000000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\link16\\high_value\\0001.mat",
+      "raw_file": "link16/high_value/0001.mat",
+      "family": "link16",
+      "truth": "link16",
+      "label": "high_value",
+      "snr_db": 0.0,
+      "fc_hz": 1105940963.2771883,
+      "fs_hz": 10000000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\link16\\high_value\\0002.mat",
+      "raw_file": "link16/high_value/0002.mat",
+      "family": "link16",
+      "truth": "link16",
+      "label": "high_value",
+      "snr_db": -5.0,
+      "fc_hz": 1122946510.6167247,
+      "fs_hz": 10000000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\link16\\high_value\\0003.mat",
+      "raw_file": "link16/high_value/0003.mat",
+      "family": "link16",
+      "truth": "link16",
+      "label": "high_value",
+      "snr_db": -5.0,
+      "fc_hz": 1207358006.4806426,
+      "fs_hz": 10000000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\link16\\high_value\\0004.mat",
+      "raw_file": "link16/high_value/0004.mat",
+      "family": "link16",
+      "truth": "link16",
+      "label": "high_value",
+      "snr_db": -10.0,
+      "fc_hz": 1179862582.67359,
+      "fs_hz": 10000000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\link16\\high_value\\0005.mat",
+      "raw_file": "link16/high_value/0005.mat",
+      "family": "link16",
+      "truth": "link16",
+      "label": "high_value",
+      "snr_db": -10.0,
+      "fc_hz": 1118087713.148593,
+      "fs_hz": 10000000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\link16\\high_value\\0006.mat",
+      "raw_file": "link16/high_value/0006.mat",
+      "family": "link16",
+      "truth": "link16",
+      "label": "high_value",
+      "snr_db": -15.0,
+      "fc_hz": 1108974604.989124,
+      "fs_hz": 10000000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\link16\\high_value\\0007.mat",
+      "raw_file": "link16/high_value/0007.mat",
+      "family": "link16",
+      "truth": "link16",
+      "label": "high_value",
+      "snr_db": -15.0,
+      "fc_hz": 1068693109.6794134,
+      "fs_hz": 10000000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\havequick\\high_value\\0008.mat",
+      "raw_file": "havequick/high_value/0008.mat",
+      "family": "havequick",
+      "truth": "havequick",
+      "label": "high_value",
+      "snr_db": 0.0,
+      "fc_hz": 311125500.72733027,
+      "fs_hz": 2000000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\havequick\\high_value\\0009.mat",
+      "raw_file": "havequick/high_value/0009.mat",
+      "family": "havequick",
+      "truth": "havequick",
+      "label": "high_value",
+      "snr_db": 0.0,
+      "fc_hz": 292833717.71175414,
+      "fs_hz": 2000000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\havequick\\high_value\\0010.mat",
+      "raw_file": "havequick/high_value/0010.mat",
+      "family": "havequick",
+      "truth": "havequick",
+      "label": "high_value",
+      "snr_db": -5.0,
+      "fc_hz": 359889453.9099796,
+      "fs_hz": 2000000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\havequick\\high_value\\0011.mat",
+      "raw_file": "havequick/high_value/0011.mat",
+      "family": "havequick",
+      "truth": "havequick",
+      "label": "high_value",
+      "snr_db": -5.0,
+      "fc_hz": 332872736.30799353,
+      "fs_hz": 2000000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\havequick\\high_value\\0012.mat",
+      "raw_file": "havequick/high_value/0012.mat",
+      "family": "havequick",
+      "truth": "havequick",
+      "label": "high_value",
+      "snr_db": -10.0,
+      "fc_hz": 280105034.9093926,
+      "fs_hz": 2000000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\havequick\\high_value\\0013.mat",
+      "raw_file": "havequick/high_value/0013.mat",
+      "family": "havequick",
+      "truth": "havequick",
+      "label": "high_value",
+      "snr_db": -10.0,
+      "fc_hz": 394809816.35148317,
+      "fs_hz": 2000000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\havequick\\high_value\\0014.mat",
+      "raw_file": "havequick/high_value/0014.mat",
+      "family": "havequick",
+      "truth": "havequick",
+      "label": "high_value",
+      "snr_db": -15.0,
+      "fc_hz": 397391981.26968795,
+      "fs_hz": 2000000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\havequick\\high_value\\0015.mat",
+      "raw_file": "havequick/high_value/0015.mat",
+      "family": "havequick",
+      "truth": "havequick",
+      "label": "high_value",
+      "snr_db": -15.0,
+      "fc_hz": 313050454.0781455,
+      "fs_hz": 2000000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\link22\\high_value\\0016.mat",
+      "raw_file": "link22/high_value/0016.mat",
+      "family": "link22",
+      "truth": "link22",
+      "label": "high_value",
+      "snr_db": 0.0,
+      "fc_hz": 34977500.653248265,
+      "fs_hz": 200000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\link22\\high_value\\0017.mat",
+      "raw_file": "link22/high_value/0017.mat",
+      "family": "link22",
+      "truth": "link22",
+      "label": "high_value",
+      "snr_db": 0.0,
+      "fc_hz": 57803074.13981677,
+      "fs_hz": 200000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\link22\\high_value\\0018.mat",
+      "raw_file": "link22/high_value/0018.mat",
+      "family": "link22",
+      "truth": "link22",
+      "label": "high_value",
+      "snr_db": -5.0,
+      "fc_hz": 43158934.22068531,
+      "fs_hz": 200000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\link22\\high_value\\0019.mat",
+      "raw_file": "link22/high_value/0019.mat",
+      "family": "link22",
+      "truth": "link22",
+      "label": "high_value",
+      "snr_db": -5.0,
+      "fc_hz": 291066581.1595673,
+      "fs_hz": 200000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\link22\\high_value\\0020.mat",
+      "raw_file": "link22/high_value/0020.mat",
+      "family": "link22",
+      "truth": "link22",
+      "label": "high_value",
+      "snr_db": -10.0,
+      "fc_hz": 30945567.552556787,
+      "fs_hz": 200000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\link22\\high_value\\0021.mat",
+      "raw_file": "link22/high_value/0021.mat",
+      "family": "link22",
+      "truth": "link22",
+      "label": "high_value",
+      "snr_db": -10.0,
+      "fc_hz": 398363169.39009327,
+      "fs_hz": 200000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\link22\\high_value\\0022.mat",
+      "raw_file": "link22/high_value/0022.mat",
+      "family": "link22",
+      "truth": "link22",
+      "label": "high_value",
+      "snr_db": -15.0,
+      "fc_hz": 32482463.641173486,
+      "fs_hz": 200000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\link22\\high_value\\0023.mat",
+      "raw_file": "link22/high_value/0023.mat",
+      "family": "link22",
+      "truth": "link22",
+      "label": "high_value",
+      "snr_db": -15.0,
+      "fc_hz": 41038789.34837055,
+      "fs_hz": 200000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\link11\\high_value\\0024.mat",
+      "raw_file": "link11/high_value/0024.mat",
+      "family": "link11",
+      "truth": "link11",
+      "label": "high_value",
+      "snr_db": 0.0,
+      "fc_hz": 238843468.73701712,
+      "fs_hz": 200000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\link11\\high_value\\0025.mat",
+      "raw_file": "link11/high_value/0025.mat",
+      "family": "link11",
+      "truth": "link11",
+      "label": "high_value",
+      "snr_db": 0.0,
+      "fc_hz": 11681127.44627196,
+      "fs_hz": 200000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\link11\\high_value\\0026.mat",
+      "raw_file": "link11/high_value/0026.mat",
+      "family": "link11",
+      "truth": "link11",
+      "label": "high_value",
+      "snr_db": -5.0,
+      "fc_hz": 395345341.9436966,
+      "fs_hz": 200000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\link11\\high_value\\0027.mat",
+      "raw_file": "link11/high_value/0027.mat",
+      "family": "link11",
+      "truth": "link11",
+      "label": "high_value",
+      "snr_db": -5.0,
+      "fc_hz": 358825487.6650456,
+      "fs_hz": 200000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\link11\\high_value\\0028.mat",
+      "raw_file": "link11/high_value/0028.mat",
+      "family": "link11",
+      "truth": "link11",
+      "label": "high_value",
+      "snr_db": -10.0,
+      "fc_hz": 367610003.87361443,
+      "fs_hz": 200000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\link11\\high_value\\0029.mat",
+      "raw_file": "link11/high_value/0029.mat",
+      "family": "link11",
+      "truth": "link11",
+      "label": "high_value",
+      "snr_db": -10.0,
+      "fc_hz": 26800571.852369238,
+      "fs_hz": 200000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\link11\\high_value\\0030.mat",
+      "raw_file": "link11/high_value/0030.mat",
+      "family": "link11",
+      "truth": "link11",
+      "label": "high_value",
+      "snr_db": -15.0,
+      "fc_hz": 350370072.7698293,
+      "fs_hz": 200000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\link11\\high_value\\0031.mat",
+      "raw_file": "link11/high_value/0031.mat",
+      "family": "link11",
+      "truth": "link11",
+      "label": "high_value",
+      "snr_db": -15.0,
+      "fc_hz": 28274128.032139685,
+      "fs_hz": 200000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\link4a\\high_value\\0032.mat",
+      "raw_file": "link4a/high_value/0032.mat",
+      "family": "link4a",
+      "truth": "link4a",
+      "label": "high_value",
+      "snr_db": 0.0,
+      "fc_hz": 386779214.16867936,
+      "fs_hz": 200000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\link4a\\high_value\\0033.mat",
+      "raw_file": "link4a/high_value/0033.mat",
+      "family": "link4a",
+      "truth": "link4a",
+      "label": "high_value",
+      "snr_db": 0.0,
+      "fc_hz": 262482972.65909222,
+      "fs_hz": 200000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\link4a\\high_value\\0034.mat",
+      "raw_file": "link4a/high_value/0034.mat",
+      "family": "link4a",
+      "truth": "link4a",
+      "label": "high_value",
+      "snr_db": -5.0,
+      "fc_hz": 314862215.3055173,
+      "fs_hz": 200000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\link4a\\high_value\\0035.mat",
+      "raw_file": "link4a/high_value/0035.mat",
+      "family": "link4a",
+      "truth": "link4a",
+      "label": "high_value",
+      "snr_db": -5.0,
+      "fc_hz": 382781185.2548163,
+      "fs_hz": 200000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\link4a\\high_value\\0036.mat",
+      "raw_file": "link4a/high_value/0036.mat",
+      "family": "link4a",
+      "truth": "link4a",
+      "label": "high_value",
+      "snr_db": -10.0,
+      "fc_hz": 319317041.28968316,
+      "fs_hz": 200000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\link4a\\high_value\\0037.mat",
+      "raw_file": "link4a/high_value/0037.mat",
+      "family": "link4a",
+      "truth": "link4a",
+      "label": "high_value",
+      "snr_db": -10.0,
+      "fc_hz": 385251402.2891929,
+      "fs_hz": 200000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\link4a\\high_value\\0038.mat",
+      "raw_file": "link4a/high_value/0038.mat",
+      "family": "link4a",
+      "truth": "link4a",
+      "label": "high_value",
+      "snr_db": -15.0,
+      "fc_hz": 337351915.3922695,
+      "fs_hz": 200000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\link4a\\high_value\\0039.mat",
+      "raw_file": "link4a/high_value/0039.mat",
+      "family": "link4a",
+      "truth": "link4a",
+      "label": "high_value",
+      "snr_db": -15.0,
+      "fc_hz": 226266021.90247944,
+      "fs_hz": 200000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\starlink\\high_value\\0040.mat",
+      "raw_file": "starlink/high_value/0040.mat",
+      "family": "starlink",
+      "truth": "starlink",
+      "label": "high_value",
+      "snr_db": 0.0,
+      "fc_hz": 20010519359.729614,
+      "fs_hz": 100000000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\starlink\\high_value\\0041.mat",
+      "raw_file": "starlink/high_value/0041.mat",
+      "family": "starlink",
+      "truth": "starlink",
+      "label": "high_value",
+      "snr_db": 0.0,
+      "fc_hz": 11640455224.298208,
+      "fs_hz": 100000000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\starlink\\high_value\\0042.mat",
+      "raw_file": "starlink/high_value/0042.mat",
+      "family": "starlink",
+      "truth": "starlink",
+      "label": "high_value",
+      "snr_db": -5.0,
+      "fc_hz": 18373462551.96538,
+      "fs_hz": 100000000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\starlink\\high_value\\0043.mat",
+      "raw_file": "starlink/high_value/0043.mat",
+      "family": "starlink",
+      "truth": "starlink",
+      "label": "high_value",
+      "snr_db": -5.0,
+      "fc_hz": 18410322190.773056,
+      "fs_hz": 100000000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\starlink\\high_value\\0044.mat",
+      "raw_file": "starlink/high_value/0044.mat",
+      "family": "starlink",
+      "truth": "starlink",
+      "label": "high_value",
+      "snr_db": -10.0,
+      "fc_hz": 11242810526.913393,
+      "fs_hz": 100000000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\starlink\\high_value\\0045.mat",
+      "raw_file": "starlink/high_value/0045.mat",
+      "family": "starlink",
+      "truth": "starlink",
+      "label": "high_value",
+      "snr_db": -10.0,
+      "fc_hz": 17833843376.158524,
+      "fs_hz": 100000000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\starlink\\high_value\\0046.mat",
+      "raw_file": "starlink/high_value/0046.mat",
+      "family": "starlink",
+      "truth": "starlink",
+      "label": "high_value",
+      "snr_db": -15.0,
+      "fc_hz": 19421192380.214275,
+      "fs_hz": 100000000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\starlink\\high_value\\0047.mat",
+      "raw_file": "starlink/high_value/0047.mat",
+      "family": "starlink",
+      "truth": "starlink",
+      "label": "high_value",
+      "snr_db": -15.0,
+      "fc_hz": 11453395903.707697,
+      "fs_hz": 100000000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\spy6\\high_value\\0048.mat",
+      "raw_file": "spy6/high_value/0048.mat",
+      "family": "spy6",
+      "truth": "spy6",
+      "label": "high_value",
+      "snr_db": 0.0,
+      "fc_hz": 3406069782.0734754,
+      "fs_hz": 100000000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\spy6\\high_value\\0049.mat",
+      "raw_file": "spy6/high_value/0049.mat",
+      "family": "spy6",
+      "truth": "spy6",
+      "label": "high_value",
+      "snr_db": 0.0,
+      "fc_hz": 3582643535.5943575,
+      "fs_hz": 100000000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\spy6\\high_value\\0050.mat",
+      "raw_file": "spy6/high_value/0050.mat",
+      "family": "spy6",
+      "truth": "spy6",
+      "label": "high_value",
+      "snr_db": -5.0,
+      "fc_hz": 3603224457.9259706,
+      "fs_hz": 100000000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\spy6\\high_value\\0051.mat",
+      "raw_file": "spy6/high_value/0051.mat",
+      "family": "spy6",
+      "truth": "spy6",
+      "label": "high_value",
+      "snr_db": -5.0,
+      "fc_hz": 2451795199.8375473,
+      "fs_hz": 100000000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\spy6\\high_value\\0052.mat",
+      "raw_file": "spy6/high_value/0052.mat",
+      "family": "spy6",
+      "truth": "spy6",
+      "label": "high_value",
+      "snr_db": -10.0,
+      "fc_hz": 2342938950.3719254,
+      "fs_hz": 100000000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\spy6\\high_value\\0053.mat",
+      "raw_file": "spy6/high_value/0053.mat",
+      "family": "spy6",
+      "truth": "spy6",
+      "label": "high_value",
+      "snr_db": -10.0,
+      "fc_hz": 2329046282.082925,
+      "fs_hz": 100000000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\spy6\\high_value\\0054.mat",
+      "raw_file": "spy6/high_value/0054.mat",
+      "family": "spy6",
+      "truth": "spy6",
+      "label": "high_value",
+      "snr_db": -15.0,
+      "fc_hz": 3226161832.945746,
+      "fs_hz": 100000000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\spy6\\high_value\\0055.mat",
+      "raw_file": "spy6/high_value/0055.mat",
+      "family": "spy6",
+      "truth": "spy6",
+      "label": "high_value",
+      "snr_db": -15.0,
+      "fc_hz": 2376333466.729244,
+      "fs_hz": 100000000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\spy1d\\high_value\\0056.mat",
+      "raw_file": "spy1d/high_value/0056.mat",
+      "family": "spy1d",
+      "truth": "spy1d",
+      "label": "high_value",
+      "snr_db": 0.0,
+      "fc_hz": 2945659050.9203353,
+      "fs_hz": 50000000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\spy1d\\high_value\\0057.mat",
+      "raw_file": "spy1d/high_value/0057.mat",
+      "family": "spy1d",
+      "truth": "spy1d",
+      "label": "high_value",
+      "snr_db": 0.0,
+      "fc_hz": 3482975457.258568,
+      "fs_hz": 50000000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\spy1d\\high_value\\0058.mat",
+      "raw_file": "spy1d/high_value/0058.mat",
+      "family": "spy1d",
+      "truth": "spy1d",
+      "label": "high_value",
+      "snr_db": -5.0,
+      "fc_hz": 3227453584.2392945,
+      "fs_hz": 50000000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\spy1d\\high_value\\0059.mat",
+      "raw_file": "spy1d/high_value/0059.mat",
+      "family": "spy1d",
+      "truth": "spy1d",
+      "label": "high_value",
+      "snr_db": -5.0,
+      "fc_hz": 2679638577.3513274,
+      "fs_hz": 50000000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\spy1d\\high_value\\0060.mat",
+      "raw_file": "spy1d/high_value/0060.mat",
+      "family": "spy1d",
+      "truth": "spy1d",
+      "label": "high_value",
+      "snr_db": -10.0,
+      "fc_hz": 3452739255.7647142,
+      "fs_hz": 50000000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\spy1d\\high_value\\0061.mat",
+      "raw_file": "spy1d/high_value/0061.mat",
+      "family": "spy1d",
+      "truth": "spy1d",
+      "label": "high_value",
+      "snr_db": -10.0,
+      "fc_hz": 3246809062.9033585,
+      "fs_hz": 50000000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\spy1d\\high_value\\0062.mat",
+      "raw_file": "spy1d/high_value/0062.mat",
+      "family": "spy1d",
+      "truth": "spy1d",
+      "label": "high_value",
+      "snr_db": -15.0,
+      "fc_hz": 2466429794.73688,
+      "fs_hz": 50000000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\spy1d\\high_value\\0063.mat",
+      "raw_file": "spy1d/high_value/0063.mat",
+      "family": "spy1d",
+      "truth": "spy1d",
+      "label": "high_value",
+      "snr_db": -15.0,
+      "fc_hz": 3574484443.5033536,
+      "fs_hz": 50000000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\entel_fm\\high_value\\0064.mat",
+      "raw_file": "entel_fm/high_value/0064.mat",
+      "family": "entel_fm",
+      "truth": "entel_fm",
+      "label": "high_value",
+      "snr_db": 0.0,
+      "fc_hz": 156537520.11763126,
+      "fs_hz": 200000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\entel_fm\\high_value\\0065.mat",
+      "raw_file": "entel_fm/high_value/0065.mat",
+      "family": "entel_fm",
+      "truth": "entel_fm",
+      "label": "high_value",
+      "snr_db": 0.0,
+      "fc_hz": 157113735.76072937,
+      "fs_hz": 200000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\entel_fm\\high_value\\0066.mat",
+      "raw_file": "entel_fm/high_value/0066.mat",
+      "family": "entel_fm",
+      "truth": "entel_fm",
+      "label": "high_value",
+      "snr_db": -5.0,
+      "fc_hz": 139088148.79383442,
+      "fs_hz": 200000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\entel_fm\\high_value\\0067.mat",
+      "raw_file": "entel_fm/high_value/0067.mat",
+      "family": "entel_fm",
+      "truth": "entel_fm",
+      "label": "high_value",
+      "snr_db": -5.0,
+      "fc_hz": 168207684.43605077,
+      "fs_hz": 200000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\entel_fm\\high_value\\0068.mat",
+      "raw_file": "entel_fm/high_value/0068.mat",
+      "family": "entel_fm",
+      "truth": "entel_fm",
+      "label": "high_value",
+      "snr_db": -10.0,
+      "fc_hz": 171155983.37369758,
+      "fs_hz": 200000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\entel_fm\\high_value\\0069.mat",
+      "raw_file": "entel_fm/high_value/0069.mat",
+      "family": "entel_fm",
+      "truth": "entel_fm",
+      "label": "high_value",
+      "snr_db": -10.0,
+      "fc_hz": 159379986.78111535,
+      "fs_hz": 200000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\entel_fm\\high_value\\0070.mat",
+      "raw_file": "entel_fm/high_value/0070.mat",
+      "family": "entel_fm",
+      "truth": "entel_fm",
+      "label": "high_value",
+      "snr_db": -15.0,
+      "fc_hz": 160528476.2987443,
+      "fs_hz": 200000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\entel_fm\\high_value\\0071.mat",
+      "raw_file": "entel_fm/high_value/0071.mat",
+      "family": "entel_fm",
+      "truth": "entel_fm",
+      "label": "high_value",
+      "snr_db": -15.0,
+      "fc_hz": 154134516.9745256,
+      "fs_hz": 200000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\ordinary_fm\\ordinary\\0072.mat",
+      "raw_file": "ordinary_fm/ordinary/0072.mat",
+      "family": "ordinary_fm",
+      "truth": "ordinary_fm",
+      "label": "ordinary",
+      "snr_db": 0.0,
+      "fc_hz": 99140789.28556335,
+      "fs_hz": 200000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\ordinary_fm\\ordinary\\0073.mat",
+      "raw_file": "ordinary_fm/ordinary/0073.mat",
+      "family": "ordinary_fm",
+      "truth": "ordinary_fm",
+      "label": "ordinary",
+      "snr_db": 0.0,
+      "fc_hz": 92478078.3397142,
+      "fs_hz": 200000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\ordinary_fm\\ordinary\\0074.mat",
+      "raw_file": "ordinary_fm/ordinary/0074.mat",
+      "family": "ordinary_fm",
+      "truth": "ordinary_fm",
+      "label": "ordinary",
+      "snr_db": -5.0,
+      "fc_hz": 92000394.5713255,
+      "fs_hz": 200000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\ordinary_fm\\ordinary\\0075.mat",
+      "raw_file": "ordinary_fm/ordinary/0075.mat",
+      "family": "ordinary_fm",
+      "truth": "ordinary_fm",
+      "label": "ordinary",
+      "snr_db": -5.0,
+      "fc_hz": 87787127.36166911,
+      "fs_hz": 200000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\ordinary_fm\\ordinary\\0076.mat",
+      "raw_file": "ordinary_fm/ordinary/0076.mat",
+      "family": "ordinary_fm",
+      "truth": "ordinary_fm",
+      "label": "ordinary",
+      "snr_db": -10.0,
+      "fc_hz": 95728087.80686626,
+      "fs_hz": 200000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\ordinary_fm\\ordinary\\0077.mat",
+      "raw_file": "ordinary_fm/ordinary/0077.mat",
+      "family": "ordinary_fm",
+      "truth": "ordinary_fm",
+      "label": "ordinary",
+      "snr_db": -10.0,
+      "fc_hz": 98375346.96360143,
+      "fs_hz": 200000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\ordinary_fm\\ordinary\\0078.mat",
+      "raw_file": "ordinary_fm/ordinary/0078.mat",
+      "family": "ordinary_fm",
+      "truth": "ordinary_fm",
+      "label": "ordinary",
+      "snr_db": -15.0,
+      "fc_hz": 100258999.18248582,
+      "fs_hz": 200000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\ordinary_fm\\ordinary\\0079.mat",
+      "raw_file": "ordinary_fm/ordinary/0079.mat",
+      "family": "ordinary_fm",
+      "truth": "ordinary_fm",
+      "label": "ordinary",
+      "snr_db": -15.0,
+      "fc_hz": 99130035.05733584,
+      "fs_hz": 200000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\ordinary_digital\\ordinary\\0080.mat",
+      "raw_file": "ordinary_digital/ordinary/0080.mat",
+      "family": "ordinary_digital",
+      "truth": "ordinary_digital",
+      "label": "ordinary",
+      "snr_db": 0.0,
+      "fc_hz": 1880961826.4349263,
+      "fs_hz": 200000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\ordinary_digital\\ordinary\\0081.mat",
+      "raw_file": "ordinary_digital/ordinary/0081.mat",
+      "family": "ordinary_digital",
+      "truth": "ordinary_digital",
+      "label": "ordinary",
+      "snr_db": 0.0,
+      "fc_hz": 1901489011.5978413,
+      "fs_hz": 200000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\ordinary_digital\\ordinary\\0082.mat",
+      "raw_file": "ordinary_digital/ordinary/0082.mat",
+      "family": "ordinary_digital",
+      "truth": "ordinary_digital",
+      "label": "ordinary",
+      "snr_db": -5.0,
+      "fc_hz": 1919022172.749701,
+      "fs_hz": 200000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\ordinary_digital\\ordinary\\0083.mat",
+      "raw_file": "ordinary_digital/ordinary/0083.mat",
+      "family": "ordinary_digital",
+      "truth": "ordinary_digital",
+      "label": "ordinary",
+      "snr_db": -5.0,
+      "fc_hz": 1717285675.0232313,
+      "fs_hz": 200000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\ordinary_digital\\ordinary\\0084.mat",
+      "raw_file": "ordinary_digital/ordinary/0084.mat",
+      "family": "ordinary_digital",
+      "truth": "ordinary_digital",
+      "label": "ordinary",
+      "snr_db": -10.0,
+      "fc_hz": 917012238.0468043,
+      "fs_hz": 200000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\ordinary_digital\\ordinary\\0085.mat",
+      "raw_file": "ordinary_digital/ordinary/0085.mat",
+      "family": "ordinary_digital",
+      "truth": "ordinary_digital",
+      "label": "ordinary",
+      "snr_db": -10.0,
+      "fc_hz": 1741610835.5945296,
+      "fs_hz": 200000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\ordinary_digital\\ordinary\\0086.mat",
+      "raw_file": "ordinary_digital/ordinary/0086.mat",
+      "family": "ordinary_digital",
+      "truth": "ordinary_digital",
+      "label": "ordinary",
+      "snr_db": -15.0,
+      "fc_hz": 1864098765.7246876,
+      "fs_hz": 200000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\ordinary_digital\\ordinary\\0087.mat",
+      "raw_file": "ordinary_digital/ordinary/0087.mat",
+      "family": "ordinary_digital",
+      "truth": "ordinary_digital",
+      "label": "ordinary",
+      "snr_db": -15.0,
+      "fc_hz": 2476556220.48695,
+      "fs_hz": 200000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\ordinary_noise\\noise\\0088.mat",
+      "raw_file": "ordinary_noise/noise/0088.mat",
+      "family": "ordinary_noise",
+      "truth": "ordinary_noise",
+      "label": "noise",
+      "snr_db": 0.0,
+      "fc_hz": 144877333.83878312,
+      "fs_hz": 200000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\ordinary_noise\\noise\\0089.mat",
+      "raw_file": "ordinary_noise/noise/0089.mat",
+      "family": "ordinary_noise",
+      "truth": "ordinary_noise",
+      "label": "noise",
+      "snr_db": 0.0,
+      "fc_hz": 144063338.79641098,
+      "fs_hz": 200000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\ordinary_noise\\noise\\0090.mat",
+      "raw_file": "ordinary_noise/noise/0090.mat",
+      "family": "ordinary_noise",
+      "truth": "ordinary_noise",
+      "label": "noise",
+      "snr_db": -5.0,
+      "fc_hz": 127532724.7008237,
+      "fs_hz": 200000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\ordinary_noise\\noise\\0091.mat",
+      "raw_file": "ordinary_noise/noise/0091.mat",
+      "family": "ordinary_noise",
+      "truth": "ordinary_noise",
+      "label": "noise",
+      "snr_db": -5.0,
+      "fc_hz": 101073570.37709507,
+      "fs_hz": 200000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\ordinary_noise\\noise\\0092.mat",
+      "raw_file": "ordinary_noise/noise/0092.mat",
+      "family": "ordinary_noise",
+      "truth": "ordinary_noise",
+      "label": "noise",
+      "snr_db": -10.0,
+      "fc_hz": 119487709.83936584,
+      "fs_hz": 200000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\ordinary_noise\\noise\\0093.mat",
+      "raw_file": "ordinary_noise/noise/0093.mat",
+      "family": "ordinary_noise",
+      "truth": "ordinary_noise",
+      "label": "noise",
+      "snr_db": -10.0,
+      "fc_hz": 153774882.8004706,
+      "fs_hz": 200000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\ordinary_noise\\noise\\0094.mat",
+      "raw_file": "ordinary_noise/noise/0094.mat",
+      "family": "ordinary_noise",
+      "truth": "ordinary_noise",
+      "label": "noise",
+      "snr_db": -15.0,
+      "fc_hz": 101596475.7323901,
+      "fs_hz": 200000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    },
+    {
+      "file": "D:\\MenSAD\\_work\\ds_preview\\ordinary_noise\\noise\\0095.mat",
+      "raw_file": "ordinary_noise/noise/0095.mat",
+      "family": "ordinary_noise",
+      "truth": "ordinary_noise",
+      "label": "noise",
+      "snr_db": -15.0,
+      "fc_hz": 120019155.78466189,
+      "fs_hz": 200000.0,
+      "source": "dataset.json",
+      "src": "D:\\MenSAD\\_work\\ds_preview\\dataset.json"
+    }
+  ],
+  "warnings": [
+    "⚠ 开发集数字不得作认证结论：开发集允许反复调参/迭代，结果仅作 in-sample 参考；对外验收必须使用独立验证集或锁定 test 集重新评测。"
+  ],
+  "limitations": [
+    "外部数据集评测结果只对数据分布/采集条件/样本量所覆盖的范围有效；公开采集数据与目标场景的失配（频段、带宽、信噪比、调制细节）会直接影响指标。",
+    "样本量较小时比例不稳定：请结合 Wilson 95% CI 与每族样本数（per_family / ordinary_by_family）解读，CI 很宽时不得仅凭点估计下结论。",
+    "角色护栏：validation 可作调参参考；test 集锁定、只评不调（禁止用 test 做温度/阈值拟合或模型选择）；development 为开发集，数字不得作认证结论。",
+    "fc 未知的记录按 fc=None 评估：规则不做频段否定，可能落入 unknown/evidence_insufficient，进而抬高 undetermined 或漏检；请尽量在数据中提供 fc_hz（记录或文件）。",
+    "本脚本不做任何模型拟合或阈值调整（只评不调）；重标请使用 calibrate_hv9 --role validation，并在新数据上复验。",
+    "记录加载/推理失败时脚本直接报错退出（不静默跳过样本），以免指标失真；请先修正数据，或以 --root 指定正确的相对路径根目录。",
+    "仓库不内置真实录制数据；需自行准备符合 dataset.json（memsad-dataset-v1）或 CSV 列约定、且 IQ 可被 newsig.io / SigMF 读取的数据。",
+    "若请求 profile=hv9_proto 而 pipeline 尚未分发该 profile，结果 meta.profile 会与请求不一致并在报告中告警；该报告不能按请求 profile 解读。"
+  ],
+  "out_prefix": "reports\\external_ds_preview",
+  "json_path": "reports\\external_ds_preview.json",
+  "md_path": "reports\\external_ds_preview.md",
+  "elapsed_s": 16.177
+}

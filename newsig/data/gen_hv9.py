@@ -5,10 +5,20 @@
 它产出的是**简化但结构正确**的信号（跳频真的有跳、OFDM 真的有 CP、脉冲真的有 PW/PRI）；
 真实系统的调制细节（CCSK、加密、信道编码）仍需真实生成器/实测数据。
 
+协议调制仿真（``--protocol-mod``，v0.4 起，默认关闭保持 canonical 可复现）：
+  * Link4A：2FSK（调制指数 h=1，两个音间隔 = 符号率，连续相位）；
+  * Link22：QPSK（±1±j 符号 + 半符号 Hanning 平滑）；
+  * Link11 / 普通数字：保持 BPSK（1 bit 数据链路）。
+参考生成器（make_dataset 1.0）把 Link4A/Link22 都画成 BPSK 且忽略 modulation 字段，
+导致高带 Link4A 与 Link22 波形完全同分布、无法区分；打开本开关后二者才有可学的调制差异。
+这是**协议层的仿真假设**，并非真实 Link4A/Link22 物理层参数；真实区分仍以实测数据为准。
+
 用法：
     python -m newsig.data.gen_hv9 --out data\\hv9_train --per-snr 20 --seed 1001
     python -m newsig.data.gen_hv9 --out data\\hv9_val --per-snr 8 --seed 2002
     python -m newsig.data.gen_hv9 --out data\\hv9_preview --per-snr 2 --seed 20261208
+    python -m newsig.data.gen_hv9 --out data\\hv9_train_proto --per-snr 40 --seed 1001 ^
+        --protocol-mod --families link4a,link22,link11,ordinary_digital
 """
 
 from __future__ import annotations
@@ -142,7 +152,32 @@ def _narrow_digital(n, fs, rng, baud) -> np.ndarray:
     return _norm(base.astype(np.complex64))
 
 
-def _signal(fam: str, n: int, fs: float, p: dict, rng) -> np.ndarray:
+def _fsk(n, fs, rng, baud, h: float = 1.0) -> np.ndarray:
+    """2FSK（连续相位）：音间隔 = h × 符号率；h=1 时两音正交。"""
+    sps = max(2, int(round(fs / max(baud, 1.0))))
+    n_sym = n // sps + 1
+    sym = rng.integers(0, 2, size=n_sym) * 2 - 1
+    fdev = 0.5 * float(h) * float(baud)
+    f = np.repeat(sym, sps)[:n].astype(np.float64) * fdev
+    ph = 2.0 * np.pi * np.cumsum(f) / float(fs)
+    return _norm(np.exp(1j * ph).astype(np.complex64))
+
+
+def _qpsk(n, fs, rng, baud) -> np.ndarray:
+    """QPSK（±1±j，I/Q 各自过半符号 Hanning 平滑）。"""
+    sps = max(2, int(round(fs / max(baud, 1.0))))
+    n_sym = n // sps + 1
+    a = rng.integers(0, 2, size=n_sym) * 2 - 1
+    b = rng.integers(0, 2, size=n_sym) * 2 - 1
+    base = np.repeat(a + 1j * b, sps)[:n]
+    h = np.hanning(max(3, sps // 2))
+    h = h / h.sum()
+    re = np.convolve(base.real, h, mode="same")
+    im = np.convolve(base.imag, h, mode="same")
+    return _norm((re + 1j * im).astype(np.complex64))
+
+
+def _signal(fam: str, n: int, fs: float, p: dict, rng, protocol_mod: bool = False) -> np.ndarray:
     if fam in ("link16", "havequick"):
         return _fh(n, fs, rng, float(p.get("hop_rate_hz", 500)), int(p.get("n_channels", 8)),
                    float(p.get("spacing_hz", max(0.02 * fs, 3e6))))
@@ -156,7 +191,13 @@ def _signal(fam: str, n: int, fs: float, p: dict, rng) -> np.ndarray:
     if fam in ("entel_fm", "ordinary_fm"):
         return _narrow_fm(n, fs, rng, float(p.get("mod_hz", 1000)), float(p.get("dev_hz", 3000)))
     if fam in ("link22", "link11", "link4a", "ordinary_digital"):
-        return _narrow_digital(n, fs, rng, float(p.get("symbol_rate_bd", 1200)))
+        baud = float(p.get("symbol_rate_bd", 1200))
+        if protocol_mod:
+            if fam == "link4a":
+                return _fsk(n, fs, rng, baud)
+            if fam == "link22":
+                return _qpsk(n, fs, rng, baud)
+        return _narrow_digital(n, fs, rng, baud)
     if fam == "ordinary_noise":
         return _norm((rng.normal(size=n) + 1j * rng.normal(size=n)).astype(np.complex64))
     if fam == "ordinary_tone":
@@ -179,6 +220,8 @@ def main(argv=None) -> int:
     ap.add_argument("--families", default="")
     ap.add_argument("--seed", type=int, default=20261208)
     ap.add_argument("--fs-cap", type=float, default=0.0, help="预览用：限制采样率上限（Hz）")
+    ap.add_argument("--protocol-mod", action="store_true",
+                    help="协议调制仿真：Link4A=2FSK、Link22=QPSK（默认关闭，保持 canonical 可复现）")
     args = ap.parse_args(argv)
 
     specs = load_specs()
@@ -200,7 +243,7 @@ def main(argv=None) -> int:
             for _ in range(args.per_snr):
                 p = _sample_params(rng, spec)
                 fc = _fc(rng, spec)
-                iq = _signal(fam, n, fs, p, rng)
+                iq = _signal(fam, n, fs, p, rng, protocol_mod=bool(args.protocol_mod))
                 iq = _add_noise(iq, snr, rng)
                 rel = f"{fam}/{label}/{len(records):04d}.mat"
                 path = os.path.join(args.out, rel)
@@ -212,7 +255,9 @@ def main(argv=None) -> int:
         print(f"{fam}: {args.per_snr * len(SNRS)} 段（fs={fs/1e6:g} MHz）")
 
     with open(os.path.join(args.out, "dataset.json"), "w", encoding="utf-8") as fh:
-        json.dump({"schema": "memsad-dataset-v1", "generator": "make_dataset 1.0",
+        json.dump({"schema": "memsad-dataset-v1",
+                   "generator": "make_dataset 1.0" + (" + protocol-mod" if args.protocol_mod else ""),
+                   "protocol_mod": bool(args.protocol_mod),
                    "seed": args.seed, "records": records}, fh, ensure_ascii=False, indent=2)
     print(f"\n写出 {args.out}\\dataset.json（{len(records)} 段）")
     return 0

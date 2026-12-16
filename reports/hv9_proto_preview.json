@@ -1,0 +1,306 @@
+{
+  "n": 64,
+  "n_hv": 48,
+  "n_ordinary": 16,
+  "n_hit": 48,
+  "n_type_ok": 48,
+  "n_false_accept": 0,
+  "n_undetermined": 0,
+  "type_acc_identifiable": {
+    "value": 1.0,
+    "n_hit": 48,
+    "n_correct": 48,
+    "n_confusable": 0
+  },
+  "measured": {
+    "pd_0_5db": 1.0,
+    "pd_10_15db": 1.0,
+    "false_accept": 0.0,
+    "type_acc": 1.0,
+    "undetermined": 0.0
+  },
+  "targets": {
+    "pd_0_5db": 0.95,
+    "pd_10_15db": 0.8,
+    "false_accept": 0.01,
+    "type_acc": 0.9,
+    "undetermined": 0.05
+  },
+  "checks": {
+    "pd_0_5db": {
+      "value": 1.0,
+      "target": 0.95,
+      "pass": true,
+      "name": "Pd@0/−5 dB"
+    },
+    "pd_10_15db": {
+      "value": 1.0,
+      "target": 0.8,
+      "pass": true,
+      "name": "Pd@−10/−15 dB"
+    },
+    "false_accept": {
+      "value": 0.0,
+      "target": 0.01,
+      "pass": true,
+      "name": "普通误收率"
+    },
+    "type_acc": {
+      "value": 1.0,
+      "target": 0.9,
+      "pass": true,
+      "name": "型号正确率"
+    },
+    "undetermined": {
+      "value": 0.0,
+      "target": 0.05,
+      "pass": true,
+      "name": "无法判定率"
+    }
+  },
+  "total_pass": true,
+  "per_family": {
+    "link16": {
+      "zh": "Link 16 战术数据链",
+      "n": 8,
+      "hit": 8,
+      "correct": 8,
+      "pd": 1.0,
+      "type_acc": 1.0,
+      "n_confusable": 0,
+      "type_acc_identifiable": 1.0,
+      "by_snr": {
+        "0.0": {
+          "n": 2,
+          "hit": 2
+        },
+        "-5.0": {
+          "n": 2,
+          "hit": 2
+        },
+        "-10.0": {
+          "n": 2,
+          "hit": 2
+        },
+        "-15.0": {
+          "n": 2,
+          "hit": 2
+        }
+      }
+    },
+    "havequick": {
+      "zh": "HaveQuick 跳频电台",
+      "n": 8,
+      "hit": 8,
+      "correct": 8,
+      "pd": 1.0,
+      "type_acc": 1.0,
+      "n_confusable": 0,
+      "type_acc_identifiable": 1.0,
+      "by_snr": {
+        "0.0": {
+          "n": 2,
+          "hit": 2
+        },
+        "-5.0": {
+          "n": 2,
+          "hit": 2
+        },
+        "-10.0": {
+          "n": 2,
+          "hit": 2
+        },
+        "-15.0": {
+          "n": 2,
+          "hit": 2
+        }
+      }
+    },
+    "starlink": {
+      "zh": "Starlink 卫星下行",
+      "n": 8,
+      "hit": 8,
+      "correct": 8,
+      "pd": 1.0,
+      "type_acc": 1.0,
+      "n_confusable": 0,
+      "type_acc_identifiable": 1.0,
+      "by_snr": {
+        "0.0": {
+          "n": 2,
+          "hit": 2
+        },
+        "-5.0": {
+          "n": 2,
+          "hit": 2
+        },
+        "-10.0": {
+          "n": 2,
+          "hit": 2
+        },
+        "-15.0": {
+          "n": 2,
+          "hit": 2
+        }
+      }
+    },
+    "spy6": {
+      "zh": "SPY-6 舰载雷达",
+      "n": 8,
+      "hit": 8,
+      "correct": 8,
+      "pd": 1.0,
+      "type_acc": 1.0,
+      "n_confusable": 0,
+      "type_acc_identifiable": 1.0,
+      "by_snr": {
+        "0.0": {
+          "n": 2,
+          "hit": 2
+        },
+        "-5.0": {
+          "n": 2,
+          "hit": 2
+        },
+        "-10.0": {
+          "n": 2,
+          "hit": 2
+        },
+        "-15.0": {
+          "n": 2,
+          "hit": 2
+        }
+      }
+    },
+    "spy1d": {
+      "zh": "SPY-1D 舰载雷达",
+      "n": 8,
+      "hit": 8,
+      "correct": 8,
+      "pd": 1.0,
+      "type_acc": 1.0,
+      "n_confusable": 0,
+      "type_acc_identifiable": 1.0,
+      "by_snr": {
+        "0.0": {
+          "n": 2,
+          "hit": 2
+        },
+        "-5.0": {
+          "n": 2,
+          "hit": 2
+        },
+        "-10.0": {
+          "n": 2,
+          "hit": 2
+        },
+        "-15.0": {
+          "n": 2,
+          "hit": 2
+        }
+      }
+    },
+    "entel_fm": {
+      "zh": "Entel DX544 25 kHz FM",
+      "n": 8,
+      "hit": 8,
+      "correct": 8,
+      "pd": 1.0,
+      "type_acc": 1.0,
+      "n_confusable": 0,
+      "type_acc_identifiable": 1.0,
+      "by_snr": {
+        "0.0": {
+          "n": 2,
+          "hit": 2
+        },
+        "-5.0": {
+          "n": 2,
+          "hit": 2
+        },
+        "-10.0": {
+          "n": 2,
+          "hit": 2
+        },
+        "-15.0": {
+          "n": 2,
+          "hit": 2
+        }
+      }
+    }
+  },
+  "ordinary_by_family": {
+    "ordinary_fm": {
+      "zh": "普通 FM 广播/对讲",
+      "n": 8,
+      "false_accept": 0,
+      "rate": 0.0,
+      "preds": {}
+    },
+    "ordinary_noise": {
+      "zh": "纯噪声",
+      "n": 8,
+      "false_accept": 0,
+      "rate": 0.0,
+      "preds": {}
+    }
+  },
+  "by_snr": {
+    "0.0": {
+      "n": 12,
+      "hit": 12,
+      "pd": 1.0
+    },
+    "-5.0": {
+      "n": 12,
+      "hit": 12,
+      "pd": 1.0
+    },
+    "-10.0": {
+      "n": 12,
+      "hit": 12,
+      "pd": 1.0
+    },
+    "-15.0": {
+      "n": 12,
+      "hit": 12,
+      "pd": 1.0
+    }
+  },
+  "reasons": {
+    "high_value_entel_fm": 8,
+    "high_value_havequick": 8,
+    "high_value_link16": 8,
+    "ordinary_ordinary_fm": 9,
+    "no_signal": 7,
+    "high_value_spy1d": 8,
+    "high_value_spy6": 8,
+    "high_value_starlink": 8
+  },
+  "confusion": {
+    "link16": {
+      "link16": 8
+    },
+    "havequick": {
+      "havequick": 8
+    },
+    "link22": {},
+    "link11": {},
+    "link4a": {},
+    "starlink": {
+      "starlink": 8
+    },
+    "spy6": {
+      "spy6": 8
+    },
+    "spy1d": {
+      "spy1d": 8
+    },
+    "entel_fm": {
+      "entel_fm": 8
+    }
+  },
+  "wrong_hv": [],
+  "false_accept_rows": [],
+  "t_hv": 0.6
+}

@@ -122,17 +122,22 @@ def analyze(iq, fs_hz: float, fc_hz: float | None = None, *,
 
     profile: 识别口径。``"hv9"`` → 9 族高价值口径（``newsig.hv9.analyzer``：
     Link4A/Link11/Link16/Link22/Starlink/HaveQuick/Entel FM/SPY-1D/SPY-6 + 5 普通类，
-    82 维特征 + 规格可行集裁剪）；``None``/``"civil"`` → 旧 MenSAD 民用口径（默认，向后兼容）。
+    88 维特征 + 规格可行集裁剪）；``"hv9_proto"`` → 9 族协议仿真口径（生成器
+    ``--protocol-mod``：Link4A=2FSK、Link22=QPSK，type_prior 关闭，高带两族可区分，
+    产物 hv9_family_proto.pkl / hv9_policy_proto.json）；``None``/``"civil"`` → 旧 MenSAD
+    民用口径（默认，向后兼容）。
 
     aci: OnlineACI（decision.online）实例。提供时用其 gamma 放宽共形阈值
     （q_multiplier = 1 + gamma）；若同时给出 truth，则把这行判定作为 ACI 反馈更新状态。
     truth: 已知真值族名（仅用于 ACI 反馈，不参与判定）。
     """
-    if str(profile or "").lower() == "hv9":
+    prof = str(profile or "").lower()
+    if prof in ("hv9", "hv9_proto"):
         from .hv9.analyzer import analyze_hv9
 
         return analyze_hv9(iq, fs_hz, fc_hz, model=model, policy=policy,
-                           model_path=model_path, policy_path=policy_path)
+                           model_path=model_path, policy_path=policy_path,
+                           protocol=(prof == "hv9_proto"))
     if model is None or policy is None:
         m, pol = load_defaults(model_path, policy_path)
         model = model or m
