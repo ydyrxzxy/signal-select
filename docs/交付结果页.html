@@ -799,7 +799,7 @@ body.app-mode #runOffline{display:none!important}
       <span id="runStat">尚未运行</span>
       <span class="sp"></span>
       <span>newsig v0.4.0</span>
-      <span>生成于 2026-12-16 22:40</span>
+      <span>生成于 2026-12-16 22:43</span>
     </div>
   </div>
 </div>
@@ -1361,8 +1361,10 @@ body.app-mode #runOffline{display:none!important}
       var wasOffline=(runOnline===false);
       runOnline=true;
       if(runReconnectTimer){ clearTimeout(runReconnectTimer); runReconnectTimer=null; }
-      var miss=Object.keys(h.artifacts||{}).filter(function(k){ return !h.artifacts[k].exists; });
-      var detail=miss.length?(' · 缺失 artifact：'+esc(miss.join('、'))+(miss.indexOf('family')>=0||miss.indexOf('policy')>=0?'（请先运行训练 / 标定脚本）':'')):' · 主路径 artifact 齐全';
+      var OPT=['detector','hv9_recal_policy','hv9_temperature'];
+      var miss=Object.keys(h.artifacts||{}).filter(function(k){ return !h.artifacts[k].exists && OPT.indexOf(k)<0; });
+      var optmiss=Object.keys(h.artifacts||{}).filter(function(k){ return !h.artifacts[k].exists && OPT.indexOf(k)>=0; });
+      var detail=miss.length?(' · 缺失 artifact：'+esc(miss.join('、'))+(miss.indexOf('family')>=0||miss.indexOf('policy')>=0?'（请先运行训练 / 标定脚本）':'')):(' · 主路径 artifact 齐全'+(optmiss.length?'（可选未启用：'+esc(optmiss.join('、'))+'）':''));
       if(box){ box.className='run-svc on'; box.innerHTML='<span>●</span> 本机分析服务已连接 · newsig v'+esc(h.version)+detail; }
       if(sb) sb.textContent='本机服务：已连接 v'+h.version;
       if(sbs) sbs.textContent='已连接 v'+h.version;

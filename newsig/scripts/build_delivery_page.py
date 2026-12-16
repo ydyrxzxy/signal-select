@@ -1504,8 +1504,10 @@ APP_JS = r"""(function(){
       var wasOffline=(runOnline===false);
       runOnline=true;
       if(runReconnectTimer){ clearTimeout(runReconnectTimer); runReconnectTimer=null; }
-      var miss=Object.keys(h.artifacts||{}).filter(function(k){ return !h.artifacts[k].exists; });
-      var detail=miss.length?(' · 缺失 artifact：'+esc(miss.join('、'))+(miss.indexOf('family')>=0||miss.indexOf('policy')>=0?'（请先运行训练 / 标定脚本）':'')):' · 主路径 artifact 齐全';
+      var OPT=['detector','hv9_recal_policy','hv9_temperature'];
+      var miss=Object.keys(h.artifacts||{}).filter(function(k){ return !h.artifacts[k].exists && OPT.indexOf(k)<0; });
+      var optmiss=Object.keys(h.artifacts||{}).filter(function(k){ return !h.artifacts[k].exists && OPT.indexOf(k)>=0; });
+      var detail=miss.length?(' · 缺失 artifact：'+esc(miss.join('、'))+(miss.indexOf('family')>=0||miss.indexOf('policy')>=0?'（请先运行训练 / 标定脚本）':'')):(' · 主路径 artifact 齐全'+(optmiss.length?'（可选未启用：'+esc(optmiss.join('、'))+'）':''));
       if(box){ box.className='run-svc on'; box.innerHTML='<span>●</span> 本机分析服务已连接 · newsig v'+esc(h.version)+detail; }
       if(sb) sb.textContent='本机服务：已连接 v'+h.version;
       if(sbs) sbs.textContent='已连接 v'+h.version;
