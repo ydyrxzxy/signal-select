@@ -37,8 +37,9 @@ def cmd_detect(args) -> int:
 
     iq, fs, fc = _load_iq(args.file, args.fs, args.fc)
     aci = load_online(args.aci_state) if args.aci_state else None
+    profile = getattr(args, "profile", "civil")
     res = analyze(iq, fs, fc, policy_path=args.policy, model_path=args.model,
-                  aci=aci, truth=args.truth)
+                  aci=aci, truth=args.truth, profile=profile)
     keep = {k: res.get(k) for k in ("is_high_value", "family", "type_zh", "confidence", "reason",
                                     "pred_class", "prediction_set", "verdict", "top3")}
     keep["evidence"] = res.get("evidence")
@@ -54,10 +55,11 @@ def cmd_multi(args) -> int:
 
     iq, fs, fc = _load_iq(args.file, args.fs, args.fc)
     aci = load_online(args.aci_state) if args.aci_state else None
+    profile = getattr(args, "profile", "civil")
     res = analyze_multi(iq, fs, fc,
                         detector=(False if args.no_detector else None),
                         thr=args.thr, policy_path=args.policy, model_path=args.model,
-                        aci=aci)
+                        aci=aci, profile=profile)
     keep = [{k: r.get(k) for k in ("t0", "t1", "f0", "f1", "det_score", "is_high_value",
                                     "family", "type_zh", "confidence", "reason", "verdict")}
             for r in res]
@@ -153,6 +155,8 @@ def main(argv: list[str] | None = None) -> int:
     p_d.add_argument("--model", default=None)
     p_d.add_argument("--aci-state", default=None, help="在线 ACI 状态文件（存在则按 gamma 放宽共形阈值并更新）")
     p_d.add_argument("--truth", default=None, help="已知真值族（仅用于 ACI 反馈）")
+    p_d.add_argument("--profile", choices=["civil", "hv9"], default="civil",
+                     help="识别口径：civil=旧 MenSAD 民用（默认）；hv9=9 族高价值")
     p_d.set_defaults(func=cmd_detect)
 
     p_m = sub.add_parser("multi", help="多信号识别（单文件）")
@@ -164,6 +168,8 @@ def main(argv: list[str] | None = None) -> int:
     p_m.add_argument("--policy", default=None)
     p_m.add_argument("--model", default=None)
     p_m.add_argument("--aci-state", default=None, help="在线 ACI 状态文件（只读使用 gamma）")
+    p_m.add_argument("--profile", choices=["civil", "hv9"], default="civil",
+                     help="识别口径：civil=旧 MenSAD 民用（默认）；hv9=9 族高价值")
     p_m.set_defaults(func=cmd_multi)
 
     p_b = sub.add_parser("bench", help="延迟基准")

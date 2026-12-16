@@ -1,0 +1,630 @@
+{
+  "n": 512,
+  "n_hv": 352,
+  "n_ordinary": 160,
+  "n_hit": 350,
+  "n_type_ok": 327,
+  "n_false_accept": 0,
+  "n_undetermined": 0,
+  "measured": {
+    "pd_0_5db": 1.0,
+    "pd_10_15db": 0.9886,
+    "false_accept": 0.0,
+    "type_acc": 0.9343,
+    "undetermined": 0.0
+  },
+  "targets": {
+    "pd_0_5db": 0.95,
+    "pd_10_15db": 0.8,
+    "false_accept": 0.01,
+    "type_acc": 0.9,
+    "undetermined": 0.05
+  },
+  "checks": {
+    "pd_0_5db": {
+      "value": 1.0,
+      "target": 0.95,
+      "pass": true,
+      "name": "Pd@0/−5 dB"
+    },
+    "pd_10_15db": {
+      "value": 0.9886,
+      "target": 0.8,
+      "pass": true,
+      "name": "Pd@−10/−15 dB"
+    },
+    "false_accept": {
+      "value": 0.0,
+      "target": 0.01,
+      "pass": true,
+      "name": "普通误收率"
+    },
+    "type_acc": {
+      "value": 0.9343,
+      "target": 0.9,
+      "pass": true,
+      "name": "型号正确率"
+    },
+    "undetermined": {
+      "value": 0.0,
+      "target": 0.05,
+      "pass": true,
+      "name": "无法判定率"
+    }
+  },
+  "total_pass": true,
+  "per_family": {
+    "link16": {
+      "zh": "Link 16 战术数据链",
+      "n": 32,
+      "hit": 32,
+      "correct": 32,
+      "pd": 1.0,
+      "type_acc": 1.0,
+      "by_snr": {
+        "0.0": {
+          "n": 8,
+          "hit": 8
+        },
+        "-5.0": {
+          "n": 8,
+          "hit": 8
+        },
+        "-10.0": {
+          "n": 8,
+          "hit": 8
+        },
+        "-15.0": {
+          "n": 8,
+          "hit": 8
+        }
+      }
+    },
+    "havequick": {
+      "zh": "HaveQuick 跳频电台",
+      "n": 32,
+      "hit": 32,
+      "correct": 32,
+      "pd": 1.0,
+      "type_acc": 1.0,
+      "by_snr": {
+        "0.0": {
+          "n": 8,
+          "hit": 8
+        },
+        "-5.0": {
+          "n": 8,
+          "hit": 8
+        },
+        "-10.0": {
+          "n": 8,
+          "hit": 8
+        },
+        "-15.0": {
+          "n": 8,
+          "hit": 8
+        }
+      }
+    },
+    "link22": {
+      "zh": "Link 22 战术数据链",
+      "n": 32,
+      "hit": 32,
+      "correct": 17,
+      "pd": 1.0,
+      "type_acc": 0.5312,
+      "by_snr": {
+        "0.0": {
+          "n": 8,
+          "hit": 8
+        },
+        "-5.0": {
+          "n": 8,
+          "hit": 8
+        },
+        "-10.0": {
+          "n": 8,
+          "hit": 8
+        },
+        "-15.0": {
+          "n": 8,
+          "hit": 8
+        }
+      }
+    },
+    "link11": {
+      "zh": "Link 11 战术数据链",
+      "n": 32,
+      "hit": 31,
+      "correct": 30,
+      "pd": 0.9688,
+      "type_acc": 0.9677,
+      "by_snr": {
+        "0.0": {
+          "n": 8,
+          "hit": 8
+        },
+        "-5.0": {
+          "n": 8,
+          "hit": 8
+        },
+        "-10.0": {
+          "n": 8,
+          "hit": 8
+        },
+        "-15.0": {
+          "n": 8,
+          "hit": 7
+        }
+      }
+    },
+    "link4a": {
+      "zh": "Link 4A 战术数据链",
+      "n": 32,
+      "hit": 31,
+      "correct": 24,
+      "pd": 0.9688,
+      "type_acc": 0.7742,
+      "by_snr": {
+        "0.0": {
+          "n": 8,
+          "hit": 8
+        },
+        "-5.0": {
+          "n": 8,
+          "hit": 8
+        },
+        "-10.0": {
+          "n": 8,
+          "hit": 8
+        },
+        "-15.0": {
+          "n": 8,
+          "hit": 7
+        }
+      }
+    },
+    "starlink": {
+      "zh": "Starlink 卫星下行",
+      "n": 64,
+      "hit": 64,
+      "correct": 64,
+      "pd": 1.0,
+      "type_acc": 1.0,
+      "by_snr": {
+        "0.0": {
+          "n": 16,
+          "hit": 16
+        },
+        "-5.0": {
+          "n": 16,
+          "hit": 16
+        },
+        "-10.0": {
+          "n": 16,
+          "hit": 16
+        },
+        "-15.0": {
+          "n": 16,
+          "hit": 16
+        }
+      }
+    },
+    "spy6": {
+      "zh": "SPY-6 舰载雷达",
+      "n": 64,
+      "hit": 64,
+      "correct": 64,
+      "pd": 1.0,
+      "type_acc": 1.0,
+      "by_snr": {
+        "0.0": {
+          "n": 16,
+          "hit": 16
+        },
+        "-5.0": {
+          "n": 16,
+          "hit": 16
+        },
+        "-10.0": {
+          "n": 16,
+          "hit": 16
+        },
+        "-15.0": {
+          "n": 16,
+          "hit": 16
+        }
+      }
+    },
+    "spy1d": {
+      "zh": "SPY-1D 舰载雷达",
+      "n": 32,
+      "hit": 32,
+      "correct": 32,
+      "pd": 1.0,
+      "type_acc": 1.0,
+      "by_snr": {
+        "0.0": {
+          "n": 8,
+          "hit": 8
+        },
+        "-5.0": {
+          "n": 8,
+          "hit": 8
+        },
+        "-10.0": {
+          "n": 8,
+          "hit": 8
+        },
+        "-15.0": {
+          "n": 8,
+          "hit": 8
+        }
+      }
+    },
+    "entel_fm": {
+      "zh": "Entel DX544 25 kHz FM",
+      "n": 32,
+      "hit": 32,
+      "correct": 32,
+      "pd": 1.0,
+      "type_acc": 1.0,
+      "by_snr": {
+        "0.0": {
+          "n": 8,
+          "hit": 8
+        },
+        "-5.0": {
+          "n": 8,
+          "hit": 8
+        },
+        "-10.0": {
+          "n": 8,
+          "hit": 8
+        },
+        "-15.0": {
+          "n": 8,
+          "hit": 8
+        }
+      }
+    }
+  },
+  "ordinary_by_family": {
+    "ordinary_fm": {
+      "zh": "普通 FM 广播/对讲",
+      "n": 32,
+      "false_accept": 0,
+      "rate": 0.0,
+      "preds": {}
+    },
+    "ordinary_digital": {
+      "zh": "普通窄带数字通信",
+      "n": 32,
+      "false_accept": 0,
+      "rate": 0.0,
+      "preds": {}
+    },
+    "ordinary_noise": {
+      "zh": "纯噪声",
+      "n": 32,
+      "false_accept": 0,
+      "rate": 0.0,
+      "preds": {}
+    },
+    "ordinary_tone": {
+      "zh": "单音/载波",
+      "n": 32,
+      "false_accept": 0,
+      "rate": 0.0,
+      "preds": {}
+    },
+    "ordinary_ofdm": {
+      "zh": "普通宽带 OFDM（WiFi 类）",
+      "n": 32,
+      "false_accept": 0,
+      "rate": 0.0,
+      "preds": {}
+    }
+  },
+  "by_snr": {
+    "0.0": {
+      "n": 88,
+      "hit": 88,
+      "pd": 1.0
+    },
+    "-5.0": {
+      "n": 88,
+      "hit": 88,
+      "pd": 1.0
+    },
+    "-10.0": {
+      "n": 88,
+      "hit": 88,
+      "pd": 1.0
+    },
+    "-15.0": {
+      "n": 88,
+      "hit": 86,
+      "pd": 0.9773
+    }
+  },
+  "reasons": {
+    "high_value_entel_fm": 32,
+    "high_value_havequick": 32,
+    "high_value_link11": 30,
+    "high_value_link4a": 40,
+    "unknown_signal": 2,
+    "high_value_link16": 32,
+    "high_value_link22": 24,
+    "ordinary_ordinary_digital": 32,
+    "ordinary_ordinary_fm": 31,
+    "ordinary_ordinary_noise": 1,
+    "no_signal": 32,
+    "ordinary_ordinary_ofdm": 32,
+    "ordinary_ordinary_tone": 32,
+    "high_value_spy1d": 32,
+    "high_value_spy6": 64,
+    "high_value_starlink": 64
+  },
+  "confusion": {
+    "link16": {
+      "link16": 32
+    },
+    "havequick": {
+      "havequick": 32
+    },
+    "link22": {
+      "link4a": 15,
+      "link22": 17
+    },
+    "link11": {
+      "link11": 30,
+      "link4a": 2
+    },
+    "link4a": {
+      "link4a": 24,
+      "link22": 8
+    },
+    "starlink": {
+      "starlink": 64
+    },
+    "spy6": {
+      "spy6": 64
+    },
+    "spy1d": {
+      "spy1d": 32
+    },
+    "entel_fm": {
+      "entel_fm": 32
+    }
+  },
+  "wrong_hv": [
+    {
+      "file": "link11/high_value/0102.mat",
+      "truth": "link11",
+      "snr_db": 0.0,
+      "pred": "link4a",
+      "is_hv": true,
+      "reason": "high_value_link4a",
+      "conf": 0.8608
+    },
+    {
+      "file": "link11/high_value/0123.mat",
+      "truth": "link11",
+      "snr_db": -15.0,
+      "pred": "link4a",
+      "is_hv": false,
+      "reason": "unknown_signal",
+      "conf": 0.3577
+    },
+    {
+      "file": "link22/high_value/0064.mat",
+      "truth": "link22",
+      "snr_db": 0.0,
+      "pred": "link4a",
+      "is_hv": true,
+      "reason": "high_value_link4a",
+      "conf": 0.9808
+    },
+    {
+      "file": "link22/high_value/0065.mat",
+      "truth": "link22",
+      "snr_db": 0.0,
+      "pred": "link4a",
+      "is_hv": true,
+      "reason": "high_value_link4a",
+      "conf": 0.882
+    },
+    {
+      "file": "link22/high_value/0066.mat",
+      "truth": "link22",
+      "snr_db": 0.0,
+      "pred": "link4a",
+      "is_hv": true,
+      "reason": "high_value_link4a",
+      "conf": 0.8602
+    },
+    {
+      "file": "link22/high_value/0067.mat",
+      "truth": "link22",
+      "snr_db": 0.0,
+      "pred": "link4a",
+      "is_hv": true,
+      "reason": "high_value_link4a",
+      "conf": 0.9815
+    },
+    {
+      "file": "link22/high_value/0068.mat",
+      "truth": "link22",
+      "snr_db": 0.0,
+      "pred": "link4a",
+      "is_hv": true,
+      "reason": "high_value_link4a",
+      "conf": 0.956
+    },
+    {
+      "file": "link22/high_value/0071.mat",
+      "truth": "link22",
+      "snr_db": 0.0,
+      "pred": "link4a",
+      "is_hv": true,
+      "reason": "high_value_link4a",
+      "conf": 0.7731
+    },
+    {
+      "file": "link22/high_value/0076.mat",
+      "truth": "link22",
+      "snr_db": -5.0,
+      "pred": "link4a",
+      "is_hv": true,
+      "reason": "high_value_link4a",
+      "conf": 0.8959
+    },
+    {
+      "file": "link22/high_value/0080.mat",
+      "truth": "link22",
+      "snr_db": -10.0,
+      "pred": "link4a",
+      "is_hv": true,
+      "reason": "high_value_link4a",
+      "conf": 0.8544
+    },
+    {
+      "file": "link22/high_value/0082.mat",
+      "truth": "link22",
+      "snr_db": -10.0,
+      "pred": "link4a",
+      "is_hv": true,
+      "reason": "high_value_link4a",
+      "conf": 0.9735
+    },
+    {
+      "file": "link22/high_value/0085.mat",
+      "truth": "link22",
+      "snr_db": -10.0,
+      "pred": "link4a",
+      "is_hv": true,
+      "reason": "high_value_link4a",
+      "conf": 0.8444
+    },
+    {
+      "file": "link22/high_value/0086.mat",
+      "truth": "link22",
+      "snr_db": -10.0,
+      "pred": "link4a",
+      "is_hv": true,
+      "reason": "high_value_link4a",
+      "conf": 0.7125
+    },
+    {
+      "file": "link22/high_value/0087.mat",
+      "truth": "link22",
+      "snr_db": -10.0,
+      "pred": "link4a",
+      "is_hv": true,
+      "reason": "high_value_link4a",
+      "conf": 0.8393
+    },
+    {
+      "file": "link22/high_value/0090.mat",
+      "truth": "link22",
+      "snr_db": -15.0,
+      "pred": "link4a",
+      "is_hv": true,
+      "reason": "high_value_link4a",
+      "conf": 0.5806
+    },
+    {
+      "file": "link22/high_value/0092.mat",
+      "truth": "link22",
+      "snr_db": -15.0,
+      "pred": "link4a",
+      "is_hv": true,
+      "reason": "high_value_link4a",
+      "conf": 0.6192
+    },
+    {
+      "file": "link22/high_value/0093.mat",
+      "truth": "link22",
+      "snr_db": -15.0,
+      "pred": "link4a",
+      "is_hv": true,
+      "reason": "high_value_link4a",
+      "conf": 0.7808
+    },
+    {
+      "file": "link4a/high_value/0129.mat",
+      "truth": "link4a",
+      "snr_db": 0.0,
+      "pred": "link22",
+      "is_hv": true,
+      "reason": "high_value_link22",
+      "conf": 0.6879
+    },
+    {
+      "file": "link4a/high_value/0137.mat",
+      "truth": "link4a",
+      "snr_db": -5.0,
+      "pred": "link22",
+      "is_hv": true,
+      "reason": "high_value_link22",
+      "conf": 0.9105
+    },
+    {
+      "file": "link4a/high_value/0145.mat",
+      "truth": "link4a",
+      "snr_db": -10.0,
+      "pred": "link22",
+      "is_hv": true,
+      "reason": "high_value_link22",
+      "conf": 0.7705
+    },
+    {
+      "file": "link4a/high_value/0153.mat",
+      "truth": "link4a",
+      "snr_db": -15.0,
+      "pred": "link22",
+      "is_hv": true,
+      "reason": "high_value_link22",
+      "conf": 0.8825
+    },
+    {
+      "file": "link4a/high_value/0154.mat",
+      "truth": "link4a",
+      "snr_db": -15.0,
+      "pred": "link22",
+      "is_hv": true,
+      "reason": "high_value_link22",
+      "conf": 0.9764
+    },
+    {
+      "file": "link4a/high_value/0155.mat",
+      "truth": "link4a",
+      "snr_db": -15.0,
+      "pred": "link22",
+      "is_hv": false,
+      "reason": "unknown_signal",
+      "conf": 0.55
+    },
+    {
+      "file": "link4a/high_value/0157.mat",
+      "truth": "link4a",
+      "snr_db": -15.0,
+      "pred": "link22",
+      "is_hv": true,
+      "reason": "high_value_link22",
+      "conf": 0.7133
+    },
+    {
+      "file": "link4a/high_value/0159.mat",
+      "truth": "link4a",
+      "snr_db": -15.0,
+      "pred": "link22",
+      "is_hv": true,
+      "reason": "high_value_link22",
+      "conf": 0.797
+    }
+  ],
+  "false_accept_rows": [],
+  "t_low": 0.55
+}

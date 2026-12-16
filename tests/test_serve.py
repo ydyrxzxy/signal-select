@@ -240,14 +240,40 @@ def test_page_doc_view_has_no_eval_numbers():
     from newsig.scripts import build_delivery_page
 
     html = build_delivery_page.render()
-    assert 'id="doc"' in html and "处理流程（单条信号）" in html and "模块地图" in html
+    assert 'id="doc"' in html and "处理流程（单条信号，9 族口径）" in html and "模块地图" in html
+    assert "高价值口径与 9 族规格" in html
     m = re.search(r'<script id="metaData" type="application/json">(.*?)</script>', html, re.S)
     assert m is not None
     meta = json.loads(m.group(1))
-    assert set(meta) == {"reason", "family", "short"}
+    assert set(meta) == {"reason", "family", "short", "hv"}
     assert "high_value_starlink" in meta["reason"] and "starlink" in meta["family"]
+    # 9 族口径：展示映射与高价值集合来自 taxonomy（单一真源）
+    assert "high_value_link4a" in meta["reason"] and "high_value_spy6" in meta["reason"]
+    assert "ordinary_ordinary_digital" in meta["reason"]
+    assert "link4a" in meta["family"] and "spy6" in meta["family"] and "havequick" in meta["family"]
+    assert len(meta["hv"]["hv9"]) == 9 and "link16" in meta["hv"]["hv9"] and "starlink" in meta["hv"]["hv9"]
+    assert meta["hv"]["civil"] == ["entel_fm", "starlink"]
     for token in ("98.3%", "117/120", "46/103", "63/122", "开发集高价值识别率"):
         assert token not in html, f"算法说明 / 页面不应出现评测数字：{token}"
+
+
+def test_page_hv9_profile_wiring():
+    """9 族口径接入回归防线：默认 hv9、可切 civil；页面按 prof 展示证据与可行集。"""
+    from newsig.scripts import build_delivery_page
+
+    html = build_delivery_page.render()
+    assert 'id="runProfile"' in html and 'value="hv9" selected' in html and 'value="civil"' in html
+    assert "默认识别口径为 <b>9 族高价值</b>" in html
+    assert "rules" in html and "规则可行候选集" in html and "规格校验" in html
+    assert "hv9" in html and "9 族高价值" in html
+    for fam in ("Link4A", "Link11", "Link16", "Link22", "Starlink", "HaveQuick", "SPY-1D", "SPY-6"):
+        assert fam in html, f"页面应包含高价值族名：{fam}"
+    assert "profile=code" in html or "profile=profile" in html or "profile:profile" in html
+    # 旧口径仍保留（civil 分支）
+    assert "共形预测集" in html and "fusionTable" in html
+    # 运行 meta 透传 profile；hv9 的 unknown 语义为「未知 / 证据不足」
+    assert "RUN.meta.profile" not in html or "profile:profile" in html
+    assert "未知 / 证据不足" in html and "未知 / 开集拒识" in html
 
 
 def test_page_app_mode_markers():

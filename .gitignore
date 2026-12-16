@@ -8,11 +8,13 @@ dist/
 .venv/
 
 # 生成的模型与数据集（体积大，可由 README 命令重建）
+/data/
 newsig/artifacts/*.npz
 newsig/artifacts/*.pt
 newsig/artifacts/*.pkl
 newsig/artifacts/*.onnx
 newsig/artifacts/*.onnx.data
+newsig/artifacts/hv9_feats/
 
 # 逐文件评测原始输出（体积大；同名 .md 摘要保留）
 reports/dev_v2.json

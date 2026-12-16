@@ -18,6 +18,7 @@ from datetime import datetime
 from pathlib import Path
 
 from newsig import __version__
+from newsig.taxonomy import HV9_HV_CLASSES, HV_CLASSES
 
 ROOT = Path(__file__).resolve().parents[2]
 DOCS = ROOT / "docs"
@@ -28,8 +29,15 @@ OUT_DEFAULT = DOCS / "交付结果页.html"
 FAMILY_ZH = {
     "entel_fm": "Entel DX544 25 kHz FM（高价值）",
     "starlink": "Starlink 卫星下行（高价值）",
+    "link4a": "Link4A 数据链（高价值）",
+    "link11": "Link11 数据链（高价值）",
+    "link16": "Link16 数据链（高价值）",
+    "link22": "Link22 数据链（高价值）",
+    "havequick": "HaveQuick 跳频电台（高价值）",
+    "spy1d": "SPY-1D 雷达（高价值）",
+    "spy6": "SPY-6 雷达（高价值）",
     "ordinary_fm": "普通 FM（广播 / 对讲）",
-    "ordinary_digital": "GSM 数字窄带",
+    "ordinary_digital": "普通数字窄带 / GSM",
     "ordinary_ofdm": "普通宽带 OFDM",
     "ordinary_tone": "单音 / 多音",
     "ordinary_noise": "白噪声",
@@ -44,6 +52,18 @@ REASON_ZH = {
     "high_value_entel_fm_ambiguous": "高价值 · Entel FM（歧义）",
     "high_value_starlink": "高价值 · Starlink",
     "high_value_starlink_ambiguous": "高价值 · Starlink（歧义）",
+    "high_value_link4a": "高价值 · Link4A",
+    "high_value_link11": "高价值 · Link11",
+    "high_value_link16": "高价值 · Link16",
+    "high_value_link22": "高价值 · Link22",
+    "high_value_havequick": "高价值 · HaveQuick",
+    "high_value_spy1d": "高价值 · SPY-1D",
+    "high_value_spy6": "高价值 · SPY-6",
+    "ordinary_ordinary_fm": "普通 · 普通 FM",
+    "ordinary_ordinary_digital": "普通 · 普通数字",
+    "ordinary_ordinary_ofdm": "普通 · 普通 OFDM",
+    "ordinary_ordinary_tone": "普通 · 单 / 多音",
+    "ordinary_ordinary_noise": "普通 · 白噪声",
     "ordinary_gsm": "普通 · GSM",
     "ordinary_wifi": "普通 · WiFi",
     "ordinary_fm_broadcast": "普通 · 广播 FM",
@@ -63,7 +83,9 @@ REASON_ZH = {
 FAMILY_SHORT = {
     "entel_fm": "Entel FM", "starlink": "Starlink", "fm_broadcast": "FM 广播", "fm_voice": "FM 对讲",
     "gsm": "GSM", "wifi": "WiFi", "tone": "单/多音", "noise": "噪声", "qpsk_wide": "宽带 QPSK",
-    "ordinary_fm": "普通 FM", "ordinary_digital": "GSM 数字", "ordinary_ofdm": "普通 OFDM",
+    "link4a": "Link4A", "link11": "Link11", "link16": "Link16", "link22": "Link22",
+    "havequick": "HaveQuick", "spy1d": "SPY-1D", "spy6": "SPY-6",
+    "ordinary_fm": "普通 FM", "ordinary_digital": "普通数字", "ordinary_ofdm": "普通 OFDM",
     "ordinary_tone": "单/多音", "ordinary_noise": "白噪声", "ordinary_hard": "Ku QPSK",
     "unseen_ordinary_adsb": "ADS-B", "unseen_ordinary_ble": "BLE", "unseen_ordinary_lora": "LoRa",
 }
@@ -140,7 +162,7 @@ EMPTY_TPL = (
 )
 
 RUN_BODY = r"""
-<div class="note" style="margin-bottom:12px"><b>数据驱动：</b>本工作台不预置任何评测结果。请上传或选择数据，点「<b>▶ 开始分析</b>」后，结果与指标只反映<b>本次运行</b>；「结果总览」「结果明细」「推理演示」会基于本次运行填充，未运行时为空。</div>
+<div class="note" style="margin-bottom:12px"><b>数据驱动：</b>本工作台不预置任何评测结果。请上传或选择数据，点「<b>▶ 开始分析</b>」后，结果与指标只反映<b>本次运行</b>；「结果总览」「结果明细」「推理演示」会基于本次运行填充，未运行时为空。默认识别口径为 <b>9 族高价值</b>（Link4A / Link11 / Link16 / Link22 / Starlink / HaveQuick / Entel DX544 25 kHz FM / SPY-1D / SPY-6）。</div>
 <div class="run-off-panel" id="runOffline">
   <b>本机分析服务未连接。</b>交付页本身是离线静态文件；「自选数据」需要本机服务读取目录并实时推理：
   <div class="run-cmdline"><code>python -m newsig serve --open</code><button class="btn" id="runCopyCmd" type="button">复制命令</button></div>
@@ -173,7 +195,7 @@ RUN_BODY = r"""
     <div class="run-upload-list" id="runUploadList"></div>
     <div class="run-pathbox" id="runPathBox" hidden>
       <div class="run-row">
-        <input id="runPath" type="text" placeholder="目录或文件路径，例如 D:\MenSAD\_data\civil\MenSAD\数据\开发与测试\starlink">
+        <input id="runPath" type="text" placeholder="目录或文件路径，例如 D:\新信号筛选算法\data\hv9_test 或 D:\MenSAD\_work\ds_preview">
         <button class="btn" id="runGo" type="button">浏览</button>
         <button class="btn" id="runAdd" type="button">加入待分析</button>
       </div>
@@ -199,12 +221,18 @@ RUN_BODY = r"""
           <option value="multi">多信号（检测器 / 能量分割 + 逐事件）</option>
         </select>
       </label>
+      <label>识别口径
+        <select id="runProfile">
+          <option value="hv9" selected>9 族高价值（Link4A/Link11/Link16/Link22/Starlink/HaveQuick/Entel FM/SPY-1D/SPY-6）</option>
+          <option value="civil">旧 MenSAD 民用口径（Entel FM / Starlink 高价值 + 9 类）</option>
+        </select>
+      </label>
       <label>检测阈值（多信号）<input id="runThr" type="number" step="0.05" min="0.05" max="0.95" value="0.3"></label>
       <label>采样率 fs（Hz，可选）<input id="runFs" type="number" placeholder="默认读取文件内 fs_hz"></label>
       <label>中心频率 fc（Hz，可选）<input id="runFc" type="number" placeholder="默认读取文件内 fc_hz / 留空"></label>
       <label>最多文件数（服务端上限 300）<input id="runMax" type="number" min="1" max="300" value="100"></label>
       <label class="chk"><input id="runDetector" type="checkbox" checked> 多信号启用学习式检测器（不可用 / 失败时回退能量分割）</label>
-      <label class="chk"><input id="runTruth" type="checkbox" checked> 自动推断真值（MenSAD 索引 / 路径约定；仅用于统计命中与误报，不参与识别）</label>
+      <label class="chk"><input id="runTruth" type="checkbox" checked> 自动推断真值（数据集索引 / 路径约定；仅用于统计命中与误报，不参与识别）</label>
     </div>
     <div class="run-actions">
       <button class="btn primary" id="runRun" type="button">▶ 开始分析</button>
@@ -252,7 +280,8 @@ OV_BODY = (
         <li><b>唯一数据源</b>：所有卡片、表格与明细均来自本次运行（本机服务实时推理 + 你上传 / 选择的数据），不含任何预置评测数字。</li>
         <li><b>命中</b>：真值高价值且判为高价值（族需一致才算「命中（正确族）」）；<b>漏检</b>：真值高价值但未判为高价值。</li>
         <li><b>误报</b>：真值普通 / 噪声 / 未见类却被判为高价值；<b>拒识</b>：真值未见类且未判为高价值。</li>
-        <li><b>未标注</b>：无法从 MenSAD 索引或路径约定推断真值（如 high_value/、ordinary/、noise/、unseen_*）时，仅统计判定与证据，不计命中 / 误报率。</li>
+        <li><b>识别口径</b>：默认 9 族高价值（Link4A / Link11 / Link16 / Link22 / Starlink / HaveQuick / Entel DX544 25 kHz FM / SPY-1D / SPY-6）；可在「自选数据 → 分析选项」切回旧 MenSAD 民用口径（Entel FM / Starlink）。</li>
+        <li><b>未标注</b>：无法从数据集索引（dataset.json）或路径约定推断真值（如 high_value/、ordinary/、noise/、unseen_*）时，仅统计判定与证据，不计命中 / 误报率。</li>
         <li><b>SNR</b>：优先取数据索引 / 文件名约定；未提供时按「未知 SNR」汇总。</li>
         <li><b>证据不足 / 待复核</b>：一致性证据或类型校验不足、或高价值与普通族难以区分时的保守输出，建议人工复核。</li>
       </ul>
@@ -302,11 +331,11 @@ EX_BODY = (
 
 _WB_STEPS = [
     ("输入与分段", "读取单信号 IQ · 功率谱 / 时频图预处理"),
-    ("特征提取", "39 维可解释特征：谱宏观（带宽 / 占用 / 平坦度 / 音调 / 调频线形 / 熵…）+ 梳状 CP 检测 + 跳频 / 脉冲结构 + 派生"),
-    ("族分类", "GBDT 9 类：entel_fm / starlink / gsm / wifi / qpsk_wide / fm_voice / fm_broadcast / tone / noise"),
-    ("开集与不确定性", "原型 / 阈值开集打分 + LTT 校准；Mondrian 分层共形预测集（SNR×时长，q_floor 防过紧）"),
-    ("一致性证据校验", "频段 fc、带宽 b95、comb_sig1、类型兼容；硬约束 / 软降级，只降级不升级"),
-    ("决策输出", "high_value_* / ordinary_* / unknown_signal / no_signal / evidence_insufficient / undetermined_* + reason + 证据"),
+    ("特征提取", "82 维可解释特征：频段元信息 + 谱宏观（带宽 / 占用 / 平坦度 / 熵…）+ PSD 形状 + 包络 / 脉冲 + 时频跳频 + 梳状 CP"),
+    ("族分类", "GBDT 14 类：9 高价值（Link4A / Link11 / Link16 / Link22 / Starlink / HaveQuick / Entel FM / SPY-1D / SPY-6）+ 5 普通类"),
+    ("规格可行集与阈值", "按 fc / fs 规格频段裁剪候选集（最多 14 类）→ 归一化取 pred；maxp < t_low 判证据不足（unknown_signal）"),
+    ("规格一致性校验", "fc / fs 频段、带宽 b95、梳状 CP、跳频 / 脉冲结构、类型兼容；只降级不升级"),
+    ("决策输出", "high_value_* / ordinary_* / unknown_signal / no_signal / evidence_insufficient + reason + 证据"),
 ]
 _WB_STEPS_HTML = "".join(
     f'<div class="step"><span class="step-dot">{i}</span><div><div class="step-t">{esc(t)}</div>'
@@ -341,28 +370,48 @@ WB_BODY = (
 )
 
 DOC_BODY = r"""
-<div class="card"><div class="note"><b>说明：</b>本页仅说明方法与工程实现，<b>不含任何评测数字</b>。工作台的所有指标与逐条结果均来自你在「自选数据」中上传 / 选择并点「开始分析」后的本次运行；未运行前各结果视图为空。</div></div>
+<div class="card"><div class="note"><b>说明：</b>本页仅说明方法与工程实现，<b>不含任何评测数字</b>。工作台的所有指标与逐条结果均来自你在「自选数据」中上传 / 选择并点「开始分析」后的本次运行；未运行前各结果视图为空。默认识别口径为 <b>9 族高价值</b>（Link4A / Link11 / Link16 / Link22 / Starlink / HaveQuick / Entel DX544 25 kHz FM / SPY-1D / SPY-6），可在「分析选项」切回旧 MenSAD 民用口径（Entel FM / Starlink）。</div></div>
 <div class="card">
-  <h3>处理流程（单条信号）</h3>
+  <h3>高价值口径与 9 族规格</h3>
+  <div class="table-wrap"><table class="tbl">
+    <thead><tr><th>族</th><th>类型 / 调制</th><th>fs 采样率</th><th>fc 中心频率</th><th>结构化判据（摘要）</th></tr></thead>
+    <tbody>
+      <tr><td>Link4A</td><td>窄带数字 1200–2400 Bd</td><td>200 kHz</td><td>225–400 MHz / 2–60 MHz</td><td>b95 窄带、平坦谱、无梳状 CP；数据中 50% 落在低带</td></tr>
+      <tr><td>Link11</td><td>窄带数字 75–600 Bd</td><td>200 kHz</td><td>225–400 MHz / 2–60 MHz</td><td>b95 最窄（亚 kHz–数 kHz）；低带 / 高带各半</td></tr>
+      <tr><td>Link16</td><td>跳频 500–8000 hop/s，2–16 信道</td><td>10 MHz</td><td>960–1215 MHz</td><td>高跳速；短时频谱峰轨迹跳变、占用带宽 ≈ fs</td></tr>
+      <tr><td>Link22</td><td>窄带数字 1200–2400 Bd</td><td>200 kHz</td><td>225–400 MHz / 2–60 MHz</td><td>与 Link4A 在生成器口径下同带同参数，高带样本天然与 Link4A 不可分</td></tr>
+      <tr><td>Starlink</td><td>宽带 OFDM</td><td>100 MHz</td><td>10.7–20.2 GHz</td><td>宽带（≈100 MHz）、梳状 CP、多子载波</td></tr>
+      <tr><td>HaveQuick</td><td>跳频 50–500 hop/s，3–5 信道</td><td>2 MHz</td><td>225–400 MHz</td><td>低跳速、跳频信道数少、峰轨迹跳变稀疏</td></tr>
+      <tr><td>Entel DX544 25 kHz FM</td><td>窄带调频（话/密，25 kHz 信道）</td><td>200 kHz</td><td>136–174 MHz / 100–200 MHz</td><td>窄带、包络平稳、带宽 / 频偏特征；与普通 FM 靠频段区分</td></tr>
+      <tr><td>SPY-1D</td><td>脉冲雷达（线性调频脉冲）</td><td>50 MHz</td><td>2.3–3.7 GHz</td><td>脉冲数 / 脉宽 / PRI、包络起伏；低占空比</td></tr>
+      <tr><td>SPY-6</td><td>脉冲雷达（宽带线性调频）</td><td>100 MHz</td><td>2.3–3.7 GHz</td><td>宽带脉冲、脉内调频、脉冲包络</td></tr>
+      <tr><td>普通类（非高价值）</td><td>FM 广播 / 窄带数字 / OFDM / 单音 / 噪声</td><td>0.2–20 MHz</td><td>87.5–108 MHz、890–2483 MHz、2–60 MHz 等</td><td>按频段与形态归为普通；误判为高价值即计误报</td></tr>
+      <tr><td>未见类</td><td>未知 / 未参与训练形态</td><td>—</td><td>—</td><td>按规格可行集与置信度拒识（未判为高价值）</td></tr>
+    </tbody>
+  </table></div>
+  <p class="hint">规格来源：<code>newsig/data/family_specs.json</code>（与数据生成要求 <code>family_specs.json</code> 一致）；生成器：<code>newsig/data/gen_hv9.py</code>（20 ms、SNR −15/−10/−5/0 dB、无噪 / 有噪）。fc/fs 来自数据文件或数据集索引，不凭空假定。</p>
+</div>
+<div class="card">
+  <h3>处理流程（单条信号，9 族口径）</h3>
   <div class="flow">
-    <div class="flow-step"><div class="f-no">01</div><div class="f-title">输入与分段</div><div class="f-desc">单信号 analyze()；多信号：能量分割或 CenterNet-lite 时频检测器 + 匈牙利跟踪</div></div>
-    <div class="flow-step"><div class="f-no">02</div><div class="f-title">特征提取</div><div class="f-desc">39 维可解释特征：谱宏观（带宽 / 占用 / 平坦度 / 音调 / 调频线宽…）+ 梳状 CP 检测 + 跳频 / 脉冲结构 + 派生</div></div>
-    <div class="flow-step"><div class="f-no">03</div><div class="f-title">族分类</div><div class="f-desc">GBDT 9 类：entel_fm / starlink / gsm / wifi / qpsk_wide / fm_voice / fm_broadcast / tone / noise</div></div>
-    <div class="flow-step"><div class="f-no">04</div><div class="f-title">开集与不确定性</div><div class="f-desc">原型 / 阈值开集打分 + LTT 校准；Mondrian 分层共形预测集（SNR×时长，q_floor 防过密）</div></div>
-    <div class="flow-step"><div class="f-no">05</div><div class="f-title">一致性证据校验</div><div class="f-desc">频段 fc、带宽 b95、comb_sig1、类型兼容；硬约束 / 软降级，只降级不升级</div></div>
-    <div class="flow-step"><div class="f-no">06</div><div class="f-title">决策输出</div><div class="f-desc">high_value_* / ordinary_* / unknown_signal / no_signal / evidence_insufficient / undetermined_* + reason + 证据</div></div>
-    <div class="flow-step"><div class="f-no">07</div><div class="f-title">在线闭环（可选）</div><div class="f-desc">ACI 自适应覆盖 + 真实标签反馈 + 漂移报告，闭环抑制分布漂移</div></div>
+    <div class="flow-step"><div class="f-no">01</div><div class="f-title">输入与分段</div><div class="f-desc">单信号 analyze(iq, fs, fc, profile="hv9")；多信号：能量分割 / CenterNet-lite 检测器 + 匈牙利跟踪；元信息（fs/fc/snr/真值）来自文件或数据索引</div></div>
+    <div class="flow-step"><div class="f-no">02</div><div class="f-title">特征提取</div><div class="f-desc">82 维可解释特征：元信息 + 谱宏观（b95 / 带宽 / flatness / 音调 / 调频线宽…18 维）+ PSD 形状（峰均差 / 偏度 / 熵 / 占据…21 维）+ 包络（脉冲 / 占空 / 峰值…13 维）+ 时频结构（跳频速率 / 信道数 / 活跃度…12 维）+ 梳状 CP（14 维）</div></div>
+    <div class="flow-step"><div class="f-no">03</div><div class="f-title">族分类</div><div class="f-desc">GBDT 14 类（9 高价值 + 5 普通：普通 FM / 数字 / OFDM / 单音 / 噪声）→ 概率分布</div></div>
+    <div class="flow-step"><div class="f-no">04</div><div class="f-title">规格可行集与阈值</div><div class="f-desc">fc/fs 频段规则 + 形态结构校验求可行候选集；Top1 不在可行集或置信度低于阈值 → 未知 / 证据不足（开集与保守拒识）</div></div>
+    <div class="flow-step"><div class="f-no">05</div><div class="f-title">规格一致性校验</div><div class="f-desc">频段、带宽 b95、梳状 CP comb_sig1、跳频信道数、脉冲结构、类型兼容；硬约束 / 软降级，只降级不升级</div></div>
+    <div class="flow-step"><div class="f-no">06</div><div class="f-title">决策输出</div><div class="f-desc">high_value_&lt;族&gt; / ordinary_&lt;普通族&gt; / unknown_signal（未知 / 证据不足）/ evidence_insufficient + reason + 证据</div></div>
+    <div class="flow-step"><div class="f-no">07</div><div class="f-title">旧口径（兼容）</div><div class="f-desc">profile="civil" 保留原 39 维特征 + GBDT 9 类 + 共形预测集 + 一致性融合 + ACI，用于 MenSAD 民用数据与历史对比</div></div>
   </div>
 </div>
 <div class="card">
   <h3>设计原则</h3>
   <div class="grid g3">
-    <div class="note"><div class="n-title">证据可审计</div>每个结论都附带 reason 与特征证据（频段、b95、comb_sig1、类型等），可逐条核对与追溯。</div>
+    <div class="note"><div class="n-title">证据可审计</div>每个结论都附带 reason 与特征证据（频段、b95、comb_sig1、跳频 / 脉冲 / 平坦度等），可逐条核对与追溯。</div>
     <div class="note"><div class="n-title">只降级不升级</div>模型可过度自信，但证据不匹配时只能压置信度 / 降为不确定，不允许规则把低分抬成高价值。</div>
-    <div class="note"><div class="n-title">开集优先</div>未知类靠原型 / 共形 / 阈值拒识，而不是硬判成已知类。</div>
-    <div class="note"><div class="n-title">阈值是数据产物</div>weights/thresholds.json 由 calibrate.py 从验证输出标定；策略只收紧不放松 + LTT / 共形保证覆盖。</div>
-    <div class="note"><div class="n-title">特征为主、神经按需</div>39 维可解释特征 + GBDT 快且稳；双路 CNN 可对比路径，CenterNet-lite 用于多信号检测。</div>
-    <div class="note"><div class="n-title">域对齐与稳健性</div>按 MenSAD 生成器口径重写合成数据；CP 备选数据、软降级、对抗 / 鲁棒性测试与在线 ACI。</div>
+    <div class="note"><div class="n-title">先验来自规格而非硬编码</div>fc/fs 频段规则、带宽 / CP / 结构区间均来自数据生成规格，用验证集校准阈值；数据分布变化时重新校准。</div>
+    <div class="note"><div class="n-title">阈值是数据产物</div>分类模型与置信度阈值、规格规则由验证集输出标定；策略只收紧不放松（训练 / 验证 / 测试 / 预览分离）。</div>
+    <div class="note"><div class="n-title">特征为主、神经按需</div>82 维可解释特征 + GBDT 快且稳（单条 ≈0.2 s）；双路 CNN 可对比路径，CenterNet-lite 用于多信号检测。</div>
+    <div class="note"><div class="n-title">口径与边界显式</div>同一份数据可切换 hv9 / civil 两种口径；生成器口径与真实采集差异、族间天然混淆（如 Link4A / Link22）直接写入边界。</div>
   </div>
 </div>
 <div class="card">
@@ -370,10 +419,9 @@ DOC_BODY = r"""
   <div class="table-wrap"><table class="tbl">
     <thead><tr><th>层</th><th>模块</th><th>层</th><th>模块</th></tr></thead>
     <tbody>
-      <tr><td>统一入口</td><td><code>pipeline.py</code> analyze / analyze_dwells / analyze_multi；<code>cli.py</code> detect / multi / bench / eval / train / serve / aci</td><td>检测·跟踪</td><td><code>detect/multi.py</code> 能量分割 · <code>detector.py</code> CenterNet-lite · <code>tracker.py</code> · <code>stream.py</code></td></tr>
-      <tr><td>特征</td><td><code>features/base.py</code>（39 维）· <code>spectrum.py</code> · <code>comb.py</code>（梳状 CP）· <code>lagprofile.py</code> · <code>spectrogram.py</code></td><td>评测</td><td><code>eval/metrics.py</code> 指标 + Wilson CI · <code>protocol.py</code> · <code>ablation.py</code> · <code>external.py</code></td></tr>
-      <tr><td>模型</td><td><code>models/family.py</code> GBDT · <code>conformal.py</code> 分层共形 · <code>openset.py</code> 开集 · <code>ltt.py</code></td><td>数据</td><td><code>data/synth.py</code> 已知 + 未见 · <code>augment.py</code> · <code>multisig.py</code> 混合信号与框标注</td></tr>
-      <tr><td>决策</td><td><code>decision/consistency.py</code> 证据校验 · <code>policy.py</code> · <code>audit.py</code> · <code>online.py</code> ACI</td><td>脚本</td><td><code>train</code> / <code>eval_mensad</code> / <code>eval_external</code> / <code>eval_synthetic</code> / <code>eval_protocol</code> / <code>ablation</code> / <code>build_detector_data</code> / <code>train_detector</code> / <code>eval_detector</code> / <code>analyze_one</code> / <code>bench</code> / <code>drift_weekly</code> / <code>export_onnx</code> / <code>build_delivery_page</code> · <code>serve.py</code></td></tr>
+      <tr><td>9 族</td><td><code>features/hv9.py</code>（82 维）· <code>hv9/rules.py</code>（fc/fs、结构、类型校验）· <code>hv9/analyzer.py</code>（analyze_hv9 / HV9Analyzer / HV9Policy）· <code>hv9/metrics.py</code> · <code>data/family_specs.json</code> · <code>data/gen_hv9.py</code></td><td>脚本</td><td><code>build_hv9_features</code> / <code>train_hv9</code>（含训练与 val/test/preview 评测、阈值标定）· <code>train</code> / <code>eval_mensad</code> / <code>serve</code> · <code>build_delivery_page</code></td></tr>
+      <tr><td>旧口径</td><td><code>features/base.py</code>（39 维）· <code>spectrum.py</code> · <code>comb.py</code>（梳状 CP）· <code>lagprofile.py</code> · <code>models/family.py</code> · <code>conformal.py</code> · <code>openset.py</code> · <code>ltt.py</code></td><td>检测·跟踪</td><td><code>detect/multi.py</code> 能量分割 · <code>detector.py</code> CenterNet-lite · <code>tracker.py</code> · <code>stream.py</code></td></tr>
+      <tr><td>决策</td><td><code>decision/consistency.py</code> · <code>policy.py</code> · <code>audit.py</code> · <code>online.py</code> ACI；<code>hv9/analyzer.py</code> 内置规格校验 + 阈值决策</td><td>数据 / 评测</td><td><code>data/synth.py</code> · <code>augment.py</code> · <code>multisig.py</code>；<code>hv9/metrics.py</code>（验收指标 + 族间混淆）· <code>eval/metrics.py</code>（Wilson CI）</td></tr>
     </tbody>
   </table></div>
 </div>
@@ -381,8 +429,9 @@ DOC_BODY = r"""
   <h3>使用边界</h3>
   <ul class="doc-list">
     <li><b>结果只反映本次输入</b>：本次运行的指标取决于你提供的数据（生成器、采集链路、驻留时长、SNR 分布、标注方式）；换数据后请重新评估，不要外推。</li>
-    <li><b>未标注不计算命中 / 误报率</b>：无法推断真值时只给出判定、证据与分布；命中 / 漏检 / 误报 / 拒识统计需要真值标注。</li>
-    <li><b>已知难点</b>：短驻留（如 1.333 ms 级）、极低 SNR、窄带重叠、未见类与已知类相似时，系统会更保守（证据不足 / 待复核），建议人工复核。</li>
+    <li><b>未标注不计算命中 / 误报率</b>：无法从数据集索引（dataset.json）或路径约定推断真值时，只给出判定、证据与分布；命中 / 漏检 / 误报 / 拒识统计需要真值标注。</li>
+    <li><b>已知难点</b>：Link4A 与 Link22 在生成器口径下同带同参数（高带样本天然不可分）；−15 dB 下跳频 / 脉冲类低可检测性；短驻留与窄带重叠；未见类与已知类相似时更保守（未知 / 证据不足）。</li>
+    <li><b>合成数据评测</b>：当前 9 族识别率基于生成器口径（20 ms、4 档 SNR）；真实录制数据与独立验证集到位后需复测（生成器口径与真实采集链路可能不同）。</li>
     <li><b>不替代人工复核与认证级评测</b>：本工作台用于初筛与证据审计；认证级结论需要独立验证集、真实录制数据与更大样本量。</li>
   </ul>
 </div>
@@ -391,15 +440,17 @@ DOC_BODY = r"""
   <div class="table-wrap"><table class="tbl">
     <thead><tr><th>用途</th><th>命令 / 入口</th></tr></thead>
     <tbody>
-      <tr><td>启动本机分析服务（推荐）</td><td><code>python -m newsig serve --open</code>；或双击项目根目录 <code>启动交付工作台.bat</code></td></tr>
-      <tr><td>单条命令行识别</td><td><code>python -m newsig detect &lt;文件&gt;</code></td></tr>
-      <tr><td>多信号混合识别</td><td><code>python -m newsig multi &lt;文件&gt;</code></td></tr>
+      <tr><td>启动本机分析服务（推荐）</td><td><code>python -m newsig serve --open</code>；或双击项目根目录 <code>启动交付工作台.bat</code>；桌面版 <code>启动桌面版.bat</code></td></tr>
+      <tr><td>单条命令行识别（9 族口径）</td><td><code>python -m newsig detect &lt;文件&gt; --profile hv9</code></td></tr>
+      <tr><td>多信号混合识别</td><td><code>python -m newsig multi &lt;文件&gt; --profile hv9</code></td></tr>
+      <tr><td>生成 9 族合成数据</td><td><code>python -m newsig.data.gen_hv9 --out data\hv9_train --per-snr 20 --seed 1001</code></td></tr>
+      <tr><td>提取特征 / 训练与评测（9 族）</td><td><code>python -m newsig.scripts.build_hv9_features</code>；<code>python -m newsig.scripts.train_hv9</code>（训练、阈值标定并写出 <code>reports/hv9_*</code>）</td></tr>
+      <tr><td>旧口径（MenSAD 民用）</td><td><code>python -m newsig detect &lt;文件&gt;</code>（默认 <code>--profile civil</code>）；评测见 <code>eval_mensad</code></td></tr>
       <tr><td>单元测试</td><td><code>python -m pytest tests -q</code></td></tr>
       <tr><td>重新生成本页</td><td><code>python -m newsig.scripts.build_delivery_page</code></td></tr>
-      <tr><td>训练 / 评测脚本</td><td>见 <code>README.md</code> 与 <code>docs/实施方案_v2.md</code>（<code>python -m newsig.scripts.&lt;name&gt;</code>）</td></tr>
     </tbody>
   </table></div>
-  <p class="hint">推理使用 <code>newsig/artifacts</code> 下的预训练产物；<code>reports/</code> 中的历史评测报告仅作离线参考，不作为本页或本次运行的依据。数据只读使用 MenSAD / 信号清洗，不修改其代码。</p>
+  <p class="hint">推理使用 <code>newsig/artifacts</code> 下的预训练产物（<code>hv9_family.pkl</code> / <code>hv9_policy.json</code> 为 9 族口径；<code>family_v1.pkl</code> / <code>policy_v2.json</code> 为旧民用口径）。<code>reports/</code> 中的历史评测报告仅作离线参考，不作为本页或本次运行的依据。数据只读使用 MenSAD / 信号清洗，不修改其代码。</p>
 </div>
 """
 
@@ -907,9 +958,9 @@ APP_JS = r"""(function(){
   var themeBtn=document.getElementById('themeBtn');
   if(themeBtn){ themeBtn.addEventListener('click',function(){ var t=root.getAttribute('data-theme')==='dark'?'light':'dark'; applyTheme(t); try{ localStorage.setItem('newsig-theme',t); }catch(e){} }); }
 
-  var REASON_ZH={}, FAMILY_ZH={}, FAMILY_SHORT={};
+  var REASON_ZH={}, FAMILY_ZH={}, FAMILY_SHORT={}, HV={civil:[],hv9:[]};
   var metaEl=document.getElementById('metaData');
-  if(metaEl){ try{ var mt=JSON.parse(metaEl.textContent); REASON_ZH=mt.reason||{}; FAMILY_ZH=mt.family||{}; FAMILY_SHORT=mt.short||{}; }catch(e){} }
+  if(metaEl){ try{ var mt=JSON.parse(metaEl.textContent); REASON_ZH=mt.reason||{}; FAMILY_ZH=mt.family||{}; FAMILY_SHORT=mt.short||{}; if(mt.hv) HV=mt.hv; }catch(e){} }
 
   var VIEWS={
     run:{t:'自选数据',d:'上传文件或选择本机目录 · 在本机完成推理 · 结果仅来自本次运行'},
@@ -936,7 +987,7 @@ APP_JS = r"""(function(){
   function verdict(r){
     if(r.hv) return {t:'高价值 · '+famShort(r.fam), c:'good'};
     if(r.reason==='no_signal') return {t:'无信号（判为噪声）', c:'neutral'};
-    if(r.reason==='unknown_signal') return {t:'未知 / 开集拒识', c:'warn'};
+    if(r.reason==='unknown_signal') return (r.prof==='hv9')?{t:'未知 / 证据不足', c:'warn'}:{t:'未知 / 开集拒识', c:'warn'};
     if((r.reason||'').indexOf('evidence_insufficient')===0) return {t:'证据不足', c:'warn'};
     if((r.reason||'').indexOf('undetermined')===0) return {t:'不确定 / 待复核', c:'warn'};
     if((r.reason||'').indexOf('ordinary_')===0) return {t:'普通 · '+famShort(r.pred), c:'neutral'};
@@ -945,7 +996,7 @@ APP_JS = r"""(function(){
   function reasonLabel(r){
     if(r.hv) return '高价值 · '+famShort(r.fam);
     if(r.reason==='no_signal') return '无信号（判为噪声）';
-    if(r.reason==='unknown_signal') return '未知 / 开集拒识';
+    if(r.reason==='unknown_signal') return (r.prof==='hv9')?'未知 / 证据不足':'未知 / 开集拒识';
     if((r.reason||'').indexOf('evidence_insufficient')===0) return '证据不足';
     if((r.reason||'').indexOf('undetermined')===0) return '不确定 / 待复核';
     if((r.reason||'').indexOf('ordinary_')===0) return '普通 · '+famShort(r.pred);
@@ -955,17 +1006,24 @@ APP_JS = r"""(function(){
   function probsBars(r,n){
     var arr=topProbs(r,n||4); var mx=Math.max.apply(null,arr.map(function(p){return p[1];}).concat([0.0001]));
     if(!arr.length) return '<div class="hint">无类别概率</div>';
+    var hvlist=(r.prof==='hv9')?(HV.hv9||[]):(HV.civil||[]);
     return arr.map(function(p){
-      var hv=(p[0]==='entel_fm'||p[0]==='starlink')?'hv':'';
+      var hv=(hvlist.indexOf(p[0])>=0)?'hv':'';
       return '<div class="pb-row"><span class="pb-name" title="'+esc(famShort(p[0]))+'">'+esc(famShort(p[0]))+'</span>'+
         '<span class="pb-track"><i class="'+hv+'" style="width:'+Math.max(2,p[1]/mx*100)+'%"></i></span>'+
         '<span class="pb-val">'+p[1].toFixed(4)+'</span></div>';
     }).join('');
   }
   function badShort(s){
-    if((s||'').indexOf('b95_hz=')===0) return 'b95 超';
-    if((s||'').indexOf('comb_sig1=')===0) return 'sig1 不足';
-    if((s||'').indexOf('comb_sig=')===0) return 'sig 不足';
+    s=String(s||'');
+    if(s.indexOf('b95')===0) return 'b95 超';
+    if(s.indexOf('comb_sig1')===0) return 'sig1 不足';
+    if(s.indexOf('comb_sig')===0) return 'sig 不足';
+    if(s.indexOf('fs_hz')===0) return 'fs 不符';
+    if(s.indexOf('fc_hz')===0) return 'fc 不符';
+    if(s.indexOf('n_channels')===0) return '信道数不符';
+    if(s.indexOf('hop_rate')===0) return '跳频不符';
+    if(s.indexOf('pulse')===0) return '脉冲不符';
     return s;
   }
   function fusionTable(r){
@@ -980,21 +1038,40 @@ APP_JS = r"""(function(){
     return h+'</tbody></table>';
   }
   function renderDetail(r){
-    var v=verdict(r), o=outcome(r), ev='';
+    var v=verdict(r), o=outcome(r), ev=''; var hv9=(r.prof==='hv9');
     function chip(k,val){ ev+='<span class="ev"><b>'+k+'</b>'+val+'</span>'; }
     chip('b95', fmtBw(r.b95));
-    chip('snr_est', (r.snr_est!=null? r.snr_est.toFixed(2)+' dB':'—'));
-    chip('comb_sig1', (r.cs1!=null? r.cs1.toFixed(2)+'σ':'—'));
-    chip('comb_sig', (r.cs!=null? r.cs.toFixed(2)+'σ':'—'));
-    chip('comb_sig_top3', (r.cs3!=null? r.cs3.toFixed(2)+'σ':'—'));
-    chip('kflat', (r.kflat!=null? r.kflat.toFixed(3):'—'));
-    chip('p_combined', (r.pcomb!=null? r.pcomb.toFixed(4):'—'));
-    chip('p_maxprob', (r.pmax!=null? r.pmax.toFixed(4):'—'));
-    chip('is_unknown', r.unk?'true':'false');
+    if(hv9){
+      chip('bw_band', fmtBw(r.bw));
+      chip('flatness', fmtNum(r.flat,3));
+      chip('snr_est', (r.snr_est!=null? r.snr_est.toFixed(2)+' dB':'—'));
+      chip('comb_sig1', (r.cs1!=null? r.cs1.toFixed(2)+'σ':'—'));
+      chip('comb_ok', r.pok?'通过':'未通过');
+      chip('psd_excess', (r.pex!=null? r.pex.toFixed(1)+' dB':'—'));
+      chip('hop_rate', (r.hop!=null? r.hop.toFixed(1)+' Hz':'—'));
+      chip('hop_n_chan', fmtNum(r.hnc,1));
+      chip('pulse_n', fmtNum(r.pn,1));
+      chip('pulse_w', (r.pw!=null? (r.pw*1000).toFixed(1)+' µs':'—'));
+    } else {
+      chip('snr_est', (r.snr_est!=null? r.snr_est.toFixed(2)+' dB':'—'));
+      chip('comb_sig1', (r.cs1!=null? r.cs1.toFixed(2)+'σ':'—'));
+      chip('comb_sig', (r.cs!=null? r.cs.toFixed(2)+'σ':'—'));
+      chip('comb_sig_top3', (r.cs3!=null? r.cs3.toFixed(2)+'σ':'—'));
+      chip('kflat', (r.kflat!=null? r.kflat.toFixed(3):'—'));
+      chip('p_combined', (r.pcomb!=null? r.pcomb.toFixed(4):'—'));
+      chip('p_maxprob', (r.pmax!=null? r.pmax.toFixed(4):'—'));
+      chip('is_unknown', r.unk?'true':'false');
+    }
     chip('stratum', esc(r.stratum||'—'));
     chip('耗时', (r.el!=null? r.el.toFixed(2)+' s':'—'));
     var pset=(r.pset||[]).map(function(k){ return '<span class="pill neutral">'+esc(famShort(k))+'</span>'; }).join(' ');
     var truthTxt=r.t?esc(famShort(r.t)):'未标注';
+    var right = hv9
+      ? '<div><div class="res-col-t">规则可行候选集（'+(r.pset||[]).length+' 类）</div><div class="pset">'+(pset||'<span class="hint">—</span>')+'</div>'+
+        '<div class="res-col-t" style="margin-top:12px">规格校验</div>'+
+        ((r.cbad&&r.cbad.length)? '<div class="hint warn-txt">未通过：'+esc(r.cbad.join('；'))+'</div>' : '<div class="hint">通过（fc/fs 频段规则、带宽 / 梳状 CP / 结构 / 类型校验均满足）</div>')+'</div>'
+      : '<div><div class="res-col-t">共形预测集（'+(r.pset||[]).length+' 类）</div><div class="pset">'+(pset||'<span class="hint">—</span>')+'</div>'+
+        '<div class="res-col-t" style="margin-top:12px">一致性 / 融合证据</div>'+fusionTable(r)+'</div>';
     return ''+
     '<div class="res-head">'+
       '<div><div class="res-kicker">系统判定</div>'+
@@ -1005,8 +1082,7 @@ APP_JS = r"""(function(){
     '<div class="res-grid">'+
       '<div><div class="res-col-t">类别概率（Top 4）</div><div class="prob-bars">'+probsBars(r,4)+'</div>'+
         '<div class="res-col-t" style="margin-top:12px">证据摘要</div><div class="ev-grid">'+ev+'</div></div>'+
-      '<div><div class="res-col-t">共形预测集（'+(r.pset||[]).length+' 类）</div><div class="pset">'+(pset||'<span class="hint">—</span>')+'</div>'+
-        '<div class="res-col-t" style="margin-top:12px">一致性 / 融合证据</div>'+fusionTable(r)+'</div>'+
+      right+
     '</div>'+
     '<details class="raw"><summary>查看原始结果 JSON（当前记录）</summary><pre>'+esc(JSON.stringify(r,null,1))+'</pre></details>';
   }
@@ -1076,7 +1152,7 @@ APP_JS = r"""(function(){
     var src=[]; if(m.uploads) src.push(m.uploads+' 个上传文件'); if(m.paths) src.push(m.paths+' 个路径');
     var labeled=(a.truth_hv+a.truth_ord+a.truth_unseen)>0;
     var metaEl=document.getElementById('ovMeta');
-    if(metaEl) metaEl.innerHTML='<b>本次运行</b><span>来源：'+esc(src.join(' + ')||'本次输入')+'</span><span>模式：'+(m.mode==='multi'?'多信号':'单信号')+'</span><span>记录：'+a.total+' 条</span><span>用时：'+(m.elapsed!=null?m.elapsed.toFixed(1)+' s':'—')+'</span><span>完成于：'+esc(m.finishedAt||'—')+'</span>'+(RUN.errors.length?'<span class="warn-txt">警告 '+RUN.errors.length+' 条</span>':'')+(labeled?'':'<span class="warn-txt">未标注：不计算命中 / 误报率</span>')+'</div>';
+    if(metaEl) metaEl.innerHTML='<b>本次运行</b><span>来源：'+esc(src.join(' + ')||'本次输入')+'</span><span>口径：'+(m.profile==='hv9'?'9 族高价值':'旧民用口径')+'</span><span>模式：'+(m.mode==='multi'?'多信号':'单信号')+'</span><span>记录：'+a.total+' 条</span><span>用时：'+(m.elapsed!=null?m.elapsed.toFixed(1)+' s':'—')+'</span><span>完成于：'+esc(m.finishedAt||'—')+'</span>'+(RUN.errors.length?'<span class="warn-txt">警告 '+RUN.errors.length+' 条</span>':'')+(labeled?'':'<span class="warn-txt">未标注：不计算命中 / 误报率</span>')+'</div>';
     var cards=[];
     cards.push({l:'记录数',v:String(a.total),s:'本次运行'});
     cards.push({l:'判为高价值',v:String(a.hv),s:'占 '+(a.total?fmtPct(a.hv/a.total):'—')});
@@ -1240,6 +1316,18 @@ APP_JS = r"""(function(){
   var wbReady=false, wbSel=null, wbFilter='all', wbBusy=false;
   function stepEls(){ return [].slice.call(document.querySelectorAll('#wbSteps .step')); }
   function stepText(r){
+    if(r.prof==='hv9'){
+      var ok9=!(r.cbad&&r.cbad.length);
+      var top9=topProbs(r,3).map(function(p){ return famShort(p[0])+' '+p[1].toFixed(4); }).join('，')||'—';
+      return {
+        1:'文件 '+r.f+(r.snr!=null?(' · SNR '+r.snr+' dB'):'')+' · 真值 '+(r.t?famShort(r.t):'未标注')+'（'+tlTxt(r.tl)+'）',
+        2:'b95 '+fmtBw(r.b95)+' · 带宽 '+fmtBw(r.bw)+' · flatness '+fmtNum(r.flat,3)+' · snr_est '+(r.snr_est!=null? r.snr_est.toFixed(2)+' dB':'—')+' · comb_sig1 '+(r.cs1!=null? r.cs1.toFixed(2)+'σ':'—')+' · PSD 峰均差 '+(r.pex!=null? r.pex.toFixed(1)+' dB':'—'),
+        3:'Top3：'+top9,
+        4:'规则可行候选集 '+(r.pset||[]).length+' 类 ['+(r.pset||[]).map(famShort).join(', ')+'] · 归一化 Top1='+(r.pred?famShort(r.pred):'—')+' · 置信度 '+(r.conf!=null? r.conf.toFixed(3):'—'),
+        5:'fc/fs 频段与结构校验：'+(ok9?'通过':'未通过（'+(r.cbad||[]).join('；')+'）')+' · 跳频 '+(r.hop!=null? r.hop.toFixed(1)+' Hz':'—')+' / '+fmtNum(r.hnc,1)+' 信道 · 脉冲 '+fmtNum(r.pn,1)+' 个 / '+(r.pw!=null? (r.pw*1000).toFixed(1)+' µs':'—')+' · comb '+(r.pok?'通过':'未通过'),
+        6:'is_high_value='+(r.hv?'true':'false')+' · family='+(r.fam||'—')+' · confidence='+(r.conf!=null? r.conf.toFixed(3):'—')+' · reason='+r.reason+' · 耗时 '+(r.el!=null? r.el.toFixed(2)+' s':'—')
+      };
+    }
     var top3=topProbs(r,3).map(function(p){ return famShort(p[0])+' '+p[1].toFixed(4); }).join('，')||'—';
     var fu=r.fusion||{}; var fk=Object.keys(fu);
     var ftxt = fk.length ? fk.map(function(k){
@@ -1569,6 +1657,7 @@ APP_JS = r"""(function(){
     var uploads=runUploads.slice(), paths=runPicked.slice();
     if(!uploads.length && !paths.length){ runSetStatus('请先上传文件，或浏览本机目录选择文件 / 目录','bad'); return; }
     var mode=(document.getElementById('runMode')||{}).value||'single';
+    var profile=(document.getElementById('runProfile')||{}).value||'civil';
     var fs=numOrNull(document.getElementById('runFs'));
     var fc=numOrNull(document.getElementById('runFc'));
     var thr=numOrNull(document.getElementById('runThr')); if(thr==null) thr=0.3;
@@ -1576,7 +1665,7 @@ APP_JS = r"""(function(){
     var useDet=!(document.getElementById('runDetector')&&!document.getElementById('runDetector').checked);
     var truthAuto=!(document.getElementById('runTruth')&&!document.getElementById('runTruth').checked);
     RUN.busy=true; RUN.rows=[]; RUN.errors=[]; RUN.sel=null; RUN.page=0;
-    RUN.meta={uploads:uploads.length,paths:paths.length,mode:mode,startedAt:Date.now()};
+    RUN.meta={uploads:uploads.length,paths:paths.length,mode:mode,profile:profile,startedAt:Date.now()};
     var el=document.getElementById('runErrors'); if(el) el.innerHTML='';
     refreshResultViews(true);
     setReady('分析中…');
@@ -1585,7 +1674,7 @@ APP_JS = r"""(function(){
     var jobs=[];
     uploads.forEach(function(u){
       jobs.push(function(){
-        var q='/api/analyze_upload?name='+encodeURIComponent(u.name)+'&mode='+encodeURIComponent(mode)+'&thr='+encodeURIComponent(String(thr))+'&use_detector='+(useDet?'1':'0');
+        var q='/api/analyze_upload?name='+encodeURIComponent(u.name)+'&mode='+encodeURIComponent(mode)+'&profile='+encodeURIComponent(profile)+'&thr='+encodeURIComponent(String(thr))+'&use_detector='+(useDet?'1':'0');
         if(fs!=null) q+='&fs_hz='+encodeURIComponent(String(fs));
         if(fc!=null) q+='&fc_hz='+encodeURIComponent(String(fc));
         return fetch(apiUrl(q),{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:u.file}).then(function(r){ return r.json(); });
@@ -1593,7 +1682,7 @@ APP_JS = r"""(function(){
     });
     if(paths.length){
       jobs.push(function(){
-        var body={paths:paths,mode:mode,thr:thr,use_detector:useDet,max_files:maxf,truth:truthAuto?'auto':'off'};
+        var body={paths:paths,mode:mode,profile:profile,thr:thr,use_detector:useDet,max_files:maxf,truth:truthAuto?'auto':'off'};
         if(fs!=null) body.fs_hz=fs; if(fc!=null) body.fc_hz=fc;
         return fetch(apiUrl('/api/analyze'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){ return r.json(); });
       });
@@ -1772,7 +1861,8 @@ def render() -> str:
     now = datetime.now()
     n_tests = test_count()
     meta_json = json.dumps(
-        {"reason": REASON_ZH, "family": FAMILY_ZH, "short": FAMILY_SHORT},
+        {"reason": REASON_ZH, "family": FAMILY_ZH, "short": FAMILY_SHORT,
+         "hv": {"civil": list(HV_CLASSES), "hv9": list(HV9_HV_CLASSES)}},
         ensure_ascii=False, separators=(",", ":"),
     ).replace("</", "<\\/")
     bodies = {"run": RUN_BODY, "overview": OV_BODY, "explorer": EX_BODY, "wb": WB_BODY, "doc": DOC_BODY}
@@ -1782,8 +1872,8 @@ def render() -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>newsig 工作台 · 自选数据 → 结果</title>
-<meta name="description" content="newsig 开集高价值信号识别与筛选 · 自选数据交付工作台（v{esc(ver)}）">
+<title>newsig 工作台 · 9 族高价值信号识别</title>
+<meta name="description" content="newsig 9 族高价值信号识别与筛选 · 自选数据交付工作台（v{esc(ver)}）">
 <style>{CSS}{APP_CSS}{EXTRA_CSS}</style>
 </head>
 <body>
@@ -1792,7 +1882,7 @@ def render() -> str:
     <div class="tb-left">
       <span class="app-mark" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h3l2-6 3 12 3-9 2 3h5"/></svg></span>
       <span class="tb-name">newsig · 新信号筛选算法</span>
-      <span class="tb-sub">开集高价值信号识别与筛选 · 自选数据交付工作台</span>
+      <span class="tb-sub">9 族高价值信号识别与筛选 · 自选数据交付工作台</span>
       <span class="tb-pill">v{esc(ver)}</span>
     </div>
     <div class="tb-right">

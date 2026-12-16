@@ -36,6 +36,52 @@ FAMILY_LABEL: dict[str, str] = {
     **{c: "unseen" for c in UNSEEN_CLASSES},
 }
 
+# ---------------------------------------------------------------------------
+# v0.3 九族高价值口径（hv9，按《数据生成要求》/family_specs.json）
+# 9 个高价值族 + 5 个普通类；与上面的 civil 口径（MenSAD 民用集 2 族高价值）并存。
+# ---------------------------------------------------------------------------
+HV9_HV_CLASSES: tuple[str, ...] = (
+    "link16", "havequick", "link22", "link11", "link4a",
+    "starlink", "spy6", "spy1d", "entel_fm",
+)
+HV9_ORDINARY_CLASSES: tuple[str, ...] = (
+    "ordinary_fm", "ordinary_digital", "ordinary_noise", "ordinary_tone", "ordinary_ofdm",
+)
+HV9_ALL_CLASSES: tuple[str, ...] = HV9_HV_CLASSES + HV9_ORDINARY_CLASSES
+
+# 中文名（与《数据生成要求》的族名一致）
+HV9_FAMILY_ZH: dict[str, str] = {
+    "link16": "Link 16 战术数据链",
+    "havequick": "HaveQuick 跳频电台",
+    "link22": "Link 22 战术数据链",
+    "link11": "Link 11 战术数据链",
+    "link4a": "Link 4A 战术数据链",
+    "starlink": "Starlink 卫星下行",
+    "spy6": "SPY-6 舰载雷达",
+    "spy1d": "SPY-1D 舰载雷达",
+    "entel_fm": "Entel DX544 25 kHz FM",
+    "ordinary_fm": "普通 FM 广播/对讲",
+    "ordinary_digital": "普通窄带数字通信",
+    "ordinary_noise": "纯噪声",
+    "ordinary_tone": "单音/载波",
+    "ordinary_ofdm": "普通宽带 OFDM（WiFi 类）",
+}
+
+# 数据标签口径：high_value / ordinary / noise
+HV9_FAMILY_LABEL: dict[str, str] = {
+    **{c: "high_value" for c in HV9_HV_CLASSES},
+    **{c: ("noise" if c == "ordinary_noise" else "ordinary") for c in HV9_ORDINARY_CLASSES},
+}
+
+
+def hv9_is_high_value(family: str | None) -> bool:
+    return family in HV9_HV_CLASSES
+
+
+def hv9_label_of(family: str) -> str:
+    return HV9_FAMILY_LABEL[family]
+
+
 DEFAULT_SNRS: tuple[float, ...] = (0.0, -5.0, -10.0, -15.0)
 
 # 默认采样数量

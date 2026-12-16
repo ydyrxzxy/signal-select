@@ -112,6 +112,15 @@ def _width_from_peak(f: np.ndarray, p: np.ndarray, i0: int, i1: int, frac: float
 
 def spectrum_features(x: np.ndarray, fs: float) -> dict:
     f, p = welch_psd(x, fs)
+    return spectrum_features_from_psd(f, p, x, fs)
+
+
+def spectrum_features_from_psd(f: np.ndarray, p: np.ndarray, x: np.ndarray,
+                               fs: float | None = None) -> dict:
+    """由已算好的 Welch PSD 计算谱宏特征（供 hv9 复用同一份 PSD，避免重复 FFT）。"""
+    if fs is None:
+        df = float(abs(f[1] - f[0])) if len(f) > 1 else 1.0
+        fs = float((f[-1] - f[0]) + df) if len(f) > 1 else 1.0
     total = float(p.sum())
     i0, i1, floor = _main_band(p)
     band = p[i0:i1 + 1]

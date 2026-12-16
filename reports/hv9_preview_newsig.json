@@ -1,0 +1,3394 @@
+{
+ "dataset": "D:\\MenSAD\\_work\\ds_preview",
+ "records": [
+  {
+   "file": "link16/high_value/0000.mat",
+   "truth_family": "link16",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "fs_hz": 10000000.0,
+   "fc_hz": 979565105.6668333,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9711,
+   "reason": "ordinary_gsm",
+   "pred_class": "gsm",
+   "prediction_set": [
+    "qpsk_wide",
+    "noise"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0004,
+    "fm_voice": 0.0002,
+    "gsm": 0.9711,
+    "noise": 0.0,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0,
+    "tone": 0.0001,
+    "wifi": 0.0281
+   },
+   "evidence": {
+    "b95_khz": 8994.8,
+    "snr_est_db": 3.8,
+    "comb_sig1": 17.4,
+    "comb_kflat": 0.942
+   },
+   "elapsed_s": 0.41
+  },
+  {
+   "file": "link16/high_value/0001.mat",
+   "truth_family": "link16",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "fs_hz": 10000000.0,
+   "fc_hz": 1105940963.2771883,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9711,
+   "reason": "ordinary_gsm",
+   "pred_class": "gsm",
+   "prediction_set": [
+    "qpsk_wide",
+    "noise"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0004,
+    "fm_voice": 0.0002,
+    "gsm": 0.9711,
+    "noise": 0.0,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0,
+    "tone": 0.0001,
+    "wifi": 0.0281
+   },
+   "evidence": {
+    "b95_khz": 9010.0,
+    "snr_est_db": 3.78,
+    "comb_sig1": 14.33,
+    "comb_kflat": 0.95
+   },
+   "elapsed_s": 0.4
+  },
+  {
+   "file": "link16/high_value/0002.mat",
+   "truth_family": "link16",
+   "truth_label": "high_value",
+   "snr_db": -5.0,
+   "fs_hz": 10000000.0,
+   "fc_hz": 1122946510.6167247,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.995,
+   "reason": "ordinary_wifi",
+   "pred_class": "wifi",
+   "prediction_set": [
+    "wifi",
+    "qpsk_wide",
+    "noise"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0004,
+    "fm_voice": 0.0021,
+    "gsm": 0.0016,
+    "noise": 0.0002,
+    "qpsk_wide": 0.0003,
+    "starlink": 0.0,
+    "tone": 0.0003,
+    "wifi": 0.995
+   },
+   "evidence": {
+    "b95_khz": 9341.4,
+    "snr_est_db": 2.05,
+    "comb_sig1": 6.28,
+    "comb_kflat": 0.96
+   },
+   "elapsed_s": 0.4
+  },
+  {
+   "file": "link16/high_value/0003.mat",
+   "truth_family": "link16",
+   "truth_label": "high_value",
+   "snr_db": -5.0,
+   "fs_hz": 10000000.0,
+   "fc_hz": 1207358006.4806426,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9961,
+   "reason": "ordinary_wifi",
+   "pred_class": "wifi",
+   "prediction_set": [
+    "wifi",
+    "qpsk_wide",
+    "noise"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0004,
+    "fm_voice": 0.0007,
+    "gsm": 0.0018,
+    "noise": 0.0002,
+    "qpsk_wide": 0.0003,
+    "starlink": 0.0001,
+    "tone": 0.0004,
+    "wifi": 0.9961
+   },
+   "evidence": {
+    "b95_khz": 9344.8,
+    "snr_est_db": 2.0,
+    "comb_sig1": 14.71,
+    "comb_kflat": 0.963
+   },
+   "elapsed_s": 0.41
+  },
+  {
+   "file": "link16/high_value/0004.mat",
+   "truth_family": "link16",
+   "truth_label": "high_value",
+   "snr_db": -10.0,
+   "fs_hz": 10000000.0,
+   "fc_hz": 1179862582.67359,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.8084,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0001,
+    "fm_voice": 0.0001,
+    "gsm": 0.0001,
+    "noise": 0.8084,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0,
+    "tone": 0.0,
+    "wifi": 0.1912
+   },
+   "evidence": {
+    "b95_khz": 9453.4,
+    "snr_est_db": 1.26,
+    "comb_sig1": 4.9,
+    "comb_kflat": 0.927
+   },
+   "elapsed_s": 0.38
+  },
+  {
+   "file": "link16/high_value/0005.mat",
+   "truth_family": "link16",
+   "truth_label": "high_value",
+   "snr_db": -10.0,
+   "fs_hz": 10000000.0,
+   "fc_hz": 1118087713.148593,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.8084,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0001,
+    "fm_voice": 0.0001,
+    "gsm": 0.0001,
+    "noise": 0.8084,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0,
+    "tone": 0.0001,
+    "wifi": 0.1912
+   },
+   "evidence": {
+    "b95_khz": 9442.4,
+    "snr_est_db": 1.28,
+    "comb_sig1": 3.07,
+    "comb_kflat": 0.955
+   },
+   "elapsed_s": 0.36
+  },
+  {
+   "file": "link16/high_value/0006.mat",
+   "truth_family": "link16",
+   "truth_label": "high_value",
+   "snr_db": -15.0,
+   "fs_hz": 10000000.0,
+   "fc_hz": 1108974604.989124,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.8348,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0001,
+    "noise": 0.8348,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0,
+    "tone": 0.0,
+    "wifi": 0.1649
+   },
+   "evidence": {
+    "b95_khz": 9478.8,
+    "snr_est_db": 0.99,
+    "comb_sig1": 13.47,
+    "comb_kflat": 0.804
+   },
+   "elapsed_s": 0.44
+  },
+  {
+   "file": "link16/high_value/0007.mat",
+   "truth_family": "link16",
+   "truth_label": "high_value",
+   "snr_db": -15.0,
+   "fs_hz": 10000000.0,
+   "fc_hz": 1068693109.6794134,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.8348,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0001,
+    "noise": 0.8348,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0,
+    "tone": 0.0,
+    "wifi": 0.1649
+   },
+   "evidence": {
+    "b95_khz": 9479.7,
+    "snr_est_db": 1.01,
+    "comb_sig1": 6.47,
+    "comb_kflat": 0.788
+   },
+   "elapsed_s": 0.41
+  },
+  {
+   "file": "havequick/high_value/0008.mat",
+   "truth_family": "havequick",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "fs_hz": 2000000.0,
+   "fc_hz": 311125500.72733027,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.535,
+   "reason": "ordinary_tone",
+   "pred_class": "tone",
+   "prediction_set": [
+    "tone",
+    "qpsk_wide",
+    "noise"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0007,
+    "gsm": 0.4642,
+    "noise": 0.0,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0,
+    "tone": 0.535,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 5.1,
+    "snr_est_db": 13.63,
+    "comb_sig1": 4.08,
+    "comb_kflat": 0.975
+   },
+   "elapsed_s": 0.31
+  },
+  {
+   "file": "havequick/high_value/0009.mat",
+   "truth_family": "havequick",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "fs_hz": 2000000.0,
+   "fc_hz": 292833717.71175414,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.997,
+   "reason": "ordinary_gsm",
+   "pred_class": "gsm",
+   "prediction_set": [
+    "gsm",
+    "qpsk_wide",
+    "noise"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0004,
+    "fm_voice": 0.0005,
+    "gsm": 0.997,
+    "noise": 0.0,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0,
+    "tone": 0.0002,
+    "wifi": 0.0019
+   },
+   "evidence": {
+    "b95_khz": 1804.4,
+    "snr_est_db": 4.02,
+    "comb_sig1": 0.93,
+    "comb_kflat": 0.979
+   },
+   "elapsed_s": 0.33
+  },
+  {
+   "file": "havequick/high_value/0010.mat",
+   "truth_family": "havequick",
+   "truth_label": "high_value",
+   "snr_db": -5.0,
+   "fs_hz": 2000000.0,
+   "fc_hz": 359889453.9099796,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9973,
+   "reason": "ordinary_gsm",
+   "pred_class": "gsm",
+   "prediction_set": [
+    "gsm",
+    "qpsk_wide",
+    "noise"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0003,
+    "fm_voice": 0.0002,
+    "gsm": 0.9973,
+    "noise": 0.0,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0,
+    "tone": 0.0001,
+    "wifi": 0.002
+   },
+   "evidence": {
+    "b95_khz": 1869.4,
+    "snr_est_db": 2.22,
+    "comb_sig1": 3.06,
+    "comb_kflat": 0.912
+   },
+   "elapsed_s": 0.36
+  },
+  {
+   "file": "havequick/high_value/0011.mat",
+   "truth_family": "havequick",
+   "truth_label": "high_value",
+   "snr_db": -5.0,
+   "fs_hz": 2000000.0,
+   "fc_hz": 332872736.30799353,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9971,
+   "reason": "ordinary_gsm",
+   "pred_class": "gsm",
+   "prediction_set": [
+    "gsm",
+    "qpsk_wide",
+    "noise"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0004,
+    "fm_voice": 0.0003,
+    "gsm": 0.9971,
+    "noise": 0.0,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0,
+    "tone": 0.0001,
+    "wifi": 0.002
+   },
+   "evidence": {
+    "b95_khz": 1863.3,
+    "snr_est_db": 2.22,
+    "comb_sig1": 2.07,
+    "comb_kflat": 0.949
+   },
+   "elapsed_s": 0.36
+  },
+  {
+   "file": "havequick/high_value/0012.mat",
+   "truth_family": "havequick",
+   "truth_label": "high_value",
+   "snr_db": -10.0,
+   "fs_hz": 2000000.0,
+   "fc_hz": 280105034.9093926,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.996,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0001,
+    "fm_voice": 0.0001,
+    "gsm": 0.0001,
+    "noise": 0.996,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0,
+    "tone": 0.0001,
+    "wifi": 0.0036
+   },
+   "evidence": {
+    "b95_khz": 1891.6,
+    "snr_est_db": 1.43,
+    "comb_sig1": 5.55,
+    "comb_kflat": 0.799
+   },
+   "elapsed_s": 0.27
+  },
+  {
+   "file": "havequick/high_value/0013.mat",
+   "truth_family": "havequick",
+   "truth_label": "high_value",
+   "snr_db": -10.0,
+   "fs_hz": 2000000.0,
+   "fc_hz": 394809816.35148317,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.996,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0001,
+    "fm_voice": 0.0001,
+    "gsm": 0.0001,
+    "noise": 0.996,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0,
+    "tone": 0.0001,
+    "wifi": 0.0036
+   },
+   "evidence": {
+    "b95_khz": 1889.4,
+    "snr_est_db": 1.42,
+    "comb_sig1": 2.3,
+    "comb_kflat": 0.847
+   },
+   "elapsed_s": 0.23
+  },
+  {
+   "file": "havequick/high_value/0014.mat",
+   "truth_family": "havequick",
+   "truth_label": "high_value",
+   "snr_db": -15.0,
+   "fs_hz": 2000000.0,
+   "fc_hz": 397391981.26968795,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9961,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0001,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.9961,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0,
+    "tone": 0.0001,
+    "wifi": 0.0036
+   },
+   "evidence": {
+    "b95_khz": 1890.9,
+    "snr_est_db": 1.15,
+    "comb_sig1": 3.42,
+    "comb_kflat": 0.408
+   },
+   "elapsed_s": 0.27
+  },
+  {
+   "file": "havequick/high_value/0015.mat",
+   "truth_family": "havequick",
+   "truth_label": "high_value",
+   "snr_db": -15.0,
+   "fs_hz": 2000000.0,
+   "fc_hz": 313050454.0781455,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9961,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0001,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.9961,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0,
+    "tone": 0.0001,
+    "wifi": 0.0036
+   },
+   "evidence": {
+    "b95_khz": 1893.3,
+    "snr_est_db": 1.21,
+    "comb_sig1": 1.82,
+    "comb_kflat": 0.529
+   },
+   "elapsed_s": 0.26
+  },
+  {
+   "file": "link22/high_value/0016.mat",
+   "truth_family": "link22",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "fs_hz": 200000.0,
+   "fc_hz": 34977500.653248265,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9852,
+   "reason": "ordinary_fm_voice",
+   "pred_class": "fm_voice",
+   "prediction_set": [
+    "fm_voice",
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0019,
+    "fm_broadcast": 0.0016,
+    "fm_voice": 0.9852,
+    "gsm": 0.0008,
+    "noise": 0.0006,
+    "qpsk_wide": 0.0005,
+    "starlink": 0.0,
+    "tone": 0.0086,
+    "wifi": 0.0008
+   },
+   "evidence": {
+    "b95_khz": 7.2,
+    "snr_est_db": 10.32,
+    "comb_sig1": 4.86,
+    "comb_kflat": 0.049
+   },
+   "elapsed_s": 0.25
+  },
+  {
+   "file": "link22/high_value/0017.mat",
+   "truth_family": "link22",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "fs_hz": 200000.0,
+   "fc_hz": 57803074.13981677,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9665,
+   "reason": "ordinary_fm_voice",
+   "pred_class": "fm_voice",
+   "prediction_set": [
+    "fm_voice",
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0141,
+    "fm_broadcast": 0.0027,
+    "fm_voice": 0.9665,
+    "gsm": 0.0013,
+    "noise": 0.0011,
+    "qpsk_wide": 0.0009,
+    "starlink": 0.0001,
+    "tone": 0.0119,
+    "wifi": 0.0013
+   },
+   "evidence": {
+    "b95_khz": 9.0,
+    "snr_est_db": 10.21,
+    "comb_sig1": 4.38,
+    "comb_kflat": 0.294
+   },
+   "elapsed_s": 0.24
+  },
+  {
+   "file": "link22/high_value/0018.mat",
+   "truth_family": "link22",
+   "truth_label": "high_value",
+   "snr_db": -5.0,
+   "fs_hz": 200000.0,
+   "fc_hz": 43158934.22068531,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.8992,
+   "reason": "ordinary_fm_broadcast",
+   "pred_class": "fm_broadcast",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0004,
+    "fm_broadcast": 0.8992,
+    "fm_voice": 0.0591,
+    "gsm": 0.0038,
+    "noise": 0.0032,
+    "qpsk_wide": 0.0028,
+    "starlink": 0.0003,
+    "tone": 0.0147,
+    "wifi": 0.0164
+   },
+   "evidence": {
+    "b95_khz": 186.1,
+    "snr_est_db": 2.49,
+    "comb_sig1": 11.92,
+    "comb_kflat": 0.102
+   },
+   "elapsed_s": 0.24
+  },
+  {
+   "file": "link22/high_value/0019.mat",
+   "truth_family": "link22",
+   "truth_label": "high_value",
+   "snr_db": -5.0,
+   "fs_hz": 200000.0,
+   "fc_hz": 291066581.1595673,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9305,
+   "reason": "ordinary_fm_broadcast",
+   "pred_class": "fm_broadcast",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0003,
+    "fm_broadcast": 0.9305,
+    "fm_voice": 0.0299,
+    "gsm": 0.0034,
+    "noise": 0.0028,
+    "qpsk_wide": 0.0024,
+    "starlink": 0.0003,
+    "tone": 0.0168,
+    "wifi": 0.0137
+   },
+   "evidence": {
+    "b95_khz": 186.5,
+    "snr_est_db": 2.46,
+    "comb_sig1": 3.87,
+    "comb_kflat": 0.488
+   },
+   "elapsed_s": 0.25
+  },
+  {
+   "file": "link22/high_value/0020.mat",
+   "truth_family": "link22",
+   "truth_label": "high_value",
+   "snr_db": -10.0,
+   "fs_hz": 200000.0,
+   "fc_hz": 30945567.552556787,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9991,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0005,
+    "fm_voice": 0.0002,
+    "gsm": 0.0,
+    "noise": 0.9991,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0,
+    "tone": 0.0001,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 188.7,
+    "snr_est_db": 1.61,
+    "comb_sig1": 4.07,
+    "comb_kflat": 0.394
+   },
+   "elapsed_s": 0.25
+  },
+  {
+   "file": "link22/high_value/0021.mat",
+   "truth_family": "link22",
+   "truth_label": "high_value",
+   "snr_db": -10.0,
+   "fs_hz": 200000.0,
+   "fc_hz": 398363169.39009327,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9991,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0005,
+    "fm_voice": 0.0002,
+    "gsm": 0.0,
+    "noise": 0.9991,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0,
+    "tone": 0.0001,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 188.5,
+    "snr_est_db": 1.61,
+    "comb_sig1": 3.53,
+    "comb_kflat": 0.377
+   },
+   "elapsed_s": 0.25
+  },
+  {
+   "file": "link22/high_value/0022.mat",
+   "truth_family": "link22",
+   "truth_label": "high_value",
+   "snr_db": -15.0,
+   "fs_hz": 200000.0,
+   "fc_hz": 32482463.641173486,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9993,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0004,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.9993,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0,
+    "tone": 0.0001,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 189.5,
+    "snr_est_db": 1.36,
+    "comb_sig1": 4.17,
+    "comb_kflat": 0.042
+   },
+   "elapsed_s": 0.25
+  },
+  {
+   "file": "link22/high_value/0023.mat",
+   "truth_family": "link22",
+   "truth_label": "high_value",
+   "snr_db": -15.0,
+   "fs_hz": 200000.0,
+   "fc_hz": 41038789.34837055,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9994,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0004,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.9994,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0,
+    "tone": 0.0001,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 188.9,
+    "snr_est_db": 1.29,
+    "comb_sig1": 4.01,
+    "comb_kflat": 0.082
+   },
+   "elapsed_s": 0.25
+  },
+  {
+   "file": "link11/high_value/0024.mat",
+   "truth_family": "link11",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "fs_hz": 200000.0,
+   "fc_hz": 238843468.73701712,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9953,
+   "reason": "ordinary_tone",
+   "pred_class": "tone",
+   "prediction_set": [
+    "tone",
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0006,
+    "fm_broadcast": 0.0004,
+    "fm_voice": 0.0031,
+    "gsm": 0.0002,
+    "noise": 0.0001,
+    "qpsk_wide": 0.0001,
+    "starlink": 0.0,
+    "tone": 0.9953,
+    "wifi": 0.0002
+   },
+   "evidence": {
+    "b95_khz": 1.0,
+    "snr_est_db": 16.04,
+    "comb_sig1": 1.95,
+    "comb_kflat": 0.532
+   },
+   "elapsed_s": 0.21
+  },
+  {
+   "file": "link11/high_value/0025.mat",
+   "truth_family": "link11",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "fs_hz": 200000.0,
+   "fc_hz": 11681127.44627196,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9991,
+   "reason": "ordinary_tone",
+   "pred_class": "tone",
+   "prediction_set": [
+    "tone",
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0001,
+    "fm_voice": 0.0008,
+    "gsm": 0.0,
+    "noise": 0.0,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0,
+    "tone": 0.9991,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 0.8,
+    "snr_est_db": 16.45,
+    "comb_sig1": 1.6,
+    "comb_kflat": 0.48
+   },
+   "elapsed_s": 0.26
+  },
+  {
+   "file": "link11/high_value/0026.mat",
+   "truth_family": "link11",
+   "truth_label": "high_value",
+   "snr_db": -5.0,
+   "fs_hz": 200000.0,
+   "fc_hz": 395345341.9436966,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.42,
+   "reason": "unknown_signal",
+   "pred_class": "fm_broadcast",
+   "prediction_set": [
+    "fm_voice",
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0021,
+    "fm_broadcast": 0.42,
+    "fm_voice": 0.1129,
+    "gsm": 0.0195,
+    "noise": 0.0165,
+    "qpsk_wide": 0.014,
+    "starlink": 0.0015,
+    "tone": 0.3338,
+    "wifi": 0.0796
+   },
+   "evidence": {
+    "b95_khz": 186.7,
+    "snr_est_db": 2.56,
+    "comb_sig1": 2.07,
+    "comb_kflat": 0.529
+   },
+   "elapsed_s": 0.26
+  },
+  {
+   "file": "link11/high_value/0027.mat",
+   "truth_family": "link11",
+   "truth_label": "high_value",
+   "snr_db": -5.0,
+   "fs_hz": 200000.0,
+   "fc_hz": 358825487.6650456,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.4848,
+   "reason": "unknown_signal",
+   "pred_class": "fm_broadcast",
+   "prediction_set": [
+    "fm_voice",
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.003,
+    "fm_broadcast": 0.4848,
+    "fm_voice": 0.1381,
+    "gsm": 0.0226,
+    "noise": 0.0191,
+    "qpsk_wide": 0.0162,
+    "starlink": 0.0017,
+    "tone": 0.2081,
+    "wifi": 0.1066
+   },
+   "evidence": {
+    "b95_khz": 186.1,
+    "snr_est_db": 2.49,
+    "comb_sig1": 1.81,
+    "comb_kflat": 0.0
+   },
+   "elapsed_s": 0.26
+  },
+  {
+   "file": "link11/high_value/0028.mat",
+   "truth_family": "link11",
+   "truth_label": "high_value",
+   "snr_db": -10.0,
+   "fs_hz": 200000.0,
+   "fc_hz": 367610003.87361443,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9991,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0005,
+    "fm_voice": 0.0002,
+    "gsm": 0.0,
+    "noise": 0.9991,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0,
+    "tone": 0.0001,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 188.5,
+    "snr_est_db": 1.66,
+    "comb_sig1": 2.28,
+    "comb_kflat": 0.385
+   },
+   "elapsed_s": 0.26
+  },
+  {
+   "file": "link11/high_value/0029.mat",
+   "truth_family": "link11",
+   "truth_label": "high_value",
+   "snr_db": -10.0,
+   "fs_hz": 200000.0,
+   "fc_hz": 26800571.852369238,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.999,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0005,
+    "fm_voice": 0.0002,
+    "gsm": 0.0,
+    "noise": 0.999,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0,
+    "tone": 0.0002,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 189.6,
+    "snr_est_db": 1.69,
+    "comb_sig1": 2.03,
+    "comb_kflat": 0.426
+   },
+   "elapsed_s": 0.26
+  },
+  {
+   "file": "link11/high_value/0030.mat",
+   "truth_family": "link11",
+   "truth_label": "high_value",
+   "snr_db": -15.0,
+   "fs_hz": 200000.0,
+   "fc_hz": 350370072.7698293,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9992,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0005,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.9992,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0,
+    "tone": 0.0002,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 189.1,
+    "snr_est_db": 1.4,
+    "comb_sig1": 1.48,
+    "comb_kflat": 0.282
+   },
+   "elapsed_s": 0.28
+  },
+  {
+   "file": "link11/high_value/0031.mat",
+   "truth_family": "link11",
+   "truth_label": "high_value",
+   "snr_db": -15.0,
+   "fs_hz": 200000.0,
+   "fc_hz": 28274128.032139685,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9992,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0005,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.9992,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0,
+    "tone": 0.0001,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 189.6,
+    "snr_est_db": 1.49,
+    "comb_sig1": 2.58,
+    "comb_kflat": 0.0
+   },
+   "elapsed_s": 0.27
+  },
+  {
+   "file": "link4a/high_value/0032.mat",
+   "truth_family": "link4a",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "fs_hz": 200000.0,
+   "fc_hz": 386779214.16867936,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9789,
+   "reason": "ordinary_fm_voice",
+   "pred_class": "fm_voice",
+   "prediction_set": [
+    "fm_voice",
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0044,
+    "fm_broadcast": 0.0024,
+    "fm_voice": 0.9789,
+    "gsm": 0.0011,
+    "noise": 0.0009,
+    "qpsk_wide": 0.0008,
+    "starlink": 0.0001,
+    "tone": 0.0103,
+    "wifi": 0.0011
+   },
+   "evidence": {
+    "b95_khz": 3.1,
+    "snr_est_db": 11.61,
+    "comb_sig1": 3.61,
+    "comb_kflat": 0.545
+   },
+   "elapsed_s": 0.29
+  },
+  {
+   "file": "link4a/high_value/0033.mat",
+   "truth_family": "link4a",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "fs_hz": 200000.0,
+   "fc_hz": 262482972.65909222,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.994,
+   "reason": "ordinary_fm_voice",
+   "pred_class": "fm_voice",
+   "prediction_set": [
+    "fm_voice",
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0015,
+    "fm_broadcast": 0.0006,
+    "fm_voice": 0.994,
+    "gsm": 0.0004,
+    "noise": 0.0003,
+    "qpsk_wide": 0.0003,
+    "starlink": 0.0,
+    "tone": 0.0024,
+    "wifi": 0.0004
+   },
+   "evidence": {
+    "b95_khz": 6.6,
+    "snr_est_db": 11.47,
+    "comb_sig1": 6.41,
+    "comb_kflat": 0.219
+   },
+   "elapsed_s": 1.42
+  },
+  {
+   "file": "link4a/high_value/0034.mat",
+   "truth_family": "link4a",
+   "truth_label": "high_value",
+   "snr_db": -5.0,
+   "fs_hz": 200000.0,
+   "fc_hz": 314862215.3055173,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9017,
+   "reason": "ordinary_fm_broadcast",
+   "pred_class": "fm_broadcast",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0004,
+    "fm_broadcast": 0.9017,
+    "fm_voice": 0.0507,
+    "gsm": 0.0039,
+    "noise": 0.0033,
+    "qpsk_wide": 0.0028,
+    "starlink": 0.0003,
+    "tone": 0.0206,
+    "wifi": 0.0164
+   },
+   "evidence": {
+    "b95_khz": 186.1,
+    "snr_est_db": 2.5,
+    "comb_sig1": 9.75,
+    "comb_kflat": 0.187
+   },
+   "elapsed_s": 1.43
+  },
+  {
+   "file": "link4a/high_value/0035.mat",
+   "truth_family": "link4a",
+   "truth_label": "high_value",
+   "snr_db": -5.0,
+   "fs_hz": 200000.0,
+   "fc_hz": 382781185.2548163,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9056,
+   "reason": "ordinary_fm_broadcast",
+   "pred_class": "fm_broadcast",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0005,
+    "fm_broadcast": 0.9056,
+    "fm_voice": 0.0576,
+    "gsm": 0.0039,
+    "noise": 0.0033,
+    "qpsk_wide": 0.0028,
+    "starlink": 0.0003,
+    "tone": 0.0136,
+    "wifi": 0.0124
+   },
+   "evidence": {
+    "b95_khz": 185.5,
+    "snr_est_db": 2.4,
+    "comb_sig1": 10.2,
+    "comb_kflat": 0.233
+   },
+   "elapsed_s": 1.43
+  },
+  {
+   "file": "link4a/high_value/0036.mat",
+   "truth_family": "link4a",
+   "truth_label": "high_value",
+   "snr_db": -10.0,
+   "fs_hz": 200000.0,
+   "fc_hz": 319317041.28968316,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.6578,
+   "reason": "ordinary_fm_broadcast",
+   "pred_class": "fm_broadcast",
+   "prediction_set": [
+    "fm_voice",
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0037,
+    "fm_broadcast": 0.6578,
+    "fm_voice": 0.1299,
+    "gsm": 0.0211,
+    "noise": 0.0178,
+    "qpsk_wide": 0.0151,
+    "starlink": 0.0023,
+    "tone": 0.0806,
+    "wifi": 0.0716
+   },
+   "evidence": {
+    "b95_khz": 187.3,
+    "snr_est_db": 1.66,
+    "comb_sig1": 4.79,
+    "comb_kflat": 0.514
+   },
+   "elapsed_s": 1.79
+  },
+  {
+   "file": "link4a/high_value/0037.mat",
+   "truth_family": "link4a",
+   "truth_label": "high_value",
+   "snr_db": -10.0,
+   "fs_hz": 200000.0,
+   "fc_hz": 385251402.2891929,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9992,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0005,
+    "fm_voice": 0.0002,
+    "gsm": 0.0,
+    "noise": 0.9992,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0,
+    "tone": 0.0001,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 187.7,
+    "snr_est_db": 1.56,
+    "comb_sig1": 5.37,
+    "comb_kflat": 0.387
+   },
+   "elapsed_s": 2.25
+  },
+  {
+   "file": "link4a/high_value/0038.mat",
+   "truth_family": "link4a",
+   "truth_label": "high_value",
+   "snr_db": -15.0,
+   "fs_hz": 200000.0,
+   "fc_hz": 337351915.3922695,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9994,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0004,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.9994,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0,
+    "tone": 0.0001,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 188.9,
+    "snr_est_db": 1.39,
+    "comb_sig1": 3.04,
+    "comb_kflat": 0.146
+   },
+   "elapsed_s": 2.25
+  },
+  {
+   "file": "link4a/high_value/0039.mat",
+   "truth_family": "link4a",
+   "truth_label": "high_value",
+   "snr_db": -15.0,
+   "fs_hz": 200000.0,
+   "fc_hz": 226266021.90247944,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9994,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0004,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.9994,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0,
+    "tone": 0.0001,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 189.3,
+    "snr_est_db": 1.36,
+    "comb_sig1": 3.68,
+    "comb_kflat": 0.23
+   },
+   "elapsed_s": 2.25
+  },
+  {
+   "file": "starlink/high_value/0040.mat",
+   "truth_family": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "fs_hz": 100000000.0,
+   "fc_hz": 20010519359.729614,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9314,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0003,
+    "noise": 0.9314,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0663,
+    "tone": 0.0002,
+    "wifi": 0.0016
+   },
+   "evidence": {
+    "b95_khz": 94986.0,
+    "snr_est_db": 0.53,
+    "comb_sig1": 288.34,
+    "comb_kflat": 0.004
+   },
+   "elapsed_s": 2.59
+  },
+  {
+   "file": "starlink/high_value/0041.mat",
+   "truth_family": "starlink",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "fs_hz": 100000000.0,
+   "fc_hz": 11640455224.298208,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9628,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0003,
+    "noise": 0.9628,
+    "qpsk_wide": 0.0,
+    "starlink": 0.035,
+    "tone": 0.0001,
+    "wifi": 0.0017
+   },
+   "evidence": {
+    "b95_khz": 95007.3,
+    "snr_est_db": 0.26,
+    "comb_sig1": 94.55,
+    "comb_kflat": 0.013
+   },
+   "elapsed_s": 2.6
+  },
+  {
+   "file": "starlink/high_value/0042.mat",
+   "truth_family": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -5.0,
+   "fs_hz": 100000000.0,
+   "fc_hz": 18373462551.96538,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9505,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0002,
+    "gsm": 0.0003,
+    "noise": 0.9505,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0473,
+    "tone": 0.0001,
+    "wifi": 0.0016
+   },
+   "evidence": {
+    "b95_khz": 95025.6,
+    "snr_est_db": 0.3,
+    "comb_sig1": 142.36,
+    "comb_kflat": 0.006
+   },
+   "elapsed_s": 2.63
+  },
+  {
+   "file": "starlink/high_value/0043.mat",
+   "truth_family": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -5.0,
+   "fs_hz": 100000000.0,
+   "fc_hz": 18410322190.773056,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9628,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0002,
+    "noise": 0.9628,
+    "qpsk_wide": 0.0,
+    "starlink": 0.035,
+    "tone": 0.0001,
+    "wifi": 0.0017
+   },
+   "evidence": {
+    "b95_khz": 94989.0,
+    "snr_est_db": 0.25,
+    "comb_sig1": 77.31,
+    "comb_kflat": 0.015
+   },
+   "elapsed_s": 3.26
+  },
+  {
+   "file": "starlink/high_value/0044.mat",
+   "truth_family": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -10.0,
+   "fs_hz": 100000000.0,
+   "fc_hz": 11242810526.913393,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9728,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0003,
+    "noise": 0.9728,
+    "qpsk_wide": 0.0005,
+    "starlink": 0.0246,
+    "tone": 0.0,
+    "wifi": 0.0017
+   },
+   "evidence": {
+    "b95_khz": 95004.3,
+    "snr_est_db": 0.23,
+    "comb_sig1": 24.24,
+    "comb_kflat": 0.052
+   },
+   "elapsed_s": 3.25
+  },
+  {
+   "file": "starlink/high_value/0045.mat",
+   "truth_family": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -10.0,
+   "fs_hz": 100000000.0,
+   "fc_hz": 17833843376.158524,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9728,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0003,
+    "noise": 0.9728,
+    "qpsk_wide": 0.0005,
+    "starlink": 0.0246,
+    "tone": 0.0,
+    "wifi": 0.0017
+   },
+   "evidence": {
+    "b95_khz": 94998.2,
+    "snr_est_db": 0.23,
+    "comb_sig1": 26.82,
+    "comb_kflat": 0.031
+   },
+   "elapsed_s": 2.51
+  },
+  {
+   "file": "starlink/high_value/0046.mat",
+   "truth_family": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -15.0,
+   "fs_hz": 100000000.0,
+   "fc_hz": 19421192380.214275,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9933,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.9933,
+    "qpsk_wide": 0.0005,
+    "starlink": 0.0044,
+    "tone": 0.0001,
+    "wifi": 0.0016
+   },
+   "evidence": {
+    "b95_khz": 94982.9,
+    "snr_est_db": 0.23,
+    "comb_sig1": 5.47,
+    "comb_kflat": 0.6
+   },
+   "elapsed_s": 2.5
+  },
+  {
+   "file": "starlink/high_value/0047.mat",
+   "truth_family": "starlink",
+   "truth_label": "high_value",
+   "snr_db": -15.0,
+   "fs_hz": 100000000.0,
+   "fc_hz": 11453395903.707697,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9947,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.9947,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0035,
+    "tone": 0.0001,
+    "wifi": 0.0016
+   },
+   "evidence": {
+    "b95_khz": 94973.8,
+    "snr_est_db": 0.23,
+    "comb_sig1": 5.3,
+    "comb_kflat": 0.613
+   },
+   "elapsed_s": 2.55
+  },
+  {
+   "file": "spy6/high_value/0048.mat",
+   "truth_family": "spy6",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "fs_hz": 100000000.0,
+   "fc_hz": 3406069782.0734754,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9857,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0002,
+    "gsm": 0.0,
+    "noise": 0.9857,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0136,
+    "tone": 0.0001,
+    "wifi": 0.0003
+   },
+   "evidence": {
+    "b95_khz": 95871.0,
+    "snr_est_db": 1.42,
+    "comb_sig1": 748.86,
+    "comb_kflat": 0.003
+   },
+   "elapsed_s": 2.54
+  },
+  {
+   "file": "spy6/high_value/0049.mat",
+   "truth_family": "spy6",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "fs_hz": 100000000.0,
+   "fc_hz": 3582643535.5943575,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9858,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0002,
+    "gsm": 0.0,
+    "noise": 0.9858,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0135,
+    "tone": 0.0001,
+    "wifi": 0.0003
+   },
+   "evidence": {
+    "b95_khz": 95996.1,
+    "snr_est_db": 2.8,
+    "comb_sig1": 936.71,
+    "comb_kflat": 0.003
+   },
+   "elapsed_s": 2.08
+  },
+  {
+   "file": "spy6/high_value/0050.mat",
+   "truth_family": "spy6",
+   "truth_label": "high_value",
+   "snr_db": -5.0,
+   "fs_hz": 100000000.0,
+   "fc_hz": 3603224457.9259706,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9836,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0002,
+    "gsm": 0.0,
+    "noise": 0.9836,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0158,
+    "tone": 0.0001,
+    "wifi": 0.0003
+   },
+   "evidence": {
+    "b95_khz": 95733.6,
+    "snr_est_db": 0.9,
+    "comb_sig1": 341.59,
+    "comb_kflat": 0.009
+   },
+   "elapsed_s": 2.18
+  },
+  {
+   "file": "spy6/high_value/0051.mat",
+   "truth_family": "spy6",
+   "truth_label": "high_value",
+   "snr_db": -5.0,
+   "fs_hz": 100000000.0,
+   "fc_hz": 2451795199.8375473,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.7646,
+   "reason": "ordinary_wifi",
+   "pred_class": "wifi",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0009,
+    "fm_broadcast": 0.0487,
+    "fm_voice": 0.0709,
+    "gsm": 0.0105,
+    "noise": 0.0089,
+    "qpsk_wide": 0.0075,
+    "starlink": 0.0344,
+    "tone": 0.0535,
+    "wifi": 0.7646
+   },
+   "evidence": {
+    "b95_khz": 93463.1,
+    "snr_est_db": 1.08,
+    "comb_sig1": 5.2,
+    "comb_kflat": 0.603
+   },
+   "elapsed_s": 1.97
+  },
+  {
+   "file": "spy6/high_value/0052.mat",
+   "truth_family": "spy6",
+   "truth_label": "high_value",
+   "snr_db": -10.0,
+   "fs_hz": 100000000.0,
+   "fc_hz": 2342938950.3719254,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9824,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0002,
+    "gsm": 0.0,
+    "noise": 0.9824,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0157,
+    "tone": 0.0001,
+    "wifi": 0.0015
+   },
+   "evidence": {
+    "b95_khz": 94525.1,
+    "snr_est_db": 0.41,
+    "comb_sig1": 85.54,
+    "comb_kflat": 0.032
+   },
+   "elapsed_s": 2.02
+  },
+  {
+   "file": "spy6/high_value/0053.mat",
+   "truth_family": "spy6",
+   "truth_label": "high_value",
+   "snr_db": -10.0,
+   "fs_hz": 100000000.0,
+   "fc_hz": 2329046282.082925,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9952,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0002,
+    "gsm": 0.0,
+    "noise": 0.9952,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0025,
+    "tone": 0.0,
+    "wifi": 0.0021
+   },
+   "evidence": {
+    "b95_khz": 94512.9,
+    "snr_est_db": 0.52,
+    "comb_sig1": 177.29,
+    "comb_kflat": 0.015
+   },
+   "elapsed_s": 1.61
+  },
+  {
+   "file": "spy6/high_value/0054.mat",
+   "truth_family": "spy6",
+   "truth_label": "high_value",
+   "snr_db": -15.0,
+   "fs_hz": 100000000.0,
+   "fc_hz": 3226161832.945746,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9907,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.9907,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0075,
+    "tone": 0.0,
+    "wifi": 0.0016
+   },
+   "evidence": {
+    "b95_khz": 95047.0,
+    "snr_est_db": 0.23,
+    "comb_sig1": 56.28,
+    "comb_kflat": 0.052
+   },
+   "elapsed_s": 1.93
+  },
+  {
+   "file": "spy6/high_value/0055.mat",
+   "truth_family": "spy6",
+   "truth_label": "high_value",
+   "snr_db": -15.0,
+   "fs_hz": 100000000.0,
+   "fc_hz": 2376333466.729244,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9968,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.9968,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0014,
+    "tone": 0.0001,
+    "wifi": 0.0016
+   },
+   "evidence": {
+    "b95_khz": 94839.5,
+    "snr_est_db": 0.24,
+    "comb_sig1": 4.54,
+    "comb_kflat": 0.686
+   },
+   "elapsed_s": 1.42
+  },
+  {
+   "file": "spy1d/high_value/0056.mat",
+   "truth_family": "spy1d",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "fs_hz": 50000000.0,
+   "fc_hz": 2945659050.9203353,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.6845,
+   "reason": "ordinary_wifi",
+   "pred_class": "wifi",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0012,
+    "fm_broadcast": 0.0494,
+    "fm_voice": 0.1225,
+    "gsm": 0.0206,
+    "noise": 0.0158,
+    "qpsk_wide": 0.0134,
+    "starlink": 0.0308,
+    "tone": 0.0617,
+    "wifi": 0.6845
+   },
+   "evidence": {
+    "b95_khz": 44973.8,
+    "snr_est_db": 3.21,
+    "comb_sig1": 575.12,
+    "comb_kflat": 0.005
+   },
+   "elapsed_s": 1.32
+  },
+  {
+   "file": "spy1d/high_value/0057.mat",
+   "truth_family": "spy1d",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "fs_hz": 50000000.0,
+   "fc_hz": 3482975457.258568,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9968,
+   "reason": "ordinary_wifi",
+   "pred_class": "wifi",
+   "prediction_set": [
+    "wifi",
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0003,
+    "fm_voice": 0.001,
+    "gsm": 0.0011,
+    "noise": 0.0001,
+    "qpsk_wide": 0.0001,
+    "starlink": 0.0,
+    "tone": 0.0005,
+    "wifi": 0.9968
+   },
+   "evidence": {
+    "b95_khz": 45066.8,
+    "snr_est_db": 3.14,
+    "comb_sig1": 33.17,
+    "comb_kflat": 0.095
+   },
+   "elapsed_s": 0.96
+  },
+  {
+   "file": "spy1d/high_value/0058.mat",
+   "truth_family": "spy1d",
+   "truth_label": "high_value",
+   "snr_db": -5.0,
+   "fs_hz": 50000000.0,
+   "fc_hz": 3227453584.2392945,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.6361,
+   "reason": "ordinary_wifi",
+   "pred_class": "wifi",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0014,
+    "fm_broadcast": 0.048,
+    "fm_voice": 0.1218,
+    "gsm": 0.0232,
+    "noise": 0.0178,
+    "qpsk_wide": 0.0151,
+    "starlink": 0.1039,
+    "tone": 0.0328,
+    "wifi": 0.6361
+   },
+   "evidence": {
+    "b95_khz": 46716.3,
+    "snr_est_db": 1.45,
+    "comb_sig1": 382.93,
+    "comb_kflat": 0.005
+   },
+   "elapsed_s": 0.96
+  },
+  {
+   "file": "spy1d/high_value/0059.mat",
+   "truth_family": "spy1d",
+   "truth_label": "high_value",
+   "snr_db": -5.0,
+   "fs_hz": 50000000.0,
+   "fc_hz": 2679638577.3513274,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9955,
+   "reason": "ordinary_wifi",
+   "pred_class": "wifi",
+   "prediction_set": [
+    "wifi",
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0003,
+    "fm_voice": 0.0018,
+    "gsm": 0.0012,
+    "noise": 0.0002,
+    "qpsk_wide": 0.0001,
+    "starlink": 0.0001,
+    "tone": 0.0007,
+    "wifi": 0.9955
+   },
+   "evidence": {
+    "b95_khz": 46765.1,
+    "snr_est_db": 1.36,
+    "comb_sig1": 13.86,
+    "comb_kflat": 0.033
+   },
+   "elapsed_s": 0.92
+  },
+  {
+   "file": "spy1d/high_value/0060.mat",
+   "truth_family": "spy1d",
+   "truth_label": "high_value",
+   "snr_db": -10.0,
+   "fs_hz": 50000000.0,
+   "fc_hz": 3452739255.7647142,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9976,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0002,
+    "gsm": 0.0,
+    "noise": 0.9976,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0001,
+    "tone": 0.0,
+    "wifi": 0.0021
+   },
+   "evidence": {
+    "b95_khz": 47254.9,
+    "snr_est_db": 0.63,
+    "comb_sig1": 74.5,
+    "comb_kflat": 0.031
+   },
+   "elapsed_s": 0.63
+  },
+  {
+   "file": "spy1d/high_value/0061.mat",
+   "truth_family": "spy1d",
+   "truth_label": "high_value",
+   "snr_db": -10.0,
+   "fs_hz": 50000000.0,
+   "fc_hz": 3246809062.9033585,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9976,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.9976,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0001,
+    "tone": 0.0,
+    "wifi": 0.0021
+   },
+   "evidence": {
+    "b95_khz": 47261.0,
+    "snr_est_db": 0.62,
+    "comb_sig1": 69.86,
+    "comb_kflat": 0.035
+   },
+   "elapsed_s": 0.63
+  },
+  {
+   "file": "spy1d/high_value/0062.mat",
+   "truth_family": "spy1d",
+   "truth_label": "high_value",
+   "snr_db": -15.0,
+   "fs_hz": 50000000.0,
+   "fc_hz": 2466429794.73688,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9977,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.9977,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0001,
+    "tone": 0.0001,
+    "wifi": 0.0019
+   },
+   "evidence": {
+    "b95_khz": 47441.1,
+    "snr_est_db": 0.38,
+    "comb_sig1": 3.78,
+    "comb_kflat": 0.976
+   },
+   "elapsed_s": 0.6
+  },
+  {
+   "file": "spy1d/high_value/0063.mat",
+   "truth_family": "spy1d",
+   "truth_label": "high_value",
+   "snr_db": -15.0,
+   "fs_hz": 50000000.0,
+   "fc_hz": 3574484443.5033536,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9976,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.9976,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0001,
+    "tone": 0.0001,
+    "wifi": 0.0021
+   },
+   "evidence": {
+    "b95_khz": 47427.4,
+    "snr_est_db": 0.37,
+    "comb_sig1": 15.36,
+    "comb_kflat": 0.154
+   },
+   "elapsed_s": 0.57
+  },
+  {
+   "file": "entel_fm/high_value/0064.mat",
+   "truth_family": "entel_fm",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "fs_hz": 200000.0,
+   "fc_hz": 156537520.11763126,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.4431,
+   "reason": "unknown_signal",
+   "pred_class": "fm_broadcast",
+   "prediction_set": [
+    "fm_voice",
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0015,
+    "fm_broadcast": 0.4431,
+    "fm_voice": 0.1643,
+    "gsm": 0.0206,
+    "noise": 0.0174,
+    "qpsk_wide": 0.0148,
+    "starlink": 0.0016,
+    "tone": 0.2528,
+    "wifi": 0.0838
+   },
+   "evidence": {
+    "b95_khz": 180.1,
+    "snr_est_db": 4.26,
+    "comb_sig1": 8.67,
+    "comb_kflat": 0.027
+   },
+   "elapsed_s": 0.42
+  },
+  {
+   "file": "entel_fm/high_value/0065.mat",
+   "truth_family": "entel_fm",
+   "truth_label": "high_value",
+   "snr_db": 0.0,
+   "fs_hz": 200000.0,
+   "fc_hz": 157113735.76072937,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.3811,
+   "reason": "unknown_signal",
+   "pred_class": "fm_broadcast",
+   "prediction_set": [
+    "fm_voice",
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0017,
+    "fm_broadcast": 0.3811,
+    "fm_voice": 0.2739,
+    "gsm": 0.0177,
+    "noise": 0.015,
+    "qpsk_wide": 0.0127,
+    "starlink": 0.0014,
+    "tone": 0.2244,
+    "wifi": 0.0721
+   },
+   "evidence": {
+    "b95_khz": 177.7,
+    "snr_est_db": 4.22,
+    "comb_sig1": 3.52,
+    "comb_kflat": 0.0
+   },
+   "elapsed_s": 0.26
+  },
+  {
+   "file": "entel_fm/high_value/0066.mat",
+   "truth_family": "entel_fm",
+   "truth_label": "high_value",
+   "snr_db": -5.0,
+   "fs_hz": 200000.0,
+   "fc_hz": 139088148.79383442,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.5453,
+   "reason": "ordinary_fm_broadcast",
+   "pred_class": "fm_broadcast",
+   "prediction_set": [
+    "fm_voice",
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0019,
+    "fm_broadcast": 0.5453,
+    "fm_voice": 0.17,
+    "gsm": 0.0254,
+    "noise": 0.0215,
+    "qpsk_wide": 0.0182,
+    "starlink": 0.0024,
+    "tone": 0.129,
+    "wifi": 0.0863
+   },
+   "evidence": {
+    "b95_khz": 187.5,
+    "snr_est_db": 2.38,
+    "comb_sig1": 6.53,
+    "comb_kflat": 0.0
+   },
+   "elapsed_s": 0.26
+  },
+  {
+   "file": "entel_fm/high_value/0067.mat",
+   "truth_family": "entel_fm",
+   "truth_label": "high_value",
+   "snr_db": -5.0,
+   "fs_hz": 200000.0,
+   "fc_hz": 168207684.43605077,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.3818,
+   "reason": "unknown_signal",
+   "pred_class": "fm_broadcast",
+   "prediction_set": [
+    "fm_voice",
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0017,
+    "fm_broadcast": 0.3818,
+    "fm_voice": 0.2847,
+    "gsm": 0.0178,
+    "noise": 0.015,
+    "qpsk_wide": 0.0127,
+    "starlink": 0.0014,
+    "tone": 0.2092,
+    "wifi": 0.0758
+   },
+   "evidence": {
+    "b95_khz": 185.5,
+    "snr_est_db": 2.45,
+    "comb_sig1": 2.95,
+    "comb_kflat": 0.0
+   },
+   "elapsed_s": 0.26
+  },
+  {
+   "file": "entel_fm/high_value/0068.mat",
+   "truth_family": "entel_fm",
+   "truth_label": "high_value",
+   "snr_db": -10.0,
+   "fs_hz": 200000.0,
+   "fc_hz": 171155983.37369758,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.999,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0005,
+    "fm_voice": 0.0002,
+    "gsm": 0.0,
+    "noise": 0.999,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0,
+    "tone": 0.0002,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 189.3,
+    "snr_est_db": 1.78,
+    "comb_sig1": 5.09,
+    "comb_kflat": 0.0
+   },
+   "elapsed_s": 0.25
+  },
+  {
+   "file": "entel_fm/high_value/0069.mat",
+   "truth_family": "entel_fm",
+   "truth_label": "high_value",
+   "snr_db": -10.0,
+   "fs_hz": 200000.0,
+   "fc_hz": 159379986.78111535,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.999,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0005,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.999,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0,
+    "tone": 0.0002,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 189.6,
+    "snr_est_db": 1.77,
+    "comb_sig1": 2.85,
+    "comb_kflat": 0.0
+   },
+   "elapsed_s": 0.25
+  },
+  {
+   "file": "entel_fm/high_value/0070.mat",
+   "truth_family": "entel_fm",
+   "truth_label": "high_value",
+   "snr_db": -15.0,
+   "fs_hz": 200000.0,
+   "fc_hz": 160528476.2987443,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9994,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0004,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.9994,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0,
+    "tone": 0.0,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 189.5,
+    "snr_est_db": 1.46,
+    "comb_sig1": 3.57,
+    "comb_kflat": 0.068
+   },
+   "elapsed_s": 0.24
+  },
+  {
+   "file": "entel_fm/high_value/0071.mat",
+   "truth_family": "entel_fm",
+   "truth_label": "high_value",
+   "snr_db": -15.0,
+   "fs_hz": 200000.0,
+   "fc_hz": 154134516.9745256,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9994,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0004,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.9994,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0,
+    "tone": 0.0001,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 190.2,
+    "snr_est_db": 1.49,
+    "comb_sig1": 3.2,
+    "comb_kflat": 0.0
+   },
+   "elapsed_s": 0.24
+  },
+  {
+   "file": "ordinary_fm/ordinary/0072.mat",
+   "truth_family": "ordinary_fm",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "fs_hz": 200000.0,
+   "fc_hz": 99140789.28556335,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.5012,
+   "reason": "ordinary_fm_broadcast",
+   "pred_class": "fm_broadcast",
+   "prediction_set": [
+    "fm_voice",
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0023,
+    "fm_broadcast": 0.5012,
+    "fm_voice": 0.2114,
+    "gsm": 0.0233,
+    "noise": 0.0197,
+    "qpsk_wide": 0.0167,
+    "starlink": 0.0018,
+    "tone": 0.1288,
+    "wifi": 0.0948
+   },
+   "evidence": {
+    "b95_khz": 185.0,
+    "snr_est_db": 4.13,
+    "comb_sig1": 6.36,
+    "comb_kflat": 0.094
+   },
+   "elapsed_s": 0.24
+  },
+  {
+   "file": "ordinary_fm/ordinary/0073.mat",
+   "truth_family": "ordinary_fm",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "fs_hz": 200000.0,
+   "fc_hz": 92478078.3397142,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.528,
+   "reason": "ordinary_fm_broadcast",
+   "pred_class": "fm_broadcast",
+   "prediction_set": [
+    "fm_voice",
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0019,
+    "fm_broadcast": 0.528,
+    "fm_voice": 0.1754,
+    "gsm": 0.0246,
+    "noise": 0.0208,
+    "qpsk_wide": 0.0176,
+    "starlink": 0.0019,
+    "tone": 0.1301,
+    "wifi": 0.0999
+   },
+   "evidence": {
+    "b95_khz": 186.1,
+    "snr_est_db": 4.19,
+    "comb_sig1": 6.11,
+    "comb_kflat": 0.017
+   },
+   "elapsed_s": 0.24
+  },
+  {
+   "file": "ordinary_fm/ordinary/0074.mat",
+   "truth_family": "ordinary_fm",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "fs_hz": 200000.0,
+   "fc_hz": 92000394.5713255,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9986,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0011,
+    "fm_voice": 0.0002,
+    "gsm": 0.0,
+    "noise": 0.9986,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0,
+    "tone": 0.0,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 191.4,
+    "snr_est_db": 2.26,
+    "comb_sig1": 11.31,
+    "comb_kflat": 0.067
+   },
+   "elapsed_s": 0.24
+  },
+  {
+   "file": "ordinary_fm/ordinary/0075.mat",
+   "truth_family": "ordinary_fm",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "fs_hz": 200000.0,
+   "fc_hz": 87787127.36166911,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9996,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0002,
+    "fm_voice": 0.0002,
+    "gsm": 0.0,
+    "noise": 0.9996,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0,
+    "tone": 0.0001,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 189.8,
+    "snr_est_db": 2.45,
+    "comb_sig1": 11.41,
+    "comb_kflat": 0.0
+   },
+   "elapsed_s": 0.24
+  },
+  {
+   "file": "ordinary_fm/ordinary/0076.mat",
+   "truth_family": "ordinary_fm",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "fs_hz": 200000.0,
+   "fc_hz": 95728087.80686626,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9993,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0003,
+    "fm_voice": 0.0002,
+    "gsm": 0.0,
+    "noise": 0.9993,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0,
+    "tone": 0.0001,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 190.6,
+    "snr_est_db": 1.55,
+    "comb_sig1": 6.36,
+    "comb_kflat": 0.0
+   },
+   "elapsed_s": 0.24
+  },
+  {
+   "file": "ordinary_fm/ordinary/0077.mat",
+   "truth_family": "ordinary_fm",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "fs_hz": 200000.0,
+   "fc_hz": 98375346.96360143,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9994,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0004,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.9994,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0,
+    "tone": 0.0001,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 190.2,
+    "snr_est_db": 1.39,
+    "comb_sig1": 1.96,
+    "comb_kflat": 0.188
+   },
+   "elapsed_s": 0.24
+  },
+  {
+   "file": "ordinary_fm/ordinary/0078.mat",
+   "truth_family": "ordinary_fm",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "fs_hz": 200000.0,
+   "fc_hz": 100258999.18248582,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9997,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0001,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.9997,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0,
+    "tone": 0.0,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 187.9,
+    "snr_est_db": 1.35,
+    "comb_sig1": 4.23,
+    "comb_kflat": 0.031
+   },
+   "elapsed_s": 0.24
+  },
+  {
+   "file": "ordinary_fm/ordinary/0079.mat",
+   "truth_family": "ordinary_fm",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "fs_hz": 200000.0,
+   "fc_hz": 99130035.05733584,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9997,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0001,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.9997,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0,
+    "tone": 0.0001,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 190.4,
+    "snr_est_db": 1.49,
+    "comb_sig1": 4.37,
+    "comb_kflat": 0.116
+   },
+   "elapsed_s": 0.24
+  },
+  {
+   "file": "ordinary_digital/ordinary/0080.mat",
+   "truth_family": "ordinary_digital",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "fs_hz": 200000.0,
+   "fc_hz": 1880961826.4349263,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9632,
+   "reason": "ordinary_fm_voice",
+   "pred_class": "fm_voice",
+   "prediction_set": [
+    "fm_voice",
+    "entel_fm",
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0079,
+    "fm_broadcast": 0.0035,
+    "fm_voice": 0.9632,
+    "gsm": 0.002,
+    "noise": 0.0017,
+    "qpsk_wide": 0.0014,
+    "starlink": 0.0001,
+    "tone": 0.0182,
+    "wifi": 0.002
+   },
+   "evidence": {
+    "b95_khz": 2.5,
+    "snr_est_db": 12.54,
+    "comb_sig1": 3.84,
+    "comb_kflat": 0.455
+   },
+   "elapsed_s": 0.24
+  },
+  {
+   "file": "ordinary_digital/ordinary/0081.mat",
+   "truth_family": "ordinary_digital",
+   "truth_label": "ordinary",
+   "snr_db": 0.0,
+   "fs_hz": 200000.0,
+   "fc_hz": 1901489011.5978413,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.6315,
+   "reason": "ordinary_fm_voice",
+   "pred_class": "fm_voice",
+   "prediction_set": [
+    "fm_voice",
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0047,
+    "fm_broadcast": 0.0014,
+    "fm_voice": 0.6315,
+    "gsm": 0.0008,
+    "noise": 0.0007,
+    "qpsk_wide": 0.0006,
+    "starlink": 0.0,
+    "tone": 0.3593,
+    "wifi": 0.0009
+   },
+   "evidence": {
+    "b95_khz": 2.0,
+    "snr_est_db": 13.33,
+    "comb_sig1": 2.34,
+    "comb_kflat": 0.539
+   },
+   "elapsed_s": 0.24
+  },
+  {
+   "file": "ordinary_digital/ordinary/0082.mat",
+   "truth_family": "ordinary_digital",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "fs_hz": 200000.0,
+   "fc_hz": 1919022172.749701,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.4629,
+   "reason": "unknown_signal",
+   "pred_class": "fm_broadcast",
+   "prediction_set": [
+    "fm_voice",
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0016,
+    "fm_broadcast": 0.4629,
+    "fm_voice": 0.1798,
+    "gsm": 0.0215,
+    "noise": 0.0182,
+    "qpsk_wide": 0.0154,
+    "starlink": 0.0017,
+    "tone": 0.207,
+    "wifi": 0.0919
+   },
+   "evidence": {
+    "b95_khz": 186.1,
+    "snr_est_db": 2.59,
+    "comb_sig1": 2.45,
+    "comb_kflat": 0.523
+   },
+   "elapsed_s": 0.24
+  },
+  {
+   "file": "ordinary_digital/ordinary/0083.mat",
+   "truth_family": "ordinary_digital",
+   "truth_label": "ordinary",
+   "snr_db": -5.0,
+   "fs_hz": 200000.0,
+   "fc_hz": 1717285675.0232313,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.5814,
+   "reason": "ordinary_fm_broadcast",
+   "pred_class": "fm_broadcast",
+   "prediction_set": [
+    "fm_voice",
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0016,
+    "fm_broadcast": 0.5814,
+    "fm_voice": 0.1739,
+    "gsm": 0.0173,
+    "noise": 0.0146,
+    "qpsk_wide": 0.0124,
+    "starlink": 0.0013,
+    "tone": 0.1239,
+    "wifi": 0.0736
+   },
+   "evidence": {
+    "b95_khz": 187.3,
+    "snr_est_db": 2.38,
+    "comb_sig1": 3.47,
+    "comb_kflat": 0.46
+   },
+   "elapsed_s": 0.25
+  },
+  {
+   "file": "ordinary_digital/ordinary/0084.mat",
+   "truth_family": "ordinary_digital",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "fs_hz": 200000.0,
+   "fc_hz": 917012238.0468043,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9991,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0005,
+    "fm_voice": 0.0002,
+    "gsm": 0.0,
+    "noise": 0.9991,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0,
+    "tone": 0.0001,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 188.9,
+    "snr_est_db": 1.63,
+    "comb_sig1": 3.4,
+    "comb_kflat": 0.322
+   },
+   "elapsed_s": 0.23
+  },
+  {
+   "file": "ordinary_digital/ordinary/0085.mat",
+   "truth_family": "ordinary_digital",
+   "truth_label": "ordinary",
+   "snr_db": -10.0,
+   "fs_hz": 200000.0,
+   "fc_hz": 1741610835.5945296,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9991,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0005,
+    "fm_voice": 0.0002,
+    "gsm": 0.0,
+    "noise": 0.9991,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0,
+    "tone": 0.0001,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 187.9,
+    "snr_est_db": 1.74,
+    "comb_sig1": 2.78,
+    "comb_kflat": 0.341
+   },
+   "elapsed_s": 0.23
+  },
+  {
+   "file": "ordinary_digital/ordinary/0086.mat",
+   "truth_family": "ordinary_digital",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "fs_hz": 200000.0,
+   "fc_hz": 1864098765.7246876,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9993,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0004,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.9993,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0,
+    "tone": 0.0001,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 189.5,
+    "snr_est_db": 1.31,
+    "comb_sig1": 2.47,
+    "comb_kflat": 0.495
+   },
+   "elapsed_s": 0.23
+  },
+  {
+   "file": "ordinary_digital/ordinary/0087.mat",
+   "truth_family": "ordinary_digital",
+   "truth_label": "ordinary",
+   "snr_db": -15.0,
+   "fs_hz": 200000.0,
+   "fc_hz": 2476556220.48695,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9994,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0004,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.9994,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0,
+    "tone": 0.0001,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 189.5,
+    "snr_est_db": 1.32,
+    "comb_sig1": 3.42,
+    "comb_kflat": 0.016
+   },
+   "elapsed_s": 0.23
+  },
+  {
+   "file": "ordinary_noise/noise/0088.mat",
+   "truth_family": "ordinary_noise",
+   "truth_label": "noise",
+   "snr_db": 0.0,
+   "fs_hz": 200000.0,
+   "fc_hz": 144877333.83878312,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9997,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0001,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.9997,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0,
+    "tone": 0.0001,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 189.3,
+    "snr_est_db": 1.26,
+    "comb_sig1": 2.16,
+    "comb_kflat": 0.101
+   },
+   "elapsed_s": 0.23
+  },
+  {
+   "file": "ordinary_noise/noise/0089.mat",
+   "truth_family": "ordinary_noise",
+   "truth_label": "noise",
+   "snr_db": 0.0,
+   "fs_hz": 200000.0,
+   "fc_hz": 144063338.79641098,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9997,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0001,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.9997,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0,
+    "tone": 0.0001,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 189.1,
+    "snr_est_db": 1.24,
+    "comb_sig1": 1.93,
+    "comb_kflat": 0.0
+   },
+   "elapsed_s": 0.23
+  },
+  {
+   "file": "ordinary_noise/noise/0090.mat",
+   "truth_family": "ordinary_noise",
+   "truth_label": "noise",
+   "snr_db": -5.0,
+   "fs_hz": 200000.0,
+   "fc_hz": 127532724.7008237,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9997,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0001,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.9997,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0,
+    "tone": 0.0001,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 190.4,
+    "snr_est_db": 1.19,
+    "comb_sig1": 1.69,
+    "comb_kflat": 0.219
+   },
+   "elapsed_s": 0.22
+  },
+  {
+   "file": "ordinary_noise/noise/0091.mat",
+   "truth_family": "ordinary_noise",
+   "truth_label": "noise",
+   "snr_db": -5.0,
+   "fs_hz": 200000.0,
+   "fc_hz": 101073570.37709507,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9996,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0001,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.9996,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0,
+    "tone": 0.0001,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 189.1,
+    "snr_est_db": 1.2,
+    "comb_sig1": 2.53,
+    "comb_kflat": 0.058
+   },
+   "elapsed_s": 0.21
+  },
+  {
+   "file": "ordinary_noise/noise/0092.mat",
+   "truth_family": "ordinary_noise",
+   "truth_label": "noise",
+   "snr_db": -10.0,
+   "fs_hz": 200000.0,
+   "fc_hz": 119487709.83936584,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9997,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0001,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.9997,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0,
+    "tone": 0.0001,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 190.4,
+    "snr_est_db": 1.28,
+    "comb_sig1": 3.13,
+    "comb_kflat": 0.0
+   },
+   "elapsed_s": 0.19
+  },
+  {
+   "file": "ordinary_noise/noise/0093.mat",
+   "truth_family": "ordinary_noise",
+   "truth_label": "noise",
+   "snr_db": -10.0,
+   "fs_hz": 200000.0,
+   "fc_hz": 153774882.8004706,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9997,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0001,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.9997,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0,
+    "tone": 0.0,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 189.6,
+    "snr_est_db": 1.14,
+    "comb_sig1": 2.75,
+    "comb_kflat": 0.178
+   },
+   "elapsed_s": 0.19
+  },
+  {
+   "file": "ordinary_noise/noise/0094.mat",
+   "truth_family": "ordinary_noise",
+   "truth_label": "noise",
+   "snr_db": -15.0,
+   "fs_hz": 200000.0,
+   "fc_hz": 101596475.7323901,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9997,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0001,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.9997,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0,
+    "tone": 0.0,
+    "wifi": 0.0001
+   },
+   "evidence": {
+    "b95_khz": 190.6,
+    "snr_est_db": 1.2,
+    "comb_sig1": 2.35,
+    "comb_kflat": 0.216
+   },
+   "elapsed_s": 0.18
+  },
+  {
+   "file": "ordinary_noise/noise/0095.mat",
+   "truth_family": "ordinary_noise",
+   "truth_label": "noise",
+   "snr_db": -15.0,
+   "fs_hz": 200000.0,
+   "fc_hz": 120019155.78466189,
+   "is_high_value": false,
+   "family": null,
+   "confidence": 0.9997,
+   "reason": "no_signal",
+   "pred_class": "noise",
+   "prediction_set": [
+    "noise",
+    "qpsk_wide"
+   ],
+   "probs": {
+    "entel_fm": 0.0,
+    "fm_broadcast": 0.0001,
+    "fm_voice": 0.0001,
+    "gsm": 0.0,
+    "noise": 0.9997,
+    "qpsk_wide": 0.0,
+    "starlink": 0.0,
+    "tone": 0.0001,
+    "wifi": 0.0
+   },
+   "evidence": {
+    "b95_khz": 190.8,
+    "snr_est_db": 1.25,
+    "comb_sig1": 3.87,
+    "comb_kflat": 0.052
+   },
+   "elapsed_s": 0.17
+  }
+ ],
+ "elapsed_s": 8.3
+}

@@ -41,7 +41,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 
 from . import __version__
 from .config import ARTIFACTS, MENSAD_DEV, MENSAD_UNSEEN, ROOT
-from .taxonomy import HV_CLASSES
+from .taxonomy import HV9_HV_CLASSES, HV_CLASSES
 
 DOCS = ROOT / "docs"
 PAGE = DOCS / "交付结果页.html"
@@ -54,7 +54,11 @@ KNOWN_FAMILIES = (
     "entel_fm", "starlink", "fm_broadcast", "fm_voice", "gsm", "wifi", "tone", "noise", "qpsk_wide",
     "ordinary_fm", "ordinary_digital", "ordinary_ofdm", "ordinary_tone", "ordinary_noise", "ordinary_hard",
     "unseen_ordinary_adsb", "unseen_ordinary_ble", "unseen_ordinary_lora",
+    # 9 族高价值口径（hv9）新增族
+    "link16", "havequick", "link22", "link11", "link4a", "spy6", "spy1d",
 )
+HV9_ALL_NAMES = tuple(HV9_HV_CLASSES) + ("ordinary_fm", "ordinary_digital", "ordinary_ofdm",
+                                        "ordinary_tone", "ordinary_noise")
 
 _LOCK = threading.Lock()
 _TRUTH_INDEX: dict[str, tuple[str, str, float | None]] | None = None
@@ -82,7 +86,13 @@ def _truth_index() -> dict[str, tuple[str, str, float | None]]:
     if _TRUTH_INDEX is not None:
         return _TRUTH_INDEX
     idx: dict[str, tuple[str, str, float | None]] = {}
-    for base in (MENSAD_DEV, MENSAD_UNSEEN):
+    bases: list[Path] = [MENSAD_DEV, MENSAD_UNSEEN]
+    # hv9 生成/预览数据集（仓库 data/* 与 MenSAD _work/ds_preview）
+    bases += sorted(p.parent for p in (ROOT / "data").glob("*/dataset.json"))
+    ds_preview = MENSAD_DEV.parents[2] / "_work" / "ds_preview" if len(MENSAD_DEV.parents) > 2 else None
+    if ds_preview is not None and (ds_preview / "dataset.json").exists():
+        bases.append(ds_preview)
+    for base in bases:
         p = base / "dataset.json"
         if not p.exists():
             continue
@@ -136,7 +146,7 @@ def infer_truth(path: str | Path) -> tuple[str | None, str, float | None]:
         tl = "unseen"
     elif fam == "ordinary_noise" or "noise" in parts:
         tl = "noise"
-    elif "high_value" in parts or fam in HV_CLASSES:
+    elif "high_value" in parts or fam in HV_CLASSES or fam in HV9_HV_CLASSES:
         tl = "high_value"
     elif fam is not None or "ordinary" in parts:
         tl = "ordinary"
@@ -152,6 +162,17 @@ def _display_name(p: Path) -> str:
             return prefix + p.resolve().relative_to(base.resolve()).as_posix()
         except (ValueError, OSError):
             continue
+    # 任意含 dataset.json 的数据集根目录 → "<数据集名>/相对路径"
+    try:
+        cur = p.resolve().parent
+        for _ in range(4):
+            if (cur / "dataset.json").exists():
+                return cur.name + "/" + p.resolve().relative_to(cur).as_posix()
+            if cur.parent == cur:
+                break
+            cur = cur.parent
+    except OSError:
+        pass
     try:
         return p.resolve().relative_to(ROOT.resolve()).as_posix()
     except (ValueError, OSError):
@@ -194,6 +215,17 @@ def row_from_result(res: dict, name: str, *, truth_fam: str | None, truth_label:
         "pmax": round(float(ev_os.get("p_maxprob", osd.get("p_maxprob", 0.0)) or 0.0), 5),
         "smax": round(float(ev_os.get("score_maxprob", osd.get("score_maxprob", 0.0)) or 0.0), 5),
         "el": round(float(elapsed_s or 0.0), 2),
+        "prof": str((res.get("meta") or {}).get("profile") or "civil"),
+        # hv9 证据（页面在 prof=hv9 时展示；civil 行保留默认值）
+        "bw": round(float(ev.get("bw_band_khz") or 0.0), 1),
+        "flat": round(float(ev.get("flatness") or 0.0), 3),
+        "hop": round(float(ev.get("hop_rate_hz") or 0.0), 1),
+        "hnc": round(float(ev.get("hop_n_chan") or 0.0), 1),
+        "pn": round(float(ev.get("pulse_n") or 0.0), 1),
+        "pw": round(float(ev.get("pulse_w_med_ms") or 0.0), 4),
+        "pok": bool(ev.get("comb_ok", False)),
+        "pex": round(float(ev.get("psd_excess_w_snr_db") or 0.0), 2),
+        "cbad": list(res.get("consistency_bad") or []),
     }
 
 
@@ -205,13 +237,15 @@ def shortcuts() -> list[dict]:
     root_label = "程序目录" if frozen else "仓库根目录"
     root_path = Path(sys.executable).resolve().parent if frozen else ROOT
     cands = [
+        ("9 族测试集（hv9_test）", ROOT / "data" / "hv9_test"),
         ("MenSAD 开发与测试", MENSAD_DEV),
         ("MenSAD 仅开集测试", MENSAD_UNSEEN),
+        ("9 族预览（ds_preview）", MENSAD_DEV.parents[2] / "_work" / "ds_preview" if len(MENSAD_DEV.parents) > 2 else None),
         (root_label, root_path),
         ("桌面", Path.home() / "Desktop"),
         ("用户目录", Path.home()),
     ]
-    return [{"label": label, "path": str(p)} for label, p in cands if p.exists()]
+    return [{"label": label, "path": str(p)} for label, p in cands if p is not None and p.exists()]
 
 
 _TK_PICK_TITLE = "选择数据目录（IQ 文件所在目录）"
@@ -440,16 +474,19 @@ def expand_paths(items: list[str], *, max_files: int = DEFAULT_MAX_FILES) -> tup
 # --------------------------------------------------------------------------- #
 def _rows_for_iq(iq, fs: float, fc, name: str, *, mode: str = "single", thr: float = 0.3,
                  use_detector: bool = True, truth_fam: str | None = None,
-                 truth_label: str = "unknown", snr_db: float | None = None) -> tuple[list[dict], str | None]:
+                 truth_label: str = "unknown", snr_db: float | None = None,
+                 profile: str = "civil") -> tuple[list[dict], str | None]:
     from .pipeline import analyze, analyze_multi
 
     t0 = time.perf_counter()
     try:
+        prof = "hv9" if str(profile or "").lower() == "hv9" else "civil"
         if mode == "multi":
             res_list = analyze_multi(iq, float(fs), fc,
-                                     detector=(None if use_detector else False), thr=float(thr))
+                                     detector=(None if use_detector else False), thr=float(thr),
+                                     profile=prof)
         else:
-            res_list = [analyze(iq, float(fs), fc)]
+            res_list = [analyze(iq, float(fs), fc, profile=prof)]
     except Exception as exc:  # noqa: BLE001 - 单文件失败不应中断整批
         return [], f"分析失败（{type(exc).__name__}: {exc}）"
     el = round(time.perf_counter() - t0, 2)
@@ -467,11 +504,13 @@ def _rows_for_iq(iq, fs: float, fc, name: str, *, mode: str = "single", thr: flo
 
 def analyze_paths(paths: list[str], *, fs_hz=None, fc_hz=None, mode: str = "single",
                   thr: float = 0.3, use_detector: bool = True,
-                  max_files: int = DEFAULT_MAX_FILES, truth: str = "auto") -> dict:
+                  max_files: int = DEFAULT_MAX_FILES, truth: str = "auto",
+                  profile: str = "civil") -> dict:
     """分析一组本机路径（文件或目录）。返回 {rows, errors, n_files, elapsed_s, meta}。"""
     from .io import load_iq
 
     mode = "multi" if str(mode).lower() == "multi" else "single"
+    profile = "hv9" if str(profile or "").lower() == "hv9" else "civil"
     try:
         max_files = int(max_files or DEFAULT_MAX_FILES)
     except (TypeError, ValueError):
@@ -499,7 +538,8 @@ def analyze_paths(paths: list[str], *, fs_hz=None, fc_hz=None, mode: str = "sing
             else:
                 tfam, tl, snr = None, "unknown", None
             got, err = _rows_for_iq(iq, fs, fc, _display_name(f), mode=mode, thr=thr,
-                                    use_detector=use_detector, truth_fam=tfam, truth_label=tl, snr_db=snr)
+                                    use_detector=use_detector, truth_fam=tfam, truth_label=tl,
+                                    snr_db=snr, profile=profile)
             if err:
                 errors.append(f"{_display_name(f)}: {err}")
                 continue
@@ -511,12 +551,12 @@ def analyze_paths(paths: list[str], *, fs_hz=None, fc_hz=None, mode: str = "sing
         "n_files": n_ok,
         "elapsed_s": round(time.perf_counter() - t_start, 2),
         "meta": {"mode": mode, "fs_hz": fs_opt, "fc_hz": fc_opt, "max_files": max_files,
-                 "use_detector": bool(use_detector), "thr": float(thr)},
+                 "use_detector": bool(use_detector), "thr": float(thr), "profile": profile},
     }
 
 
 def analyze_upload(data: bytes, name: str, *, fs_hz=None, fc_hz=None, mode: str = "single",
-                   thr: float = 0.3, use_detector: bool = True) -> dict:
+                   thr: float = 0.3, use_detector: bool = True, profile: str = "civil") -> dict:
     """分析浏览器上传的一份文件字节（写入临时文件后复用 io/pipeline；不保留文件）。"""
     from .io import load_iq
 
@@ -524,6 +564,7 @@ def analyze_upload(data: bytes, name: str, *, fs_hz=None, fc_hz=None, mode: str 
     if suffix not in SUPPORTED_EXTS:
         raise ValueError(f"不支持的文件类型：{suffix or '(无后缀)'}（支持 .mat / .npy / .npz）")
     mode = "multi" if str(mode).lower() == "multi" else "single"
+    profile = "hv9" if str(profile or "").lower() == "hv9" else "civil"
     fs_opt, fc_opt = _num(fs_hz), _num(fc_hz)
     t_start = time.perf_counter()
     with tempfile.TemporaryDirectory(prefix="newsig_upload_") as td:
@@ -536,13 +577,15 @@ def analyze_upload(data: bytes, name: str, *, fs_hz=None, fc_hz=None, mode: str 
     fc = fc_opt if fc_opt is not None else fc_f
     with _LOCK:
         rows, err = _rows_for_iq(iq, fs, fc, Path(name).name, mode=mode, thr=thr,
-                                 use_detector=use_detector, truth_fam=None, truth_label="unknown", snr_db=None)
+                                 use_detector=use_detector, truth_fam=None, truth_label="unknown",
+                                 snr_db=None, profile=profile)
     return {
         "rows": rows,
         "errors": [err] if err else [],
         "n_files": 0 if err else 1,
         "elapsed_s": round(time.perf_counter() - t_start, 2),
-        "meta": {"mode": mode, "fs_hz": fs, "fc_hz": fc, "use_detector": bool(use_detector), "thr": float(thr)},
+        "meta": {"mode": mode, "fs_hz": fs, "fc_hz": fc, "use_detector": bool(use_detector),
+                 "thr": float(thr), "profile": profile},
     }
 
 
@@ -553,6 +596,8 @@ def health() -> dict:
         "policy": ARTIFACTS / "policy_v2.json",
         "openset": ARTIFACTS / "openset_v1.npz",
         "detector": ARTIFACTS / "detector_v1.pt",
+        "hv9_family": ARTIFACTS / "hv9_family.pkl",
+        "hv9_policy": ARTIFACTS / "hv9_policy.json",
     }
     return {
         "ok": True,
@@ -667,6 +712,7 @@ class Handler(BaseHTTPRequestHandler):
                     use_detector=bool(body.get("use_detector", True)),
                     max_files=body.get("max_files", DEFAULT_MAX_FILES),
                     truth=str(body.get("truth", "auto")),
+                    profile=str(body.get("profile", "civil")),
                 )
                 self._json(res)
             elif u.path == "/api/analyze_upload":
@@ -680,6 +726,7 @@ class Handler(BaseHTTPRequestHandler):
                     fs_hz=(q.get("fs_hz") or [None])[0], fc_hz=(q.get("fc_hz") or [None])[0],
                     mode=(q.get("mode") or ["single"])[0], thr=_num((q.get("thr") or ["0.3"])[0]) or 0.3,
                     use_detector=(q.get("use_detector") or ["1"])[0] not in ("0", "false", "False"),
+                    profile=(q.get("profile") or ["civil"])[0],
                 )
                 res["name"] = Path(name).name
                 self._json(res)

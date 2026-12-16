@@ -1,0 +1,569 @@
+{
+  "schema": "memsad-family-spec-v1",
+  "note": "数据集生成规格（机器可读）。与 docs/数据生成要求.md 一一对应；check_dataset.py 用它做参数范围校验。",
+  "global": {
+    "duration_s": {
+      "min": 0.02,
+      "preferred": [
+        0.02,
+        0.05
+      ]
+    },
+    "snr_db": [
+      -15,
+      -10,
+      -5,
+      0
+    ],
+    "per_snr_min_records": 20,
+    "dtype": [
+      "complex64",
+      "complex128"
+    ],
+    "iq_key": "iq",
+    "manifest": "dataset.json",
+    "snr_definition": "signal_power_in_band / noise_power_in_band (dB), AWGN"
+  },
+  "families": {
+    "link16": {
+      "label": "high_value",
+      "kind": "fh",
+      "fc_hz": [
+        960000000.0,
+        1215000000.0
+      ],
+      "fs_hz_min": 5000000.0,
+      "fs_hz_preferred": 10000000.0,
+      "bw_hz": [
+        1000000.0,
+        5000000.0
+      ],
+      "params": {
+        "hop_rate_hz": {
+          "range": [
+            500,
+            8000
+          ],
+          "must_include": [
+            1000,
+            2000,
+            5000
+          ]
+        },
+        "n_channels": {
+          "range": [
+            8,
+            64
+          ],
+          "must_include": [
+            16,
+            64
+          ]
+        },
+        "spacing_hz": {
+          "range": [
+            1000000.0,
+            5000000.0
+          ]
+        },
+        "modulation": {
+          "enum": [
+            "MSK",
+            "PSK",
+            "FSK"
+          ]
+        }
+      }
+    },
+    "havequick": {
+      "label": "high_value",
+      "kind": "fh",
+      "fc_hz": [
+        225000000.0,
+        400000000.0
+      ],
+      "fs_hz_min": 1000000.0,
+      "fs_hz_preferred": 2000000.0,
+      "bw_hz": [
+        10000.0,
+        60000.0
+      ],
+      "params": {
+        "hop_rate_hz": {
+          "range": [
+            50,
+            500
+          ],
+          "must_include": [
+            100,
+            250,
+            400
+          ]
+        },
+        "n_channels": {
+          "range": [
+            4,
+            16
+          ],
+          "must_include": [
+            8,
+            16
+          ]
+        },
+        "dwell_samples_min": 20,
+        "modulation": {
+          "enum": [
+            "AM_VOICE",
+            "FSK"
+          ]
+        }
+      }
+    },
+    "link22": {
+      "label": "high_value",
+      "kind": "narrow_digital",
+      "fc_hz": [
+        [
+          2000000.0,
+          60000000.0
+        ],
+        [
+          225000000.0,
+          400000000.0
+        ]
+      ],
+      "fs_hz_min": 200000.0,
+      "bw_hz": [
+        20000.0,
+        30000.0
+      ],
+      "params": {
+        "symbol_rate_bd": {
+          "range": [
+            1200,
+            2400
+          ]
+        },
+        "modulation": {
+          "enum": [
+            "FSK",
+            "PSK",
+            "MSK"
+          ]
+        }
+      }
+    },
+    "link11": {
+      "label": "high_value",
+      "kind": "narrow_digital",
+      "fc_hz": [
+        [
+          2000000.0,
+          30000000.0
+        ],
+        [
+          225000000.0,
+          400000000.0
+        ]
+      ],
+      "fs_hz_min": 200000.0,
+      "bw_hz": [
+        2400.0,
+        8000.0
+      ],
+      "params": {
+        "symbol_rate_bd": {
+          "range": [
+            75,
+            600
+          ]
+        },
+        "modulation": {
+          "enum": [
+            "FSK",
+            "PSK"
+          ]
+        }
+      }
+    },
+    "link4a": {
+      "label": "high_value",
+      "kind": "narrow_digital",
+      "fc_hz": [
+        225000000.0,
+        400000000.0
+      ],
+      "fs_hz_min": 200000.0,
+      "bw_hz": [
+        20000.0,
+        30000.0
+      ],
+      "params": {
+        "symbol_rate_bd": {
+          "range": [
+            1200,
+            2400
+          ]
+        },
+        "modulation": {
+          "enum": [
+            "FSK",
+            "MSK"
+          ]
+        }
+      }
+    },
+    "starlink": {
+      "label": "high_value",
+      "kind": "ofdm",
+      "fc_hz": [
+        [
+          10700000000.0,
+          12700000000.0
+        ],
+        [
+          17800000000.0,
+          20200000000.0
+        ]
+      ],
+      "fs_hz_min": 100000000.0,
+      "fs_hz_preferred": 240000000.0,
+      "bw_hz": [
+        100000000.0,
+        260000000.0
+      ],
+      "params": {
+        "scs_hz": {
+          "range": [
+            117187.5,
+            468750
+          ],
+          "preferred": 234375
+        },
+        "cp_ratio": {
+          "range": [
+            0.07,
+            0.25
+          ],
+          "must_include": [
+            0.07,
+            0.125,
+            0.25
+          ]
+        },
+        "n_active": {
+          "range": [
+            256,
+            1024
+          ]
+        },
+        "pilot_ratio": {
+          "range": [
+            0.02,
+            0.15
+          ]
+        }
+      }
+    },
+    "spy6": {
+      "label": "high_value",
+      "kind": "pulse",
+      "fc_hz": [
+        [
+          2300000000.0,
+          2500000000.0
+        ],
+        [
+          2700000000.0,
+          3700000000.0
+        ]
+      ],
+      "fs_hz_min": 50000000.0,
+      "fs_hz_preferred": 200000000.0,
+      "params": {
+        "pw_s": {
+          "range": [
+            1e-06,
+            5e-05
+          ]
+        },
+        "pri_s": {
+          "range": [
+            1e-05,
+            0.001
+          ]
+        },
+        "duty": {
+          "range": [
+            0.02,
+            0.3
+          ]
+        },
+        "n_pulses_min": 20,
+        "chirp_bw_hz": {
+          "range": [
+            10000000.0,
+            100000000.0
+          ]
+        },
+        "modulation": {
+          "enum": [
+            "LFM",
+            "BPSK"
+          ]
+        }
+      }
+    },
+    "spy1d": {
+      "label": "high_value",
+      "kind": "pulse",
+      "fc_hz": [
+        2300000000.0,
+        3700000000.0
+      ],
+      "fs_hz_min": 50000000.0,
+      "params": {
+        "pw_s": {
+          "range": [
+            1e-05,
+            0.0002
+          ]
+        },
+        "pri_s": {
+          "range": [
+            0.0001,
+            0.001
+          ]
+        },
+        "duty": {
+          "range": [
+            0.02,
+            0.3
+          ]
+        },
+        "n_pulses_min": 20,
+        "modulation": {
+          "enum": [
+            "LFM",
+            "BPSK"
+          ]
+        }
+      }
+    },
+    "entel_fm": {
+      "label": "high_value",
+      "kind": "narrow_fm",
+      "fc_hz": [
+        136000000.0,
+        174000000.0
+      ],
+      "fs_hz_min": 200000.0,
+      "bw_hz": [
+        12000.0,
+        30000.0
+      ],
+      "params": {
+        "mod_hz": {
+          "range": [
+            300,
+            3000
+          ]
+        },
+        "dev_hz": {
+          "range": [
+            2000,
+            5000
+          ]
+        }
+      }
+    },
+    "ordinary_fm": {
+      "label": "ordinary",
+      "kind": "narrow_fm",
+      "fc_hz": [
+        87500000.0,
+        108000000.0
+      ],
+      "fs_hz_min": 200000.0,
+      "bw_hz": [
+        12000.0,
+        200000.0
+      ],
+      "params": {
+        "dev_hz": {
+          "must_include": [
+            75000.0
+          ],
+          "range": [
+            50000.0,
+            100000.0
+          ]
+        },
+        "mod_hz": {
+          "range": [
+            1000,
+            15000
+          ]
+        }
+      }
+    },
+    "ordinary_digital": {
+      "label": "ordinary",
+      "kind": "narrow_digital",
+      "fc_hz": [
+        [
+          890000000.0,
+          960000000.0
+        ],
+        [
+          1710000000.0,
+          1880000000.0
+        ],
+        [
+          2400000000.0,
+          2483000000.0
+        ],
+        [
+          1880000000.0,
+          1920000000.0
+        ]
+      ],
+      "fs_hz_min": 200000.0,
+      "bw_hz": [
+        200000.0,
+        20000000.0
+      ]
+    },
+    "ordinary_noise": {
+      "label": "noise",
+      "fc_hz": "any",
+      "fs_hz_min": 200000.0,
+      "bw_hz": "full_band"
+    },
+    "ordinary_tone": {
+      "label": "ordinary",
+      "kind": "tone",
+      "fc_hz": "any",
+      "fs_hz_min": 200000.0,
+      "bw_hz": [
+        1000.0,
+        20000.0
+      ]
+    },
+    "ordinary_ofdm": {
+      "label": "ordinary",
+      "kind": "ofdm",
+      "fc_hz": [
+        [
+          2400000000.0,
+          2483000000.0
+        ],
+        [
+          5150000000.0,
+          5850000000.0
+        ]
+      ],
+      "fs_hz_min": 20000000.0,
+      "bw_hz": [
+        20000000.0,
+        80000000.0
+      ]
+    },
+    "ordinary_hard": {
+      "label": "ordinary",
+      "note": "与高价值同频段的普通信号（硬负例）",
+      "cases": [
+        {
+          "desc": "960–1215 MHz 内的普通数字",
+          "fc_hz": [
+            960000000.0,
+            1215000000.0
+          ],
+          "bw_hz": [
+            1000000.0,
+            5000000.0
+          ],
+          "kind": "narrow_digital"
+        },
+        {
+          "desc": "2.3–3.7 GHz 内的普通脉冲",
+          "fc_hz": [
+            2300000000.0,
+            3700000000.0
+          ],
+          "bw_hz": [
+            5000000.0,
+            50000000.0
+          ],
+          "kind": "pulse"
+        },
+        {
+          "desc": "10.7–12.7 GHz 内的非 OFDM 宽带",
+          "fc_hz": [
+            10700000000.0,
+            12700000000.0
+          ],
+          "bw_hz": [
+            100000000.0,
+            260000000.0
+          ],
+          "kind": "broadband_noise"
+        }
+      ]
+    },
+    "unseen_ordinary": {
+      "note": "不参与训练的普通类，用于测开集拒绝率",
+      "cases": [
+        {
+          "desc": "LoRa（CSS 扩频）",
+          "fc_hz": [
+            433050000.0,
+            434790000.0
+          ],
+          "bw_hz": [
+            125000.0,
+            500000.0
+          ]
+        },
+        {
+          "desc": "蓝牙/BLE 跳频",
+          "fc_hz": [
+            2402000000.0,
+            2480000000.0
+          ],
+          "bw_hz": [
+            1000000.0,
+            2000000.0
+          ]
+        },
+        {
+          "desc": "ADS-B 1090ES",
+          "fc_hz": 1090000000.0,
+          "bw_hz": [
+            1000000.0,
+            2000000.0
+          ]
+        }
+      ]
+    }
+  },
+  "impairments": {
+    "cfo_ppm": [
+      -10,
+      10
+    ],
+    "phase_noise_dbc_hz": -80,
+    "iq_gain_imb_db": 0.5,
+    "iq_phase_imb_deg": 3,
+    "timing_offset_ppm": [
+      -5,
+      5
+    ]
+  },
+  "delivery": {
+    "layout": "<family>/<label>/<seq:04d>.mat",
+    "manifest_schema": "memsad-dataset-v1",
+    "seed_policy": "same seed -> identical files",
+    "params_required": true
+  }
+}

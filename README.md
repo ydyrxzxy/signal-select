@@ -1,13 +1,23 @@
-# 新信号筛选算法（newsig v0.2.13）
+# 新信号筛选算法（newsig v0.3.0）
 
 按 `D:\MenSAD\docs\设计方案_v3.1_开集识别.md`（v3.1）落地的一套**独立、可运行**的开集高价值信号识别实现。
 不修改 MenSAD 与信号清洗项目任何代码，只只读使用它们的评测数据。
+
+**v0.3.0 口径升级——9 族高价值信号**：按 `D:\MenSAD\docs\数据生成要求\`（`family_specs.json`）与 9 族高价值口径，
+新增独立 `hv9` 识别路径（82 维特征 + 14 类 GBDT + 规格/结构校验 + 阈值标定），高价值族为：
+**Link4A / Link11 / Link16 / Link22 / Starlink / HaveQuick 电台 / Entel DX544 25 kHz FM / SPY-1D / SPY-6**
+（普通类：ordinary_fm / ordinary_digital / ordinary_noise / ordinary_tone / ordinary_ofdm）。
+**ds_preview（9 族预览集 96 条）**：高价值命中 **72/72 = 100%**、普通误收 **0/24 = 0%**、型号正确率 **94.4%**；
+**独立测试集（512 条）**：高价值命中 **350/352 = 99.4%**（Pd@−15 dB 97.7%）、误收 **0/160**、型号正确率 **93.4%**；
+**验证集（512 条）**：345/352 = 98.0%、误收 0、型号 90.7%（验收线：Pd@0/−5 ≥95%、Pd@−10/−15 ≥80%、
+普通误收 ≤1%、型号正确率 ≥90%、无法判定 ≤5%，全部 PASS；报告 `reports/hv9_{val,test,preview}.md`）。
+旧民用口径（2 族高价值：entel_fm / starlink）在 9 族数据上命中为 0/72，故页面的「识别口径」默认切为 9 族，旧口径保留可切（用于 MenSAD 民用开发集）。**全量 71 条 pytest 通过**。
 
 **交付结果页**：[docs/交付结果页.html](docs/交付结果页.html)（单文件离线、软件式工作台：左侧导航 + 顶栏 + 状态栏，**数据驱动 5 视图**——**自选数据（默认落地页）** / **结果总览** / **结果明细** / **推理演示** / **算法说明**；支持深浅主题、hash 深链 `#/run` `#/overview` `#/explorer` `#/wb` `#/doc`（旧式 `#run` 等仍兼容）、打印导出全部视图；重新生成：`& $py -m newsig.scripts.build_delivery_page`）。
 **唯一数据源是本次运行**：页面不预置任何评测数字、报告或静态结果。打开后默认进入「自选数据」空态；只有上传或选择数据并点「▶ 开始分析」后，结果总览（命中 / 漏检 / 误报 / 拒识、按 SNR / 真值族 / 原因 / 置信度分布、漏检误报明细）、结果明细（逐条筛选、搜索、分页、完整判定 / 证据 / 概率 / 融合表、CSV / JSON 导出）与推理演示（从本次结果选样本、6 步流水线、手动运行）才会基于本次运行填充；未运行前均为空态。分析完成后会自动跳到「结果总览」。**算法说明**只讲方法、设计原则、模块地图与使用边界，不含评测数字。原「对比 MenSAD」视图及所有预置评测视图已删除（仅保留数据来源说明）。
 「自选数据」需要在本机启动分析服务：**双击项目根目录 `启动交付工作台.bat`**（自动启动服务并打开 `http://127.0.0.1:8765/`），或执行 `& $py -m newsig serve --open`（见快速开始第 9 步）；也可先直接 `file://` 打开页面，再启动服务（页面每 2 秒自动重连）。未启动服务时「自选数据」显示离线引导面板（一键复制命令、重新检测服务、打开实时工作台），服务就绪后可直接点「📂 选择数据目录…」弹出系统文件夹选择框。
 
-**桌面版（免浏览器，像下载的软件一样点击运行）**：双击项目根目录 `启动桌面版.bat`，或直接运行 `dist\newsig交付工作台\newsig交付工作台.exe`（Windows 原生窗口，内嵌本机分析服务；双击即用，不打开浏览器；图标/任务栏/桌面快捷方式均可用）。发布包：`dist\newsig交付工作台-v0.2.13-win64.zip`（解压到任意目录后双击其中的 exe）。注意：**不要运行 `build\` 目录里的 exe**——那是 PyInstaller 的中间产物，缺少 `_internal` 会报「Failed to load Python DLL ... python312.dll」；现在打包改用系统临时目录作 workpath，项目里不再生成 `build\`（旧的可直接删除）。源码运行 `& $py -m newsig app`；重新打包双击 `打包桌面版.bat`（等价于 `& $py -m PyInstaller --clean --noconfirm --workpath "%TEMP%\newsig_build" packaging\newsig_workbench.spec` 后执行 `& $py packaging\make_release.py`，见快速开始第 10 步）。桌面版与浏览器版共用同一份数据驱动工作台：打开默认「自选数据」空态，选/传数据 → 「开始分析」→ 结果总览 / 结果明细 / 推理演示。桌面版仅打包页面与主路径 artifact（`family_v1.pkl` / `policy_v2.json` / `openset_v1.npz`），不带 torch 与评测数据；多信号入口在无学习式检测器时按设计自动回退能量分割。
+**桌面版（免浏览器，像下载的软件一样点击运行）**：双击项目根目录 `启动桌面版.bat`，或直接运行 `dist\newsig交付工作台\newsig交付工作台.exe`（Windows 原生窗口，内嵌本机分析服务；双击即用，不打开浏览器；图标/任务栏/桌面快捷方式均可用）。发布包：`dist\newsig交付工作台-v0.3.0-win64.zip`（解压到任意目录后双击其中的 exe）。注意：**不要运行 `build\` 目录里的 exe**——那是 PyInstaller 的中间产物，缺少 `_internal` 会报「Failed to load Python DLL ... python312.dll」；现在打包改用系统临时目录作 workpath，项目里不再生成 `build\`（旧的可直接删除）。源码运行 `& $py -m newsig app`；重新打包双击 `打包桌面版.bat`（等价于 `& $py -m PyInstaller --clean --noconfirm --workpath "%TEMP%\newsig_build" packaging\newsig_workbench.spec` 后执行 `& $py packaging\make_release.py`，见快速开始第 10 步）。桌面版与浏览器版共用同一份数据驱动工作台：打开默认「自选数据」空态，选/传数据 → 「开始分析」→ 结果总览 / 结果明细 / 推理演示。桌面版仅打包页面与主路径 artifact（9 族：`hv9_family.pkl` / `hv9_policy.json` / `newsig/data/family_specs.json`；民用：`family_v1.pkl` / `policy_v2.json` / `openset_v1.npz`），不带 torch 与评测数据；多信号入口在无学习式检测器时按设计自动回退能量分割。
 
 ## 快速开始
 
@@ -50,7 +60,7 @@ cd 'D:\新信号筛选算法'
 # 7) 合成开集新种子评测（384 条，约 147 s）与外部验证集评测见上
 & $py -m newsig.scripts.eval_synthetic --out reports/synthetic_eval --n-per 8 --seed 20261215 --workers 12
 
-# 8) 单元测试（64 条，含在线 ACI、对抗/鲁棒性、本机分析服务与桌面版）
+# 8) 单元测试（71 条，含在线 ACI、对抗/鲁棒性、9 族口径、本机分析服务与桌面版）
 & $py -m pytest tests -q
 
 # 9) 交付工作台 · 自选数据（本机分析服务：127.0.0.1:8765，自动重建页面并打开浏览器；
@@ -68,7 +78,42 @@ cd 'D:\新信号筛选算法'
 & $py -m PyInstaller --clean --noconfirm --workpath "$env:TEMP\newsig_build" packaging\newsig_workbench.spec
 & $py packaging\make_release.py     # 同步 docs\使用说明_桌面版.txt → dist，并打 zip 发布包
 #    图标重绘（可选，需要 Pillow）：& $py packaging\make_icon.py
+
+# 11) 9 族高价值口径（v0.3.0）：数据生成 → 特征 → 训练+标定 → 评测（报告写入 reports\hv9_*.md）
+#     规格来自 newsig\data\family_specs.json（9 高价值族 + 5 普通类；20 ms；SNR −15/−10/−5/0 dB）
+& $py -m newsig.data.gen_hv9 --out data\hv9_train --per-snr 20 --seed 1001
+& $py -m newsig.data.gen_hv9 --out data\hv9_val   --per-snr 8  --seed 2002
+& $py -m newsig.data.gen_hv9 --out data\hv9_test  --per-snr 8  --seed 3003
+#     fs 封顶样本（starlink / spy6，fs=100 MHz；普通数据默认 fs 更高）：
+& $py -m newsig.data.gen_hv9 --out data\hv9_train_cap --families starlink spy6 --per-snr 12 --seed 4004 --fs-cap 100e6
+& $py -m newsig.data.gen_hv9 --out data\hv9_val_cap   --families starlink spy6 --per-snr 8  --seed 5005 --fs-cap 100e6
+& $py -m newsig.data.gen_hv9 --out data\hv9_test_cap  --families starlink spy6 --per-snr 8  --seed 6006 --fs-cap 100e6
+& $py -m newsig.scripts.build_hv9_features --workers 12 `
+    --dataset data\hv9_train --dataset data\hv9_val --dataset data\hv9_test `
+    --dataset data\hv9_train_cap --dataset data\hv9_val_cap --dataset data\hv9_test_cap `
+    --dataset 'D:\MenSAD\_work\ds_preview'
+& $py -m newsig.scripts.train_hv9 --workers 12     # 训练 + 验证集阈值/规则标定 → hv9_family.pkl / hv9_policy.json
+#    单条/多信号命令行识别（9 族）：加 --profile hv9；不指定时仍为旧民用口径（兼容 MenSAD 民用开发集）
+& $py -m newsig detect 'D:\MenSAD\_work\ds_preview\link16\high_value\0000.mat' --profile hv9
 ```
+
+## 9 族高价值识别结果（v0.3.0，`profile="hv9"`；验收线来自数据生成要求）
+
+| 指标 | 独立测试集（512 条） | 验证集（512 条） | ds_preview（96 条） | 验收线 |
+|---|---|---|---|---|
+| 高价值命中 Pd（全体） | **350/352 = 99.4%** | 345/352 = 98.0% | **72/72 = 100%** | — |
+| Pd@0/−5 dB | **100.0%** | 97.2% | 100.0% | ≥95% |
+| Pd@−10/−15 dB | **98.9%**（−15 dB 86/88=97.7%） | 98.9% | 100.0% | ≥80% |
+| 普通类误收率 | **0/160 = 0.0%** | 0/160 = 0.0% | **0/24 = 0.0%** | ≤1% |
+| 型号正确率（族精确） | **93.4%** | 90.7% | 94.4% | ≥90% |
+| 无法判定率 | **0.0%** | 0.0% | 0.0% | ≤5% |
+
+各高价值族（测试集，每族 32 条；starlink / spy6 含 fs 封顶样本故各 64 条）：Link16 32/32、HaveQuick 32/32、Starlink 64/64、
+SPY-6 64/64、SPY-1D 32/32、Entel FM 32/32、Link22 32/32、Link11 31/32、Link4A 31/32（族精确命中率：Link22 53.1%、Link4A 77.4%
+——生成器族间天然混淆：高带 Link4A / Link22 波形同族同参数范围，物理上不可分；详见报告与 `docs/实施方案_v2.md` §5）。
+对比：旧民用口径（`profile="civil"`，只认 entel_fm/starlink 为高价值）在 ds_preview 上 0/72；
+MenSAD 现版工具在 ds_preview 上 Pd@0/−5 52.8%、Pd@−10/−15 33.3%、型号 71.0%。
+报告：`reports/hv9_test.md` / `reports/hv9_val.md` / `reports/hv9_preview.md`（旧 civil 基线 `reports/hv9_preview_newsig.json`）。
 
 ## 历史开发集结果（v0.2.6 口径留档；工作台不再预置这些数字，仅用于研发记录）
 
@@ -84,6 +129,16 @@ cd 'D:\新信号筛选算法'
 
 > 这是**开发集数字**（设计 §11.1 允许用开发集调参），不是认证结论。
 > 认证需使用未参与调参的 validation（Java-Starlink 103 块）、独立合成分层与真实录制数据。
+
+v0.3.0 变更（9 族高价值口径 + 独立 hv9 路径 + 页面/服务/桌面版接入）：
+1. **9 族高价值口径**：`taxonomy.py` 增加 `HV9_HV_CLASSES`（link16 / havequick / link22 / link11 / link4a / starlink / spy6 / spy1d / entel_fm）与 `HV9_ORDINARY_CLASSES`（ordinary_fm / ordinary_digital / ordinary_noise / ordinary_tone / ordinary_ofdm），作为单一真源；规格 `newsig/data/family_specs.json` 与数据生成要求一致，生成器移植为 `newsig/data/gen_hv9.py`（CLI：`python -m newsig.data.gen_hv9`）。
+2. **独立特征/规则/分析器**：`features/hv9.py`（82 维：元信息 4 + 谱形 22 + PSD 21 + 包络 11 + 时频 14 + 梳状 14；含跳速/跳信道数/脉冲数/脉宽/周期/带内 SNR/占用带宽等，无 sklearn/torch 依赖）；`hv9/rules.py`（fc/fs 可行域、b95 规格区间、结构/类型校验）；`hv9/analyzer.py`（`analyze_hv9` / `HV9Analyzer` / `HV9Policy`：高概率命中 + 规格校验 + 单/多信号统一结构）；`hv9/metrics.py`（验收指标、按族/按 SNR/按真值、PASS/FAIL 判定、Markdown 报告）。
+3. **数据与训练**：`data/hv9_train`（1120 条 14 类 × 4 SNR × 20）+ `hv9_train_cap`（96 条 starlink/spy6 fs 封顶）、`hv9_val`/`hv9_test`（各 512：基础 448 + 封顶 64）；特征缓存 `scripts/build_hv9_features.py` → `artifacts/hv9_feats/`；`scripts/train_hv9.py`（14 类 HistGradientBoosting + 验证集阈值/类型规则标定 → `artifacts/hv9_family.pkl` 3.67 MB、`hv9_policy.json`；`t_low=0.55`；同时写出 `reports/hv9_{train,val,test,preview}.{json,md}`）。
+4. **识别率（全部验收线 PASS）**：测试集 512 条 350/352 = 99.43%（Pd@0/−5 100%、Pd@−10/−15 98.86%、−15 dB 86/88=97.7%）、误收 0/160、型号正确率 93.4%、无法判定 0；验证集 345/352 = 97.16%（Pd@0/−5 97.16%、Pd@−10/−15 98.86%）、误收 0、型号 90.7%；ds_preview 96 条 72/72 = 100%、误收 0/24、型号 94.4%。对比：旧 civil 口径在 ds_preview 上 0/72；MenSAD 现版工具在 ds_preview 上 Pd@0/−5 52.8%、Pd@−10/−15 33.3%、型号 71.0%（报告 `reports/hv9_preview.md` 与 `reports/hv9_preview_newsig.json`）。
+5. **接入**：`pipeline.analyze(..., profile="civil"|"hv9")`（`hv9` 委派 `analyze_hv9`；默认仍 `civil` 兼容旧接口）；`serv`/`analyze_paths`/`analyze_upload` 增加 `profile` 参数；CLI `detect`/`multi` 增加 `--profile`；交付工作台「自选数据」新增 **识别口径** 下拉（默认 9 族高价值，可切旧民用口径），结果表/KPI/判定/证据/推理演示/算法说明全部按 `prof` 渲染（9 族口径下展示规则校验与结构证据，不再依赖旧 civil 的 b95/fc 守卫），`算法说明` 视图改为 9 族方法/规则/模块地图/边界（仍不含评测数字），页面 hash 路由保持 `#/run` 等；`reports/` 数字不进入页面。
+6. **桌面版**：`packaging/newsig_workbench.spec` 增打 `hv9_family.pkl` / `hv9_policy.json` / `newsig/data/family_specs.json`；重建 `dist\newsig交付工作台\` 与 `dist\newsig交付工作台-v0.3.0-win64.zip`；`docs\使用说明_桌面版.txt` 同步 9 族口径与口径切换说明。
+7. 测试：新增 `tests/test_hv9.py`（6 条：taxonomy 单一真源、规则可行域与类型校验、82 维特征有限性与噪声/跳频可区分、验收指标与 Markdown、`analyze_hv9` 结构与噪声、serve hv9 口径；后 2 条在缺训练产物时自动跳过）与 `test_serve.py` 的 `test_page_hv9_profile_wiring`，全量 **71 条** pytest 通过；版本号 0.3.0。
+8. 清理：`features/spectrum.py` 抽出可复用的 Welch/带宽/分位工具供 hv9 复用（旧 39 维特征数值不变）；删除首轮旧命名报告 `reports/hv9_hv9_*`；`.gitignore` 的 `data/` 改为 `/data/`（避免误忽略 `newsig/data/`）。
 
 v0.2.13 变更（桌面版交付工作台：打包为 Windows 原生窗口应用，不打开浏览器；不改变算法主路径）：
 1. **桌面应用**：新增 `newsig/app.py`——进程内启动本机分析服务（随机空闲端口）+ pywebview（Edge WebView2）原生窗口加载交付工作台 `http://127.0.0.1:{port}/?app=1`；窗口关闭即停服务；`python -m newsig app`（`cli.py` 新增 `app` 子命令；`--no-gui` 只起服务用于调试/自动化）。窗口默认 1400×920，`window_geometry()` 按屏幕 DIP 自适应并居中（宽 ≤ 屏幕 94%、高 ≤ 82%，给任务栏留余量，不低于最小尺寸 1120×700）。
@@ -256,6 +311,7 @@ newsig/
   data/multisig.py     多信号混合
   data/augment.py      数据增广
   features/spectrum.py Welch PSD、b20/b95/b99、平坦度、熵、SNR 代理、占空比等 18 维
+  features/hv9.py      hv9 口径 82 维特征（谱形/PSD/包络/时频跳频脉冲/梳状/元信息）
   features/comb.py     梳状 CP 检测器（分段谱自相关 + MAD 稳健 z 分数 + 多 look/多谐波）
   features/spectrogram.py, lagprofile.py  双路神经输入
   features/base.py     39 维特征（18 谱 + 14 梳状 + 7 派生），版本化
@@ -266,6 +322,9 @@ newsig/
   models/dualpath.py   谱图 CNN + CP-lag CNN 双路模型（ArcFace + 参数头）
   models/detector.py   CenterNet-lite 时频检测器（热图/宽高/偏移、focal+GIoU、NMS）
   models/novelty.py    新类发现（HDBSCAN 或贪心回退）/ 原型库 / 增量学习
+  hv9/                 9 族高价值口径：rules.py（fc/fs 规格与类型校验）、analyzer.py（analyze_hv9 / HV9Analyzer / HV9Policy）、metrics.py（验收指标与报告）
+  data/family_specs.json  9 族 + 5 普通类规格（fc/fs/带宽/参数范围；与数据生成要求一致）
+  data/gen_hv9.py      9 族合成数据生成器（make_dataset 1.0 移植；20 ms；4 档 SNR；--fs-cap）
   decision/consistency.py  频段/带宽/SNR/CP 物理一致性（只降级 + 打分 + 概率融合）
   decision/policy.py   决策 v2：高价值 / 普通 / 未知 / 证据不足 / 不确定
   decision/audit.py    决策码统计、无法判定率、漂移 z 告警、审计 JSONL
@@ -277,11 +336,11 @@ newsig/
   eval/protocol.py     评测协议与角色
   eval/ablation.py     特征组消融
   eval/drift.py        漂移报告
-  scripts/             train / eval_mensad / eval_external / eval_synthetic / eval_protocol / ablation / build_repr /
+  scripts/             train / eval_mensad / eval_external / eval_synthetic / eval_protocol / ablation / build_repr / build_hv9_features / train_hv9 /
                        build_detector_data / train_detector / eval_detector / train_dualpath /
                        eval_dualpath / analyze_one / bench / drift_weekly / mine_hardneg / export_onnx /
                        build_delivery_page
-tests/                 64 条单元测试（core / extended / neural / engineering / taxonomy / online / adversarial / serve / app）
+tests/                 71 条单元测试（core / extended / neural / engineering / taxonomy / online / adversarial / hv9 / serve / app）
 packaging/             PyInstaller 打包：newsig_workbench.spec、launch_app.py、make_icon.py、icon.ico
 dist/                  桌面版产物：newsig交付工作台\newsig交付工作台.exe（整目录分发，可压缩 zip）
 docs/                  交付结果页.html（数据驱动工作台，无预置评测数字）、实施方案_v1.md、实施方案_v2.md
@@ -289,7 +348,7 @@ docs/                  交付结果页.html（数据驱动工作台，无预置�
 reports/               （历史评测留档；工作台不再读取）dev_v2、dev_v027、dev_v029、eval_dev、ablation_v2、dualpath_eval、
                        detector_v1、detector_v1_test、java_validation_v027、java_validation_v029、
                        java_test_v027、java_test_v029（json+md）
-artifacts/             合成/训练集（train_v1/v2/v3）、family_v1.pkl、policy_v1/v2.json、openset_v1.npz、
+artifacts/             合成/训练集（train_v1/v2/v3）、family_v1.pkl、policy_v1/v2.json、openset_v1.npz、hv9_family.pkl、hv9_policy.json、
                        repr_v1.npz、detector_v1/v2/v3/v4.npz、dualpath_v1.pt、detector_v1.pt 等
 ```
 
@@ -299,6 +358,10 @@ artifacts/             合成/训练集（train_v1/v2/v3）、family_v1.pkl、po
   （双路 CNN、CenterNet-lite）已具备数据—训练—评测—推理链路，但检测器精度仍弱（192×96 下 val400
   mAP@0.50 0.1598 / test400 0.1557，瓶颈为 stride 4 输出网格上窄带框仍只有 2–10 像素高），
   `analyze_multi` 在其输出不可用时回退能量分割。
+- **9 族口径（v0.3.0）边界**：高价值 9 族识别率基于 `family_specs.json` 合成数据（5 个独立种子、含 fs 封顶样本），
+  尚非真实录制数据；Link4A / Link22 在生成器中属同一 `narrow_digital` 波形（高带 fc 重叠、波特率范围相同、调制未区分），
+  族精确命中上限约 2/3 左右（见测试集族精确率）；Link11 与普通窄带数字在低 SNR 下仍偶有互判；
+  `ds_preview` 96 条为小样本（每族 8 条），仅作快速核对，不代表认证结论。
 - 已补齐：ONNX 导出与数值对齐、对抗/鲁棒性测试、在线 ACI 漂移闭环（`decision/online.py` +
   `pipeline` `aci/truth` 反馈 + `cli aci`）、未参与调参的 validation 评测入口与首跑。
 - 尚未完成：真实录制数据与真实未知类开集评测（当前 Java-Starlink 也是仿真波形）、多站、
