@@ -1,13 +1,20 @@
-"""hv9 口径推理器：特征 → 14 类 GBDT → 规格支持集裁剪 → 判定。
+"""hv9 口径推理器：特征 → 14 类 GBDT → 规格支持集裁剪 → 高价值聚合判定。
 
 与 civil 口径（pipeline.analyze）的关系：
   * 两者共享特征/模型/校准基础设施（features/、models/family.py、decision/）。
   * hv9 独立成 `newsig.hv9.analyzer`，不改 civil 的 Policy 与 39 维特征，
-    旧 civil 结果与 64 条测试保持可复现；pipeline/CLI/serve 通过 profile 选择口径。
+    旧 civil 结果与旧测试保持可复现；pipeline/CLI/serve 通过 profile 选择口径。
   * 高价值集合 = 9 族（HV9_HV_CLASSES）；普通类 = 5 类（含噪声/单音/OFDM）。
-  * 判定：模型概率经"规格可行候选集"裁剪（fc/fs 频段规则）→ pred=maxp；
-    maxp < t_low → unknown_signal（证据不足，非高价值）；pred 为普通 → 拒绝；
-    pred 为高价值且一致性校验通过 → is_high_value=True。
+  * 判定（v0.3.1 起）：
+      1. 模型概率经"规格可行候选集"裁剪（fc/fs 频段规则）后归一化；
+      2. 高价值接受看聚合概率 P(hv|可行) = Σ 可行高价值族概率：≥ t_hv 且 ≥ P(ordinary)
+         即判高价值；型号取可行高价值族中概率最大者，再经"高带 Link4A/Link22 同波形"
+         先验归并（rules.resolve_type，归并到 Link4A）；
+      3. 不满足时：argmax 为 ordinary_noise 且 ≥ t_noise → no_signal（无信号）；
+         普通类概率占优且最大普通类 ≥ t_low → ordinary_*（拒绝）；否则 unknown_signal
+         （证据不足，不判高价值）。
+    置信度：高价值/证据不足 = P(hv|可行)；ordinary/no_signal = 对应普通类概率；
+    unknown = max(P(hv), P(ordinary))。
 """
 from __future__ import annotations
 
@@ -23,7 +30,6 @@ from ..features import hv9 as hv9_feat
 from ..models.family import FamilyModel
 from ..taxonomy import (
     HV9_ALL_CLASSES, HV9_FAMILY_ZH, HV9_HV_CLASSES, HV9_ORDINARY_CLASSES,
-    hv9_is_high_value,
 )
 from . import rules
 
@@ -35,9 +41,11 @@ DEFAULT_POLICY = config.ARTIFACTS / "hv9_policy.json"
 class HV9Policy:
     """hv9 判定策略（阈值是数据产物：由 train_hv9 在验证集上标定后写入 artifacts/hv9_policy.json）。"""
 
-    version: str = "v0.3"
-    t_low: float = 0.35        # maxp 低于此值 → unknown_signal（证据不足，不判高价值）
+    version: str = "v0.3.1"
+    t_hv: float = 0.60         # 高价值聚合概率门槛：P(hv|可行) ≥ t_hv 且 ≥ P(ordinary) 才判高价值
+    t_low: float = 0.35        # 普通类接受门槛：最大普通类概率 ≥ t_low 且 ≥ P(hv) → ordinary_*
     t_noise: float = 0.60      # 判为 ordinary_noise 且 maxp≥此值 → no_signal（无信号）
+    type_prior: bool = True    # 高带 Link4A/Link22 同波形先验归并（归并到 Link4A）
     mask_feasible: bool = True  # 用 fc/fs 规格频段裁剪候选集
     classes: list[str] = field(default_factory=lambda: list(HV9_ALL_CLASSES))
     hv_classes: list[str] = field(default_factory=lambda: list(HV9_HV_CLASSES))
@@ -91,30 +99,57 @@ class HV9Analyzer:
             masked = {c: float(raw.get(c, 0.0)) for c in HV9_ALL_CLASSES}
             tot = float(sum(masked.values())) or 1.0
         probs = {c: v / tot for c, v in masked.items()}
-        pred = max(probs, key=lambda c: probs[c])
-        conf = float(probs[pred])
+
+        # 聚合高价值概率 / 普通概率（都在裁剪后的支持集内）
+        p_hv = float(sum(probs[c] for c in HV9_HV_CLASSES if c in use))
+        p_ord = float(sum(probs[c] for c in HV9_ORDINARY_CLASSES if c in use))
+        argmax_all = max(probs, key=lambda c: probs[c])
+        hv_use = [c for c in HV9_HV_CLASSES if c in use]
+        ord_use = [c for c in HV9_ORDINARY_CLASSES if c in use]
+        best_hv = max(hv_use, key=lambda c: probs[c]) if hv_use else None
+        best_ord = max(ord_use, key=lambda c: probs[c]) if ord_use else None
+
+        # 高价值接受：聚合概率达门槛且不低于普通类总概率
+        hv_accept = (best_hv is not None and p_hv >= self.policy.t_hv and p_hv >= p_ord)
+        pred = best_hv if best_hv is not None else argmax_all
+        prior_note = None
+        if self.policy.type_prior:
+            pred, prior_note = rules.resolve_type(pred, use)
         check_ok, check_bad = rules.check(pred, fc_hz, fs_hz)
 
-        if conf < self.policy.t_low:
-            reason, verdict = "unknown_signal", "unknown"
-        elif pred == "ordinary_noise" and conf >= self.policy.t_noise:
-            reason, verdict = "no_signal", "no_signal"
-        elif hv9_is_high_value(pred):
+        if hv_accept:
             if check_ok:
                 reason, verdict = f"high_value_{pred}", "high_value"
             else:
                 reason, verdict = "evidence_insufficient", "evidence_insufficient"
-        elif pred.startswith("ordinary_"):
-            reason, verdict = f"ordinary_{pred}", "ordinary"
+        elif argmax_all == "ordinary_noise" and probs["ordinary_noise"] >= self.policy.t_noise:
+            reason, verdict = "no_signal", "no_signal"
+        elif (best_ord is not None and p_ord > p_hv and best_ord.startswith("ordinary_")
+              and probs[best_ord] >= self.policy.t_low):
+            reason, verdict = f"ordinary_{best_ord}", "ordinary"
         else:
             reason, verdict = "unknown_signal", "unknown"
 
         is_hv = verdict == "high_value"
+        # 展示用主类与置信度：高价值/证据不足 → 可行高价值族 argmax；其余 → 全局 argmax
+        pred_class = pred if verdict in ("high_value", "evidence_insufficient") else argmax_all
+        if verdict in ("high_value", "evidence_insufficient"):
+            conf = p_hv
+        elif verdict == "no_signal":
+            conf = float(probs["ordinary_noise"])
+        elif verdict == "ordinary" and best_ord is not None:
+            conf = float(probs[best_ord])
+        else:
+            conf = float(max(p_hv, p_ord))
         return {
             "is_high_value": bool(is_hv),
             "family": pred if is_hv else None,
-            "pred_class": pred,
+            "pred_class": pred_class,
             "confidence": round(conf, 4),
+            "p_hv": round(p_hv, 5),
+            "p_ord": round(p_ord, 5),
+            "argmax_class": argmax_all,
+            "type_prior_note": prior_note,
             "reason": reason,
             "verdict": verdict,
             "probs": {c: round(v, 5) for c, v in probs.items()},
@@ -122,7 +157,7 @@ class HV9Analyzer:
             "feasible": list(feas),
             "consistency_ok": bool(check_ok),
             "consistency_bad": list(check_bad),
-            "family_zh": HV9_FAMILY_ZH.get(pred, pred),
+            "family_zh": HV9_FAMILY_ZH.get(pred_class, pred_class),
         }
 
     def analyze(self, iq: np.ndarray, fs_hz: float, fc_hz: float | None = None) -> dict:
@@ -149,6 +184,8 @@ class HV9Analyzer:
             "hop_n_chan": round(float(f.get("hop_n_chan", 0.0)), 1),
             "pulse_n": round(float(f.get("pulse_n", 0.0)), 1),
             "pulse_w_med_ms": round(float(f.get("pulse_w_med_ms", 0.0)), 4),
+            "p_hv": round(dec["p_hv"], 4),
+            "p_ord": round(dec["p_ord"], 4),
             "stratum": f"fs={fs / 1e6:g}MHz",
         }
         dur_ms = 1e3 * len(x) / fs if fs > 0 else 0.0

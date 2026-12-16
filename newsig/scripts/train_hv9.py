@@ -8,7 +8,8 @@
   1. 读特征缓存（build_hv9_features 生成）：hv9_train（+ 可选 hv9_train_min 采样率增广）、
      hv9_val、hv9_test、ds_preview；
   2. HistGradientBoosting 14 类多分类（FamilyModel）；
-  3. 在验证集上网格标定 t_low（maxp 门槛），选择"验收项通过数最多、其次综合分最高"；
+  3. 在验证集上网格标定 t_hv（高价值聚合概率门槛，判定规则见 hv9.analyzer），
+     选择"验收项通过数最多、其次综合分最高、再次贴近默认 0.60"；
   4. 用所选阈值评估 train/val/test/preview，写 reports/hv9_*.{json,md}；
   5. 保存 newsig/artifacts/hv9_family.pkl 与 hv9_policy.json。
 """
@@ -30,7 +31,8 @@ from ..taxonomy import HV9_ALL_CLASSES
 
 PREVIEW_DIR = Path(os.environ.get("NEWSIG_HV9_PREVIEW", r"D:\MenSAD\_work\ds_preview"))
 
-T_LOW_GRID = [0.20, 0.25, 0.30, 0.35, 0.40, 0.45, 0.50, 0.55, 0.60, 0.65]
+T_HV_GRID = [0.40, 0.50, 0.60, 0.70, 0.80]
+_DEFAULT_T_HV = 0.60
 
 
 def load_cache(path: Path) -> dict:
@@ -71,6 +73,7 @@ def _rows(cache: dict, model: FamilyModel, policy: HV9Policy) -> list[dict]:
             "truth": cache["family"][i],
             "label": cache["label"][i],
             "snr_db": cache["snr_db"][i],
+            "fc_hz": cache["fc_hz"][i],
             "is_high_value": dec["is_high_value"],
             "family": dec["family"],
             "pred_class": dec["pred_class"],
@@ -87,16 +90,18 @@ def _score(s: dict) -> tuple:
     return n_pass, round(mix, 4)
 
 
-def tune_t_low(cache_val: dict, model: FamilyModel) -> tuple[float, list[dict]]:
+def tune_t_hv(cache_val: dict, model: FamilyModel) -> tuple[float, list[dict]]:
+    """在验证集上网格选择高价值聚合门槛 t_hv：优先验收通过数，其次综合分，再次贴近默认 0.60。"""
     best = None
     log = []
-    for t in T_LOW_GRID:
-        pol = HV9Policy(t_low=float(t))
+    for t in T_HV_GRID:
+        pol = HV9Policy(t_hv=float(t))
         rows = _rows(cache_val, model, pol)
         s = metrics.summarize(rows)
         np_, mix = _score(s)
-        log.append({"t_low": t, "n_pass": np_, "mix": mix, **s["measured"]})
-        key = (np_, mix)
+        log.append({"t_hv": t, "n_pass": np_, "mix": mix, **s["measured"],
+                    "type_acc_identifiable": s["type_acc_identifiable"]["value"]})
+        key = (np_, mix, -abs(float(t) - _DEFAULT_T_HV))
         if best is None or key > best[0]:
             best = (key, float(t))
     return best[1], log
@@ -145,8 +150,8 @@ def train(feats_dir=None, out_reports=None, *, model_out=None, policy_out=None,
         Xtr, ytr, max_iter=max_iter, lr=lr, max_leaf_nodes=max_leaf_nodes, seed=seed)
     fit_s = time.perf_counter() - t0
 
-    t_low, tune_log = tune_t_low(caches["hv9_val"], model)
-    policy = HV9Policy(t_low=t_low, thresholds={"t_low": t_low})
+    t_hv, tune_log = tune_t_hv(caches["hv9_val"], model)
+    policy = HV9Policy(t_hv=t_hv, thresholds={"t_hv": t_hv})
     rows_val = _rows(caches["hv9_val"], model, policy)
     sum_val = metrics.summarize(rows_val)
     _, _ = _score(sum_val)
@@ -159,8 +164,8 @@ def train(feats_dir=None, out_reports=None, *, model_out=None, policy_out=None,
         "train_sources": names,
         "hyperparams": {"max_iter": max_iter, "lr": lr, "max_leaf_nodes": max_leaf_nodes, "seed": seed},
         "fit_s": round(fit_s, 2),
-        "t_low": t_low,
-        "t_low_grid": tune_log,
+        "t_hv": t_hv,
+        "t_hv_grid": tune_log,
         "fitted_at": time.strftime("%Y-%m-%d %H:%M:%S"),
     }
 
@@ -171,17 +176,18 @@ def train(feats_dir=None, out_reports=None, *, model_out=None, policy_out=None,
             continue
         rows = _rows(caches[nm], model, policy)
         s = metrics.summarize(rows)
-        s["t_low"] = t_low
+        s["t_hv"] = t_hv
         _dump(s, "hv9_preview" if nm == "ds_preview" else nm, out_reports, title)
         res[nm] = {
             "n": s["n"], "n_hv": s["n_hv"], "n_ordinary": s["n_ordinary"],
             "measured": s["measured"], "total_pass": s["total_pass"],
+            "type_acc_identifiable": s["type_acc_identifiable"]["value"],
             "checks": {k: c["pass"] for k, c in s["checks"].items()},
             "per_family_pd": {k: v["pd"] for k, v in s["per_family"].items()},
             "per_family_type_acc": {k: v["type_acc"] for k, v in s["per_family"].items()},
             "ordinary_rates": {k: v["rate"] for k, v in s["ordinary_by_family"].items()},
         }
-    policy.metrics = {k: v for k, v in res.items() if k not in ("t_low_grid",)}
+    policy.metrics = {k: v for k, v in res.items() if k not in ("t_hv_grid",)}
     model.save(model_out)
     policy.save(policy_out)
     res["model"] = str(model_out)
@@ -200,11 +206,12 @@ def main(argv=None) -> int:
     ap.add_argument("--seed", type=int, default=0)
     a = ap.parse_args(argv)
     res = train(a.feats, a.out_reports, max_iter=a.max_iter, lr=a.lr, max_leaf_nodes=a.leaves, seed=a.seed)
-    print(f"t_low={res['t_low']}  n_train={res['n_train']}")
+    print(f"t_hv={res['t_hv']}  n_train={res['n_train']}")
     for nm in ("hv9_train", "hv9_val", "hv9_test", "ds_preview"):
         if nm in res:
             r = res[nm]
-            print(f"[{nm}] PASS={r['total_pass']} " + " ".join(f"{k}={v*100:.1f}%" for k, v in r["measured"].items()))
+            print(f"[{nm}] PASS={r['total_pass']} " + " ".join(f"{k}={v*100:.1f}%" for k, v in r["measured"].items())
+                  + f" type_acc_identifiable={r['type_acc_identifiable']*100:.1f}%")
     print("model:", res["model"], "| policy:", res["policy"])
     return 0
 

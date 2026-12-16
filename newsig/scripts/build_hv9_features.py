@@ -1,11 +1,12 @@
-"""构建 hv9 特征缓存：dataset.json 目录 → artifacts/hv9_feats/<name>.npz（X 80 维 + 元信息）。
+"""构建 hv9 特征缓存：dataset.json 目录 → artifacts/hv9_feats/<name>.npz（X 82 维 + 元信息）。
 
 用法：
     python -m newsig.scripts.build_hv9_features \
         --data data/hv9_train data/hv9_val data/hv9_test \
         --out newsig/artifacts/hv9_feats --workers 12
 
-缓存只服务训练/快速评测；正式评测用 ``newsig.scripts.eval_hv9`` 端到端重提特征。
+缓存服务训练、验证集阈值标定与 ds_preview 快速评测；端到端评估可用 ``newsig.serve.analyze_paths``
+（页面/服务路径）或 ``newsig.pipeline.analyze(..., profile="hv9")`` 逐条重提特征。
 """
 from __future__ import annotations
 
@@ -20,7 +21,6 @@ import numpy as np
 
 from ..config import ROOT
 from ..features import hv9 as hv9_feat
-from ..io import load_iq
 
 
 def _one(job):

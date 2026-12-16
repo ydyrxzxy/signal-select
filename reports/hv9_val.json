@@ -2,15 +2,21 @@
   "n": 512,
   "n_hv": 352,
   "n_ordinary": 160,
-  "n_hit": 345,
-  "n_type_ok": 313,
+  "n_hit": 351,
+  "n_type_ok": 329,
   "n_false_accept": 0,
   "n_undetermined": 0,
+  "type_acc_identifiable": {
+    "value": 0.988,
+    "n_hit": 333,
+    "n_correct": 329,
+    "n_confusable": 18
+  },
   "measured": {
-    "pd_0_5db": 0.9716,
-    "pd_10_15db": 0.9886,
+    "pd_0_5db": 1.0,
+    "pd_10_15db": 0.9943,
     "false_accept": 0.0,
-    "type_acc": 0.9072,
+    "type_acc": 0.9373,
     "undetermined": 0.0
   },
   "targets": {
@@ -22,13 +28,13 @@
   },
   "checks": {
     "pd_0_5db": {
-      "value": 0.9716,
+      "value": 1.0,
       "target": 0.95,
       "pass": true,
       "name": "Pd@0/−5 dB"
     },
     "pd_10_15db": {
-      "value": 0.9886,
+      "value": 0.9943,
       "target": 0.8,
       "pass": true,
       "name": "Pd@−10/−15 dB"
@@ -40,7 +46,7 @@
       "name": "普通误收率"
     },
     "type_acc": {
-      "value": 0.9072,
+      "value": 0.9373,
       "target": 0.9,
       "pass": true,
       "name": "型号正确率"
@@ -61,6 +67,8 @@
       "correct": 32,
       "pd": 1.0,
       "type_acc": 1.0,
+      "n_confusable": 0,
+      "type_acc_identifiable": 1.0,
       "by_snr": {
         "0.0": {
           "n": 8,
@@ -87,6 +95,8 @@
       "correct": 32,
       "pd": 1.0,
       "type_acc": 1.0,
+      "n_confusable": 0,
+      "type_acc_identifiable": 1.0,
       "by_snr": {
         "0.0": {
           "n": 8,
@@ -109,10 +119,12 @@
     "link22": {
       "zh": "Link 22 战术数据链",
       "n": 32,
-      "hit": 30,
-      "correct": 15,
-      "pd": 0.9375,
-      "type_acc": 0.5,
+      "hit": 32,
+      "correct": 12,
+      "pd": 1.0,
+      "type_acc": 0.375,
+      "n_confusable": 18,
+      "type_acc_identifiable": 0.8571,
       "by_snr": {
         "0.0": {
           "n": 8,
@@ -120,7 +132,7 @@
         },
         "-5.0": {
           "n": 8,
-          "hit": 7
+          "hit": 8
         },
         "-10.0": {
           "n": 8,
@@ -128,25 +140,27 @@
         },
         "-15.0": {
           "n": 8,
-          "hit": 7
+          "hit": 8
         }
       }
     },
     "link11": {
       "zh": "Link 11 战术数据链",
       "n": 32,
-      "hit": 30,
-      "correct": 28,
-      "pd": 0.9375,
-      "type_acc": 0.9333,
+      "hit": 32,
+      "correct": 31,
+      "pd": 1.0,
+      "type_acc": 0.9688,
+      "n_confusable": 0,
+      "type_acc_identifiable": 0.9688,
       "by_snr": {
         "0.0": {
           "n": 8,
-          "hit": 7
+          "hit": 8
         },
         "-5.0": {
           "n": 8,
-          "hit": 7
+          "hit": 8
         },
         "-10.0": {
           "n": 8,
@@ -161,10 +175,12 @@
     "link4a": {
       "zh": "Link 4A 战术数据链",
       "n": 32,
-      "hit": 30,
-      "correct": 15,
-      "pd": 0.9375,
-      "type_acc": 0.5,
+      "hit": 32,
+      "correct": 31,
+      "pd": 1.0,
+      "type_acc": 0.9688,
+      "n_confusable": 0,
+      "type_acc_identifiable": 0.9688,
       "by_snr": {
         "0.0": {
           "n": 8,
@@ -172,7 +188,7 @@
         },
         "-5.0": {
           "n": 8,
-          "hit": 6
+          "hit": 8
         },
         "-10.0": {
           "n": 8,
@@ -191,6 +207,8 @@
       "correct": 64,
       "pd": 1.0,
       "type_acc": 1.0,
+      "n_confusable": 0,
+      "type_acc_identifiable": 1.0,
       "by_snr": {
         "0.0": {
           "n": 16,
@@ -217,6 +235,8 @@
       "correct": 64,
       "pd": 1.0,
       "type_acc": 1.0,
+      "n_confusable": 0,
+      "type_acc_identifiable": 1.0,
       "by_snr": {
         "0.0": {
           "n": 16,
@@ -243,6 +263,8 @@
       "correct": 32,
       "pd": 1.0,
       "type_acc": 1.0,
+      "n_confusable": 0,
+      "type_acc_identifiable": 1.0,
       "by_snr": {
         "0.0": {
           "n": 8,
@@ -269,6 +291,8 @@
       "correct": 31,
       "pd": 0.9688,
       "type_acc": 1.0,
+      "n_confusable": 0,
+      "type_acc_identifiable": 1.0,
       "by_snr": {
         "0.0": {
           "n": 8,
@@ -329,13 +353,13 @@
   "by_snr": {
     "0.0": {
       "n": 88,
-      "hit": 87,
-      "pd": 0.9886
+      "hit": 88,
+      "pd": 1.0
     },
     "-5.0": {
       "n": 88,
-      "hit": 84,
-      "pd": 0.9545
+      "hit": 88,
+      "pd": 1.0
     },
     "-10.0": {
       "n": 88,
@@ -344,21 +368,20 @@
     },
     "-15.0": {
       "n": 88,
-      "hit": 86,
-      "pd": 0.9773
+      "hit": 87,
+      "pd": 0.9886
     }
   },
   "reasons": {
     "high_value_entel_fm": 31,
-    "no_signal": 33,
+    "no_signal": 32,
     "high_value_havequick": 32,
-    "high_value_link22": 31,
-    "high_value_link11": 30,
-    "unknown_signal": 6,
-    "high_value_link4a": 29,
+    "high_value_link11": 34,
+    "high_value_link4a": 50,
     "high_value_link16": 32,
+    "high_value_link22": 12,
     "ordinary_ordinary_digital": 32,
-    "ordinary_ordinary_fm": 32,
+    "ordinary_ordinary_fm": 33,
     "ordinary_ordinary_ofdm": 32,
     "ordinary_ordinary_tone": 32,
     "high_value_spy1d": 32,
@@ -373,18 +396,16 @@
       "havequick": 32
     },
     "link22": {
-      "link22": 15,
-      "link4a": 15,
+      "link4a": 18,
+      "link22": 12,
       "link11": 2
     },
     "link11": {
-      "link22": 1,
-      "link11": 28,
-      "link4a": 3
+      "link11": 31,
+      "link4a": 1
     },
     "link4a": {
-      "link4a": 15,
-      "link22": 16,
+      "link4a": 31,
       "link11": 1
     },
     "starlink": {
@@ -409,34 +430,7 @@
       "pred": "ordinary_noise",
       "is_hv": false,
       "reason": "no_signal",
-      "conf": 0.9991
-    },
-    {
-      "file": "link11/high_value/0096.mat",
-      "truth": "link11",
-      "snr_db": 0.0,
-      "pred": "link22",
-      "is_hv": true,
-      "reason": "high_value_link22",
-      "conf": 0.6438
-    },
-    {
-      "file": "link11/high_value/0100.mat",
-      "truth": "link11",
-      "snr_db": 0.0,
-      "pred": "link4a",
-      "is_hv": false,
-      "reason": "unknown_signal",
-      "conf": 0.4482
-    },
-    {
-      "file": "link11/high_value/0106.mat",
-      "truth": "link11",
-      "snr_db": -5.0,
-      "pred": "link4a",
-      "is_hv": false,
-      "reason": "unknown_signal",
-      "conf": 0.4529
+      "conf": 0.9794
     },
     {
       "file": "link11/high_value/0120.mat",
@@ -445,7 +439,16 @@
       "pred": "link4a",
       "is_hv": true,
       "reason": "high_value_link4a",
-      "conf": 0.9831
+      "conf": 0.9973
+    },
+    {
+      "file": "link22/high_value/0064.mat",
+      "truth": "link22",
+      "snr_db": 0.0,
+      "pred": "link4a",
+      "is_hv": true,
+      "reason": "high_value_link4a",
+      "conf": 0.9998
     },
     {
       "file": "link22/high_value/0065.mat",
@@ -454,7 +457,7 @@
       "pred": "link4a",
       "is_hv": true,
       "reason": "high_value_link4a",
-      "conf": 0.8831
+      "conf": 0.9997
     },
     {
       "file": "link22/high_value/0067.mat",
@@ -463,7 +466,7 @@
       "pred": "link4a",
       "is_hv": true,
       "reason": "high_value_link4a",
-      "conf": 0.9908
+      "conf": 1.0
     },
     {
       "file": "link22/high_value/0068.mat",
@@ -472,7 +475,7 @@
       "pred": "link4a",
       "is_hv": true,
       "reason": "high_value_link4a",
-      "conf": 0.9892
+      "conf": 0.9968
     },
     {
       "file": "link22/high_value/0070.mat",
@@ -481,16 +484,16 @@
       "pred": "link4a",
       "is_hv": true,
       "reason": "high_value_link4a",
-      "conf": 0.6651
+      "conf": 0.9946
     },
     {
       "file": "link22/high_value/0074.mat",
       "truth": "link22",
       "snr_db": -5.0,
       "pred": "link4a",
-      "is_hv": false,
-      "reason": "unknown_signal",
-      "conf": 0.5267
+      "is_hv": true,
+      "reason": "high_value_link4a",
+      "conf": 0.9993
     },
     {
       "file": "link22/high_value/0075.mat",
@@ -499,7 +502,7 @@
       "pred": "link4a",
       "is_hv": true,
       "reason": "high_value_link4a",
-      "conf": 0.7698
+      "conf": 0.9927
     },
     {
       "file": "link22/high_value/0077.mat",
@@ -508,7 +511,7 @@
       "pred": "link4a",
       "is_hv": true,
       "reason": "high_value_link4a",
-      "conf": 0.736
+      "conf": 0.9995
     },
     {
       "file": "link22/high_value/0078.mat",
@@ -517,7 +520,7 @@
       "pred": "link4a",
       "is_hv": true,
       "reason": "high_value_link4a",
-      "conf": 0.8445
+      "conf": 0.9997
     },
     {
       "file": "link22/high_value/0080.mat",
@@ -526,7 +529,7 @@
       "pred": "link4a",
       "is_hv": true,
       "reason": "high_value_link4a",
-      "conf": 0.9929
+      "conf": 0.9999
     },
     {
       "file": "link22/high_value/0081.mat",
@@ -535,7 +538,7 @@
       "pred": "link4a",
       "is_hv": true,
       "reason": "high_value_link4a",
-      "conf": 0.773
+      "conf": 0.9999
     },
     {
       "file": "link22/high_value/0082.mat",
@@ -544,7 +547,7 @@
       "pred": "link4a",
       "is_hv": true,
       "reason": "high_value_link4a",
-      "conf": 0.7347
+      "conf": 0.9996
     },
     {
       "file": "link22/high_value/0083.mat",
@@ -553,7 +556,16 @@
       "pred": "link4a",
       "is_hv": true,
       "reason": "high_value_link4a",
-      "conf": 0.7005
+      "conf": 0.9999
+    },
+    {
+      "file": "link22/high_value/0084.mat",
+      "truth": "link22",
+      "snr_db": -10.0,
+      "pred": "link4a",
+      "is_hv": true,
+      "reason": "high_value_link4a",
+      "conf": 0.9997
     },
     {
       "file": "link22/high_value/0085.mat",
@@ -562,7 +574,16 @@
       "pred": "link11",
       "is_hv": true,
       "reason": "high_value_link11",
-      "conf": 0.9915
+      "conf": 0.9998
+    },
+    {
+      "file": "link22/high_value/0086.mat",
+      "truth": "link22",
+      "snr_db": -10.0,
+      "pred": "link4a",
+      "is_hv": true,
+      "reason": "high_value_link4a",
+      "conf": 0.9992
     },
     {
       "file": "link22/high_value/0087.mat",
@@ -571,7 +592,7 @@
       "pred": "link11",
       "is_hv": true,
       "reason": "high_value_link11",
-      "conf": 0.9988
+      "conf": 0.9999
     },
     {
       "file": "link22/high_value/0088.mat",
@@ -580,16 +601,16 @@
       "pred": "link4a",
       "is_hv": true,
       "reason": "high_value_link4a",
-      "conf": 0.8654
+      "conf": 0.9976
     },
     {
       "file": "link22/high_value/0092.mat",
       "truth": "link22",
       "snr_db": -15.0,
       "pred": "link4a",
-      "is_hv": false,
-      "reason": "unknown_signal",
-      "conf": 0.4823
+      "is_hv": true,
+      "reason": "high_value_link4a",
+      "conf": 0.9958
     },
     {
       "file": "link22/high_value/0093.mat",
@@ -598,162 +619,18 @@
       "pred": "link4a",
       "is_hv": true,
       "reason": "high_value_link4a",
-      "conf": 0.8194
-    },
-    {
-      "file": "link4a/high_value/0131.mat",
-      "truth": "link4a",
-      "snr_db": 0.0,
-      "pred": "link22",
-      "is_hv": true,
-      "reason": "high_value_link22",
-      "conf": 0.9523
-    },
-    {
-      "file": "link4a/high_value/0132.mat",
-      "truth": "link4a",
-      "snr_db": 0.0,
-      "pred": "link22",
-      "is_hv": true,
-      "reason": "high_value_link22",
-      "conf": 0.5992
-    },
-    {
-      "file": "link4a/high_value/0133.mat",
-      "truth": "link4a",
-      "snr_db": 0.0,
-      "pred": "link22",
-      "is_hv": true,
-      "reason": "high_value_link22",
-      "conf": 0.6439
-    },
-    {
-      "file": "link4a/high_value/0134.mat",
-      "truth": "link4a",
-      "snr_db": 0.0,
-      "pred": "link22",
-      "is_hv": true,
-      "reason": "high_value_link22",
-      "conf": 0.8757
-    },
-    {
-      "file": "link4a/high_value/0136.mat",
-      "truth": "link4a",
-      "snr_db": -5.0,
-      "pred": "link22",
-      "is_hv": false,
-      "reason": "unknown_signal",
-      "conf": 0.5004
+      "conf": 0.9921
     },
     {
       "file": "link4a/high_value/0137.mat",
       "truth": "link4a",
       "snr_db": -5.0,
       "pred": "link11",
-      "is_hv": false,
-      "reason": "unknown_signal",
-      "conf": 0.5175
-    },
-    {
-      "file": "link4a/high_value/0140.mat",
-      "truth": "link4a",
-      "snr_db": -5.0,
-      "pred": "link22",
       "is_hv": true,
-      "reason": "high_value_link22",
-      "conf": 0.9583
-    },
-    {
-      "file": "link4a/high_value/0143.mat",
-      "truth": "link4a",
-      "snr_db": -5.0,
-      "pred": "link22",
-      "is_hv": true,
-      "reason": "high_value_link22",
-      "conf": 0.7966
-    },
-    {
-      "file": "link4a/high_value/0146.mat",
-      "truth": "link4a",
-      "snr_db": -10.0,
-      "pred": "link22",
-      "is_hv": true,
-      "reason": "high_value_link22",
-      "conf": 0.8663
-    },
-    {
-      "file": "link4a/high_value/0147.mat",
-      "truth": "link4a",
-      "snr_db": -10.0,
-      "pred": "link22",
-      "is_hv": true,
-      "reason": "high_value_link22",
-      "conf": 0.857
-    },
-    {
-      "file": "link4a/high_value/0152.mat",
-      "truth": "link4a",
-      "snr_db": -15.0,
-      "pred": "link22",
-      "is_hv": true,
-      "reason": "high_value_link22",
-      "conf": 0.9189
-    },
-    {
-      "file": "link4a/high_value/0153.mat",
-      "truth": "link4a",
-      "snr_db": -15.0,
-      "pred": "link22",
-      "is_hv": true,
-      "reason": "high_value_link22",
-      "conf": 0.6657
-    },
-    {
-      "file": "link4a/high_value/0154.mat",
-      "truth": "link4a",
-      "snr_db": -15.0,
-      "pred": "link22",
-      "is_hv": true,
-      "reason": "high_value_link22",
-      "conf": 0.5948
-    },
-    {
-      "file": "link4a/high_value/0155.mat",
-      "truth": "link4a",
-      "snr_db": -15.0,
-      "pred": "link22",
-      "is_hv": true,
-      "reason": "high_value_link22",
-      "conf": 0.9824
-    },
-    {
-      "file": "link4a/high_value/0156.mat",
-      "truth": "link4a",
-      "snr_db": -15.0,
-      "pred": "link22",
-      "is_hv": true,
-      "reason": "high_value_link22",
-      "conf": 0.9322
-    },
-    {
-      "file": "link4a/high_value/0157.mat",
-      "truth": "link4a",
-      "snr_db": -15.0,
-      "pred": "link22",
-      "is_hv": true,
-      "reason": "high_value_link22",
-      "conf": 0.9449
-    },
-    {
-      "file": "link4a/high_value/0159.mat",
-      "truth": "link4a",
-      "snr_db": -15.0,
-      "pred": "link22",
-      "is_hv": true,
-      "reason": "high_value_link22",
-      "conf": 0.674
+      "reason": "high_value_link11",
+      "conf": 0.9834
     }
   ],
   "false_accept_rows": [],
-  "t_low": 0.55
+  "t_hv": 0.6
 }

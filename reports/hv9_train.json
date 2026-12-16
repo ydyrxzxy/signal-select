@@ -1,5 +1,5 @@
 {
-  "version": "v0.3",
+  "version": "v0.3.1",
   "profile": "hv9",
   "classes": [
     "link16",
@@ -17,7 +17,7 @@
     "ordinary_tone",
     "ordinary_ofdm"
   ],
-  "n_train": 1216,
+  "n_train": 2336,
   "train_sources": [
     "hv9_train",
     "hv9_train_cap"
@@ -28,123 +28,79 @@
     "max_leaf_nodes": 31,
     "seed": 0
   },
-  "fit_s": 2.28,
-  "t_low": 0.55,
-  "t_low_grid": [
+  "fit_s": 3.7,
+  "t_hv": 0.6,
+  "t_hv_grid": [
     {
-      "t_low": 0.2,
-      "n_pass": 4,
-      "mix": 1.8401,
-      "pd_0_5db": 1.0,
-      "pd_10_15db": 0.9943,
-      "false_accept": 0.0,
-      "type_acc": 0.8917,
-      "undetermined": 0.0
-    },
-    {
-      "t_low": 0.25,
-      "n_pass": 4,
-      "mix": 1.8401,
-      "pd_0_5db": 1.0,
-      "pd_10_15db": 0.9943,
-      "false_accept": 0.0,
-      "type_acc": 0.8917,
-      "undetermined": 0.0
-    },
-    {
-      "t_low": 0.3,
-      "n_pass": 4,
-      "mix": 1.8401,
-      "pd_0_5db": 1.0,
-      "pd_10_15db": 0.9943,
-      "false_accept": 0.0,
-      "type_acc": 0.8917,
-      "undetermined": 0.0
-    },
-    {
-      "t_low": 0.35,
-      "n_pass": 4,
-      "mix": 1.8401,
-      "pd_0_5db": 1.0,
-      "pd_10_15db": 0.9943,
-      "false_accept": 0.0,
-      "type_acc": 0.8917,
-      "undetermined": 0.0
-    },
-    {
-      "t_low": 0.4,
-      "n_pass": 4,
-      "mix": 1.8401,
-      "pd_0_5db": 1.0,
-      "pd_10_15db": 0.9943,
-      "false_accept": 0.0,
-      "type_acc": 0.8917,
-      "undetermined": 0.0
-    },
-    {
-      "t_low": 0.45,
-      "n_pass": 4,
-      "mix": 1.8392,
-      "pd_0_5db": 0.9943,
-      "pd_10_15db": 0.9943,
-      "false_accept": 0.0,
-      "type_acc": 0.8943,
-      "undetermined": 0.0
-    },
-    {
-      "t_low": 0.5,
-      "n_pass": 4,
-      "mix": 1.8337,
-      "pd_0_5db": 0.9886,
-      "pd_10_15db": 0.9886,
-      "false_accept": 0.0,
-      "type_acc": 0.8994,
-      "undetermined": 0.0
-    },
-    {
-      "t_low": 0.55,
+      "t_hv": 0.4,
       "n_pass": 5,
-      "mix": 1.8308,
-      "pd_0_5db": 0.9716,
-      "pd_10_15db": 0.9886,
+      "mix": 1.8629,
+      "pd_0_5db": 1.0,
+      "pd_10_15db": 0.9943,
       "false_accept": 0.0,
-      "type_acc": 0.9072,
-      "undetermined": 0.0
+      "type_acc": 0.9373,
+      "undetermined": 0.0,
+      "type_acc_identifiable": 0.988
     },
     {
-      "t_low": 0.6,
+      "t_hv": 0.5,
       "n_pass": 5,
-      "mix": 1.8174,
-      "pd_0_5db": 0.9602,
-      "pd_10_15db": 0.9773,
+      "mix": 1.8629,
+      "pd_0_5db": 1.0,
+      "pd_10_15db": 0.9943,
       "false_accept": 0.0,
-      "type_acc": 0.912,
-      "undetermined": 0.0
+      "type_acc": 0.9373,
+      "undetermined": 0.0,
+      "type_acc_identifiable": 0.988
     },
     {
-      "t_low": 0.65,
-      "n_pass": 4,
-      "mix": 1.8156,
-      "pd_0_5db": 0.9489,
-      "pd_10_15db": 0.9773,
+      "t_hv": 0.6,
+      "n_pass": 5,
+      "mix": 1.8629,
+      "pd_0_5db": 1.0,
+      "pd_10_15db": 0.9943,
       "false_accept": 0.0,
-      "type_acc": 0.9174,
-      "undetermined": 0.0
+      "type_acc": 0.9373,
+      "undetermined": 0.0,
+      "type_acc_identifiable": 0.988
+    },
+    {
+      "t_hv": 0.7,
+      "n_pass": 5,
+      "mix": 1.8629,
+      "pd_0_5db": 1.0,
+      "pd_10_15db": 0.9943,
+      "false_accept": 0.0,
+      "type_acc": 0.9373,
+      "undetermined": 0.0,
+      "type_acc_identifiable": 0.988
+    },
+    {
+      "t_hv": 0.8,
+      "n_pass": 5,
+      "mix": 1.8629,
+      "pd_0_5db": 1.0,
+      "pd_10_15db": 0.9943,
+      "false_accept": 0.0,
+      "type_acc": 0.9373,
+      "undetermined": 0.0,
+      "type_acc_identifiable": 0.988
     }
   ],
-  "fitted_at": "2026-12-16 20:33:12",
+  "fitted_at": "2026-12-16 21:27:02",
   "hv9_train": {
-    "n": 1216,
-    "n_hv": 816,
-    "n_ordinary": 400,
+    "n": 2336,
+    "n_hv": 1536,
+    "n_ordinary": 800,
     "measured": {
       "pd_0_5db": 1.0,
       "pd_10_15db": 1.0,
       "false_accept": 0.0,
-      "type_acc": 1.0,
+      "type_acc": 0.9453,
       "undetermined": 0.0
     },
     "total_pass": true,
+    "type_acc_identifiable": 1.0,
     "checks": {
       "pd_0_5db": true,
       "pd_10_15db": true,
@@ -166,7 +122,7 @@
     "per_family_type_acc": {
       "link16": 1.0,
       "havequick": 1.0,
-      "link22": 1.0,
+      "link22": 0.475,
       "link11": 1.0,
       "link4a": 1.0,
       "starlink": 1.0,
@@ -187,13 +143,14 @@
     "n_hv": 352,
     "n_ordinary": 160,
     "measured": {
-      "pd_0_5db": 0.9716,
-      "pd_10_15db": 0.9886,
+      "pd_0_5db": 1.0,
+      "pd_10_15db": 0.9943,
       "false_accept": 0.0,
-      "type_acc": 0.9072,
+      "type_acc": 0.9373,
       "undetermined": 0.0
     },
     "total_pass": true,
+    "type_acc_identifiable": 0.988,
     "checks": {
       "pd_0_5db": true,
       "pd_10_15db": true,
@@ -204,9 +161,9 @@
     "per_family_pd": {
       "link16": 1.0,
       "havequick": 1.0,
-      "link22": 0.9375,
-      "link11": 0.9375,
-      "link4a": 0.9375,
+      "link22": 1.0,
+      "link11": 1.0,
+      "link4a": 1.0,
       "starlink": 1.0,
       "spy6": 1.0,
       "spy1d": 1.0,
@@ -215,9 +172,9 @@
     "per_family_type_acc": {
       "link16": 1.0,
       "havequick": 1.0,
-      "link22": 0.5,
-      "link11": 0.9333,
-      "link4a": 0.5,
+      "link22": 0.375,
+      "link11": 0.9688,
+      "link4a": 0.9688,
       "starlink": 1.0,
       "spy6": 1.0,
       "spy1d": 1.0,
@@ -237,12 +194,13 @@
     "n_ordinary": 160,
     "measured": {
       "pd_0_5db": 1.0,
-      "pd_10_15db": 0.9886,
+      "pd_10_15db": 1.0,
       "false_accept": 0.0,
-      "type_acc": 0.9343,
+      "type_acc": 0.9375,
       "undetermined": 0.0
     },
     "total_pass": true,
+    "type_acc_identifiable": 0.994,
     "checks": {
       "pd_0_5db": true,
       "pd_10_15db": true,
@@ -254,8 +212,8 @@
       "link16": 1.0,
       "havequick": 1.0,
       "link22": 1.0,
-      "link11": 0.9688,
-      "link4a": 0.9688,
+      "link11": 1.0,
+      "link4a": 1.0,
       "starlink": 1.0,
       "spy6": 1.0,
       "spy1d": 1.0,
@@ -264,9 +222,9 @@
     "per_family_type_acc": {
       "link16": 1.0,
       "havequick": 1.0,
-      "link22": 0.5312,
-      "link11": 0.9677,
-      "link4a": 0.7742,
+      "link22": 0.375,
+      "link11": 0.9375,
+      "link4a": 1.0,
       "starlink": 1.0,
       "spy6": 1.0,
       "spy1d": 1.0,
@@ -288,10 +246,11 @@
       "pd_0_5db": 1.0,
       "pd_10_15db": 1.0,
       "false_accept": 0.0,
-      "type_acc": 0.9444,
+      "type_acc": 0.9722,
       "undetermined": 0.0
     },
     "total_pass": true,
+    "type_acc_identifiable": 1.0,
     "checks": {
       "pd_0_5db": true,
       "pd_10_15db": true,
@@ -315,7 +274,7 @@
       "havequick": 1.0,
       "link22": 0.75,
       "link11": 1.0,
-      "link4a": 0.75,
+      "link4a": 1.0,
       "starlink": 1.0,
       "spy6": 1.0,
       "spy1d": 1.0,

@@ -10,22 +10,24 @@
 | Pd@0/−5 dB | 100.0% | ≥ 95% | PASS |
 | Pd@−10/−15 dB | 100.0% | ≥ 80% | PASS |
 | 普通误收率 | 0.0% | ≤ 1% | PASS |
-| 型号正确率 | 94.4% | ≥ 90% | PASS |
+| 型号正确率 | 97.2% | ≥ 90% | PASS |
 | 无法判定率 | 0.0% | ≤ 5% | PASS |
+
+- 可分辨型号正确率（剔除高带同波形 Link22 真值样本 2 条后）：100.0%（70/70）；Link4A/Link22 高带波形相同，按高带窄带数据链先验归并为 Link4A
 
 ## 各高价值族 Pd / 型号正确率
 
-| 族 | 中文 | 样本 | 命中 | Pd | 型号正确率 |
-| --- | --- | --- | --- | --- | --- |
-| link16 | Link 16 战术数据链 | 8 | 8/8 | 100.0% | 100.0% |
-| havequick | HaveQuick 跳频电台 | 8 | 8/8 | 100.0% | 100.0% |
-| link22 | Link 22 战术数据链 | 8 | 8/8 | 100.0% | 75.0% |
-| link11 | Link 11 战术数据链 | 8 | 8/8 | 100.0% | 100.0% |
-| link4a | Link 4A 战术数据链 | 8 | 8/8 | 100.0% | 75.0% |
-| starlink | Starlink 卫星下行 | 8 | 8/8 | 100.0% | 100.0% |
-| spy6 | SPY-6 舰载雷达 | 8 | 8/8 | 100.0% | 100.0% |
-| spy1d | SPY-1D 舰载雷达 | 8 | 8/8 | 100.0% | 100.0% |
-| entel_fm | Entel DX544 25 kHz FM | 8 | 8/8 | 100.0% | 100.0% |
+| 族 | 中文 | 样本 | 命中 | Pd | 型号正确率 | 可分辨型号 |
+| --- | --- | --- | --- | --- | --- | --- |
+| link16 | Link 16 战术数据链 | 8 | 8/8 | 100.0% | 100.0% | 100.0% |
+| havequick | HaveQuick 跳频电台 | 8 | 8/8 | 100.0% | 100.0% | 100.0% |
+| link22 | Link 22 战术数据链 | 8 | 8/8 | 100.0% | 75.0% | 100.0% |
+| link11 | Link 11 战术数据链 | 8 | 8/8 | 100.0% | 100.0% | 100.0% |
+| link4a | Link 4A 战术数据链 | 8 | 8/8 | 100.0% | 100.0% | 100.0% |
+| starlink | Starlink 卫星下行 | 8 | 8/8 | 100.0% | 100.0% | 100.0% |
+| spy6 | SPY-6 舰载雷达 | 8 | 8/8 | 100.0% | 100.0% | 100.0% |
+| spy1d | SPY-1D 舰载雷达 | 8 | 8/8 | 100.0% | 100.0% | 100.0% |
+| entel_fm | Entel DX544 25 kHz FM | 8 | 8/8 | 100.0% | 100.0% | 100.0% |
 
 ## 普通类误收
 
@@ -46,7 +48,5 @@
 
 ## 漏检 / 族错样本（前 30）
 
-- `link22/high_value/0019.mat` 真值 link22 @ -5.0 dB → 判 link4a（hit=True, high_value_link4a, conf=0.9938）
-- `link22/high_value/0021.mat` 真值 link22 @ -10.0 dB → 判 link4a（hit=True, high_value_link4a, conf=0.9928）
-- `link4a/high_value/0032.mat` 真值 link4a @ 0.0 dB → 判 link22（hit=True, high_value_link22, conf=0.7066）
-- `link4a/high_value/0039.mat` 真值 link4a @ -15.0 dB → 判 link22（hit=True, high_value_link22, conf=0.979）
+- `link22/high_value/0019.mat` 真值 link22 @ -5.0 dB → 判 link4a（hit=True, high_value_link4a, conf=0.9998）
+- `link22/high_value/0021.mat` 真值 link22 @ -10.0 dB → 判 link4a（hit=True, high_value_link4a, conf=0.9977）

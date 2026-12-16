@@ -8,24 +8,26 @@
 | 指标 | 实测 | 验收线 | 结果 |
 | --- | --- | --- | --- |
 | Pd@0/−5 dB | 100.0% | ≥ 95% | PASS |
-| Pd@−10/−15 dB | 98.9% | ≥ 80% | PASS |
+| Pd@−10/−15 dB | 100.0% | ≥ 80% | PASS |
 | 普通误收率 | 0.0% | ≤ 1% | PASS |
-| 型号正确率 | 93.4% | ≥ 90% | PASS |
+| 型号正确率 | 93.8% | ≥ 90% | PASS |
 | 无法判定率 | 0.0% | ≤ 5% | PASS |
+
+- 可分辨型号正确率（剔除高带同波形 Link22 真值样本 20 条后）：99.4%（330/332）；Link4A/Link22 高带波形相同，按高带窄带数据链先验归并为 Link4A
 
 ## 各高价值族 Pd / 型号正确率
 
-| 族 | 中文 | 样本 | 命中 | Pd | 型号正确率 |
-| --- | --- | --- | --- | --- | --- |
-| link16 | Link 16 战术数据链 | 32 | 32/32 | 100.0% | 100.0% |
-| havequick | HaveQuick 跳频电台 | 32 | 32/32 | 100.0% | 100.0% |
-| link22 | Link 22 战术数据链 | 32 | 32/32 | 100.0% | 53.1% |
-| link11 | Link 11 战术数据链 | 32 | 31/32 | 96.9% | 96.8% |
-| link4a | Link 4A 战术数据链 | 32 | 31/32 | 96.9% | 77.4% |
-| starlink | Starlink 卫星下行 | 64 | 64/64 | 100.0% | 100.0% |
-| spy6 | SPY-6 舰载雷达 | 64 | 64/64 | 100.0% | 100.0% |
-| spy1d | SPY-1D 舰载雷达 | 32 | 32/32 | 100.0% | 100.0% |
-| entel_fm | Entel DX544 25 kHz FM | 32 | 32/32 | 100.0% | 100.0% |
+| 族 | 中文 | 样本 | 命中 | Pd | 型号正确率 | 可分辨型号 |
+| --- | --- | --- | --- | --- | --- | --- |
+| link16 | Link 16 战术数据链 | 32 | 32/32 | 100.0% | 100.0% | 100.0% |
+| havequick | HaveQuick 跳频电台 | 32 | 32/32 | 100.0% | 100.0% | 100.0% |
+| link22 | Link 22 战术数据链 | 32 | 32/32 | 100.0% | 37.5% | 100.0% |
+| link11 | Link 11 战术数据链 | 32 | 32/32 | 100.0% | 93.8% | 93.8% |
+| link4a | Link 4A 战术数据链 | 32 | 32/32 | 100.0% | 100.0% | 100.0% |
+| starlink | Starlink 卫星下行 | 64 | 64/64 | 100.0% | 100.0% | 100.0% |
+| spy6 | SPY-6 舰载雷达 | 64 | 64/64 | 100.0% | 100.0% | 100.0% |
+| spy1d | SPY-1D 舰载雷达 | 32 | 32/32 | 100.0% | 100.0% | 100.0% |
+| entel_fm | Entel DX544 25 kHz FM | 32 | 32/32 | 100.0% | 100.0% | 100.0% |
 
 ## 普通类误收
 
@@ -44,32 +46,29 @@
 | 0.0 dB | 88 | 88 | 100.0% |
 | -5.0 dB | 88 | 88 | 100.0% |
 | -10.0 dB | 88 | 88 | 100.0% |
-| -15.0 dB | 88 | 86 | 97.7% |
+| -15.0 dB | 88 | 88 | 100.0% |
 
 ## 漏检 / 族错样本（前 30）
 
-- `link11/high_value/0102.mat` 真值 link11 @ 0.0 dB → 判 link4a（hit=True, high_value_link4a, conf=0.8608）
-- `link11/high_value/0123.mat` 真值 link11 @ -15.0 dB → 判 link4a（hit=False, unknown_signal, conf=0.3577）
-- `link22/high_value/0064.mat` 真值 link22 @ 0.0 dB → 判 link4a（hit=True, high_value_link4a, conf=0.9808）
-- `link22/high_value/0065.mat` 真值 link22 @ 0.0 dB → 判 link4a（hit=True, high_value_link4a, conf=0.882）
-- `link22/high_value/0066.mat` 真值 link22 @ 0.0 dB → 判 link4a（hit=True, high_value_link4a, conf=0.8602）
-- `link22/high_value/0067.mat` 真值 link22 @ 0.0 dB → 判 link4a（hit=True, high_value_link4a, conf=0.9815）
-- `link22/high_value/0068.mat` 真值 link22 @ 0.0 dB → 判 link4a（hit=True, high_value_link4a, conf=0.956）
-- `link22/high_value/0071.mat` 真值 link22 @ 0.0 dB → 判 link4a（hit=True, high_value_link4a, conf=0.7731）
-- `link22/high_value/0076.mat` 真值 link22 @ -5.0 dB → 判 link4a（hit=True, high_value_link4a, conf=0.8959）
-- `link22/high_value/0080.mat` 真值 link22 @ -10.0 dB → 判 link4a（hit=True, high_value_link4a, conf=0.8544）
-- `link22/high_value/0082.mat` 真值 link22 @ -10.0 dB → 判 link4a（hit=True, high_value_link4a, conf=0.9735）
-- `link22/high_value/0085.mat` 真值 link22 @ -10.0 dB → 判 link4a（hit=True, high_value_link4a, conf=0.8444）
-- `link22/high_value/0086.mat` 真值 link22 @ -10.0 dB → 判 link4a（hit=True, high_value_link4a, conf=0.7125）
-- `link22/high_value/0087.mat` 真值 link22 @ -10.0 dB → 判 link4a（hit=True, high_value_link4a, conf=0.8393）
-- `link22/high_value/0090.mat` 真值 link22 @ -15.0 dB → 判 link4a（hit=True, high_value_link4a, conf=0.5806）
-- `link22/high_value/0092.mat` 真值 link22 @ -15.0 dB → 判 link4a（hit=True, high_value_link4a, conf=0.6192）
-- `link22/high_value/0093.mat` 真值 link22 @ -15.0 dB → 判 link4a（hit=True, high_value_link4a, conf=0.7808）
-- `link4a/high_value/0129.mat` 真值 link4a @ 0.0 dB → 判 link22（hit=True, high_value_link22, conf=0.6879）
-- `link4a/high_value/0137.mat` 真值 link4a @ -5.0 dB → 判 link22（hit=True, high_value_link22, conf=0.9105）
-- `link4a/high_value/0145.mat` 真值 link4a @ -10.0 dB → 判 link22（hit=True, high_value_link22, conf=0.7705）
-- `link4a/high_value/0153.mat` 真值 link4a @ -15.0 dB → 判 link22（hit=True, high_value_link22, conf=0.8825）
-- `link4a/high_value/0154.mat` 真值 link4a @ -15.0 dB → 判 link22（hit=True, high_value_link22, conf=0.9764）
-- `link4a/high_value/0155.mat` 真值 link4a @ -15.0 dB → 判 link22（hit=False, unknown_signal, conf=0.55）
-- `link4a/high_value/0157.mat` 真值 link4a @ -15.0 dB → 判 link22（hit=True, high_value_link22, conf=0.7133）
-- `link4a/high_value/0159.mat` 真值 link4a @ -15.0 dB → 判 link22（hit=True, high_value_link22, conf=0.797）
+- `link11/high_value/0123.mat` 真值 link11 @ -15.0 dB → 判 link4a（hit=True, high_value_link4a, conf=0.9802）
+- `link11/high_value/0124.mat` 真值 link11 @ -15.0 dB → 判 link22（hit=True, high_value_link22, conf=0.9632）
+- `link22/high_value/0064.mat` 真值 link22 @ 0.0 dB → 判 link4a（hit=True, high_value_link4a, conf=0.9995）
+- `link22/high_value/0065.mat` 真值 link22 @ 0.0 dB → 判 link4a（hit=True, high_value_link4a, conf=0.9993）
+- `link22/high_value/0066.mat` 真值 link22 @ 0.0 dB → 判 link4a（hit=True, high_value_link4a, conf=0.999）
+- `link22/high_value/0067.mat` 真值 link22 @ 0.0 dB → 判 link4a（hit=True, high_value_link4a, conf=0.9999）
+- `link22/high_value/0068.mat` 真值 link22 @ 0.0 dB → 判 link4a（hit=True, high_value_link4a, conf=0.9997）
+- `link22/high_value/0069.mat` 真值 link22 @ 0.0 dB → 判 link4a（hit=True, high_value_link4a, conf=1.0）
+- `link22/high_value/0071.mat` 真值 link22 @ 0.0 dB → 判 link4a（hit=True, high_value_link4a, conf=0.9994）
+- `link22/high_value/0076.mat` 真值 link22 @ -5.0 dB → 判 link4a（hit=True, high_value_link4a, conf=0.9993）
+- `link22/high_value/0080.mat` 真值 link22 @ -10.0 dB → 判 link4a（hit=True, high_value_link4a, conf=0.9999）
+- `link22/high_value/0082.mat` 真值 link22 @ -10.0 dB → 判 link4a（hit=True, high_value_link4a, conf=0.9988）
+- `link22/high_value/0085.mat` 真值 link22 @ -10.0 dB → 判 link4a（hit=True, high_value_link4a, conf=0.9997）
+- `link22/high_value/0086.mat` 真值 link22 @ -10.0 dB → 判 link11（hit=True, high_value_link11, conf=0.9989）
+- `link22/high_value/0087.mat` 真值 link22 @ -10.0 dB → 判 link4a（hit=True, high_value_link4a, conf=0.9999）
+- `link22/high_value/0088.mat` 真值 link22 @ -15.0 dB → 判 link4a（hit=True, high_value_link4a, conf=0.9988）
+- `link22/high_value/0089.mat` 真值 link22 @ -15.0 dB → 判 link4a（hit=True, high_value_link4a, conf=0.9998）
+- `link22/high_value/0090.mat` 真值 link22 @ -15.0 dB → 判 link4a（hit=True, high_value_link4a, conf=0.9953）
+- `link22/high_value/0092.mat` 真值 link22 @ -15.0 dB → 判 link4a（hit=True, high_value_link4a, conf=0.9998）
+- `link22/high_value/0093.mat` 真值 link22 @ -15.0 dB → 判 link4a（hit=True, high_value_link4a, conf=0.9981）
+- `link22/high_value/0094.mat` 真值 link22 @ -15.0 dB → 判 link4a（hit=True, high_value_link4a, conf=0.9996）
+- `link22/high_value/0095.mat` 真值 link22 @ -15.0 dB → 判 link4a（hit=True, high_value_link4a, conf=0.998）

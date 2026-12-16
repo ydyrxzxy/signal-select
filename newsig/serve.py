@@ -89,9 +89,11 @@ def _truth_index() -> dict[str, tuple[str, str, float | None]]:
     bases: list[Path] = [MENSAD_DEV, MENSAD_UNSEEN]
     # hv9 生成/预览数据集（仓库 data/* 与 MenSAD _work/ds_preview）
     bases += sorted(p.parent for p in (ROOT / "data").glob("*/dataset.json"))
-    ds_preview = MENSAD_DEV.parents[2] / "_work" / "ds_preview" if len(MENSAD_DEV.parents) > 2 else None
-    if ds_preview is not None and (ds_preview / "dataset.json").exists():
-        bases.append(ds_preview)
+    for anc in MENSAD_DEV.parents:  # 从数据目录逐级上溯，找到 <MenSAD>/_work/ds_preview
+        cand = anc / "_work" / "ds_preview"
+        if (cand / "dataset.json").exists():
+            bases.append(cand)
+            break
     for base in bases:
         p = base / "dataset.json"
         if not p.exists():

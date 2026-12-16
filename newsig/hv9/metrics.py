@@ -5,6 +5,10 @@
   * Pd@0/−5 与 Pd@−10/−15：按 SNR 分组统计高价值族命中率。
   * 普通误收率：普通/噪声类被判为高价值的条数 / 普通类总条数。
   * 无法判定率：no_fc / too_short（缺中心频率或过短）占比；hv9 输入均带 fc/fs 且 ≥20 ms → 0。
+  * 可分辨型号正确率（type_acc_identifiable）：Link4A/Link22 在高带 225–400 MHz 的
+    数据生成参数完全相同（同波形），只能靠先验把高带这两类归并为 Link4A；因此把
+    高带 Link22 真值记作"同波形不可分辨"样本，单独给出剔除后的型号正确率，避免
+    把物理不可分误读为算法缺陷（原 type_acc 口径保留并照常参与验收）。
   * 验收线：Pd@0/−5 ≥ 95%、Pd@−10/−15 ≥ 80%、普通误收率 ≤ 1%、型号正确率 ≥ 90%、无法判定 ≤ 5%。
 """
 from __future__ import annotations
@@ -12,6 +16,7 @@ from __future__ import annotations
 from collections import Counter, defaultdict
 
 from ..taxonomy import HV9_FAMILY_ZH, HV9_HV_CLASSES, HV9_ORDINARY_CLASSES
+from . import rules
 
 TARGETS: dict[str, float] = {
     "pd_0_5db": 0.95,
@@ -50,6 +55,8 @@ def summarize(rows: list[dict], *, targets: dict[str, float] | None = None) -> d
             continue
         hit = [r for r in sub if r.get("is_high_value")]
         ok = [r for r in hit if r.get("family") == fam]
+        ident_hit = [r for r in hit if not rules.is_confusable_truth(fam, r.get("fc_hz"))]
+        ident_ok = [r for r in ident_hit if r.get("family") == fam]
         per_family[fam] = {
             "zh": HV9_FAMILY_ZH.get(fam, fam),
             "n": len(sub),
@@ -57,6 +64,9 @@ def summarize(rows: list[dict], *, targets: dict[str, float] | None = None) -> d
             "correct": len(ok),
             "pd": round(_rate(len(hit), len(sub)), 4),
             "type_acc": round(_rate(len(ok), len(hit)), 4) if hit else None,
+            "n_confusable": len(hit) - len(ident_hit),
+            "type_acc_identifiable": (round(_rate(len(ident_ok), len(ident_hit)), 4)
+                                      if ident_hit else None),
             "by_snr": {
                 str(s): {"n": len(ss), "hit": sum(1 for r in ss if r.get("is_high_value"))}
                 for s in sorted({r.get("snr_db") for r in sub}, reverse=True)
@@ -81,6 +91,10 @@ def summarize(rows: list[dict], *, targets: dict[str, float] | None = None) -> d
     n_hv = len(hv_rows)
     n_hit = sum(1 for r in hv_rows if r.get("is_high_value"))
     n_type_ok = sum(1 for r in hv_rows if r.get("is_high_value") and r.get("family") == r.get("truth"))
+    ident_hit = [r for r in hv_rows if r.get("is_high_value")
+                 and not rules.is_confusable_truth(r.get("truth"), r.get("fc_hz"))]
+    n_ident = len(ident_hit)
+    n_ident_ok = sum(1 for r in ident_hit if r.get("family") == r.get("truth"))
     n_ord = len(ord_rows)
     n_fa = sum(1 for r in ord_rows if r.get("is_high_value"))
     n_undet = sum(1 for r in rows if str(r.get("reason", "")).startswith(("no_fc", "too_short")))
@@ -98,6 +112,7 @@ def summarize(rows: list[dict], *, targets: dict[str, float] | None = None) -> d
     pd_10_15 = _rate(sum(1 for r in sub1015 if r.get("is_high_value")), len(sub1015))
     false_accept = _rate(n_fa, n_ord)
     type_acc = _rate(n_type_ok, n_hit)
+    type_acc_ident = _rate(n_ident_ok, n_ident)
     undetermined = _rate(n_undet, len(rows))
 
     measured = {
@@ -131,6 +146,10 @@ def summarize(rows: list[dict], *, targets: dict[str, float] | None = None) -> d
     return {
         "n": len(rows), "n_hv": n_hv, "n_ordinary": n_ord,
         "n_hit": n_hit, "n_type_ok": n_type_ok, "n_false_accept": n_fa, "n_undetermined": n_undet,
+        "type_acc_identifiable": {
+            "value": round(type_acc_ident, 4), "n_hit": n_ident, "n_correct": n_ident_ok,
+            "n_confusable": n_hit - n_ident,
+        },
         "measured": measured, "targets": tg, "checks": checks,
         "total_pass": bool(all(c["pass"] for c in checks.values())),
         "per_family": per_family, "ordinary_by_family": ord_by_family, "by_snr": by_snr,
@@ -154,11 +173,17 @@ def format_md(summary: dict, *, title: str = "hv9 评测") -> str:
     ]
     for k, c in summary["checks"].items():
         lines.append(f"| {c['name']} | {c['value']*100:.1f}% | {'≤' if k in LOWER_BETTER else '≥'} {c['target']*100:g}% | {'PASS' if c['pass'] else 'FAIL'} |")
+    ident = summary.get("type_acc_identifiable")
+    if ident:
+        lines += ["", (f"- 可分辨型号正确率（剔除高带同波形 Link22 真值样本 {ident['n_confusable']} 条后）："
+                       f"{ident['value']*100:.1f}%（{ident['n_correct']}/{ident['n_hit']}）；"
+                       "Link4A/Link22 高带波形相同，按高带窄带数据链先验归并为 Link4A")]
     lines += ["", "## 各高价值族 Pd / 型号正确率", "",
-              "| 族 | 中文 | 样本 | 命中 | Pd | 型号正确率 |", "| --- | --- | --- | --- | --- | --- |"]
+              "| 族 | 中文 | 样本 | 命中 | Pd | 型号正确率 | 可分辨型号 |", "| --- | --- | --- | --- | --- | --- | --- |"]
     for fam, d in summary["per_family"].items():
         ta = f"{d['type_acc']*100:.1f}%" if d["type_acc"] is not None else "—"
-        lines.append(f"| {fam} | {d['zh']} | {d['n']} | {d['hit']}/{d['n']} | {d['pd']*100:.1f}% | {ta} |")
+        tia = f"{d['type_acc_identifiable']*100:.1f}%" if d.get("type_acc_identifiable") is not None else "—"
+        lines.append(f"| {fam} | {d['zh']} | {d['n']} | {d['hit']}/{d['n']} | {d['pd']*100:.1f}% | {ta} | {tia} |")
     lines += ["", "## 普通类误收", "", "| 类 | 中文 | 样本 | 误收 | 误收率 | 误判去向 |", "| --- | --- | --- | --- | --- | --- |"]
     for fam, d in summary["ordinary_by_family"].items():
         lines.append(f"| {fam} | {d['zh']} | {d['n']} | {d['false_accept']} | {d['rate']*100:.1f}% | {d['preds'] or '—'} |")

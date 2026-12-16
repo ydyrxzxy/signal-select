@@ -1,7 +1,9 @@
 {
-  "version": "v0.3",
-  "t_low": 0.55,
+  "version": "v0.3.1",
+  "t_hv": 0.6,
+  "t_low": 0.35,
   "t_noise": 0.6,
+  "type_prior": true,
   "mask_feasible": true,
   "classes": [
     "link16",
@@ -38,10 +40,10 @@
     "ordinary_ofdm"
   ],
   "thresholds": {
-    "t_low": 0.55
+    "t_hv": 0.6
   },
   "metrics": {
-    "version": "v0.3",
+    "version": "v0.3.1",
     "profile": "hv9",
     "classes": [
       "link16",
@@ -59,7 +61,7 @@
       "ordinary_tone",
       "ordinary_ofdm"
     ],
-    "n_train": 1216,
+    "n_train": 2336,
     "train_sources": [
       "hv9_train",
       "hv9_train_cap"
@@ -70,21 +72,22 @@
       "max_leaf_nodes": 31,
       "seed": 0
     },
-    "fit_s": 2.28,
-    "t_low": 0.55,
-    "fitted_at": "2026-12-16 20:33:12",
+    "fit_s": 3.7,
+    "t_hv": 0.6,
+    "fitted_at": "2026-12-16 21:27:02",
     "hv9_train": {
-      "n": 1216,
-      "n_hv": 816,
-      "n_ordinary": 400,
+      "n": 2336,
+      "n_hv": 1536,
+      "n_ordinary": 800,
       "measured": {
         "pd_0_5db": 1.0,
         "pd_10_15db": 1.0,
         "false_accept": 0.0,
-        "type_acc": 1.0,
+        "type_acc": 0.9453,
         "undetermined": 0.0
       },
       "total_pass": true,
+      "type_acc_identifiable": 1.0,
       "checks": {
         "pd_0_5db": true,
         "pd_10_15db": true,
@@ -106,7 +109,7 @@
       "per_family_type_acc": {
         "link16": 1.0,
         "havequick": 1.0,
-        "link22": 1.0,
+        "link22": 0.475,
         "link11": 1.0,
         "link4a": 1.0,
         "starlink": 1.0,
@@ -127,13 +130,14 @@
       "n_hv": 352,
       "n_ordinary": 160,
       "measured": {
-        "pd_0_5db": 0.9716,
-        "pd_10_15db": 0.9886,
+        "pd_0_5db": 1.0,
+        "pd_10_15db": 0.9943,
         "false_accept": 0.0,
-        "type_acc": 0.9072,
+        "type_acc": 0.9373,
         "undetermined": 0.0
       },
       "total_pass": true,
+      "type_acc_identifiable": 0.988,
       "checks": {
         "pd_0_5db": true,
         "pd_10_15db": true,
@@ -144,9 +148,9 @@
       "per_family_pd": {
         "link16": 1.0,
         "havequick": 1.0,
-        "link22": 0.9375,
-        "link11": 0.9375,
-        "link4a": 0.9375,
+        "link22": 1.0,
+        "link11": 1.0,
+        "link4a": 1.0,
         "starlink": 1.0,
         "spy6": 1.0,
         "spy1d": 1.0,
@@ -155,9 +159,9 @@
       "per_family_type_acc": {
         "link16": 1.0,
         "havequick": 1.0,
-        "link22": 0.5,
-        "link11": 0.9333,
-        "link4a": 0.5,
+        "link22": 0.375,
+        "link11": 0.9688,
+        "link4a": 0.9688,
         "starlink": 1.0,
         "spy6": 1.0,
         "spy1d": 1.0,
@@ -177,12 +181,13 @@
       "n_ordinary": 160,
       "measured": {
         "pd_0_5db": 1.0,
-        "pd_10_15db": 0.9886,
+        "pd_10_15db": 1.0,
         "false_accept": 0.0,
-        "type_acc": 0.9343,
+        "type_acc": 0.9375,
         "undetermined": 0.0
       },
       "total_pass": true,
+      "type_acc_identifiable": 0.994,
       "checks": {
         "pd_0_5db": true,
         "pd_10_15db": true,
@@ -194,8 +199,8 @@
         "link16": 1.0,
         "havequick": 1.0,
         "link22": 1.0,
-        "link11": 0.9688,
-        "link4a": 0.9688,
+        "link11": 1.0,
+        "link4a": 1.0,
         "starlink": 1.0,
         "spy6": 1.0,
         "spy1d": 1.0,
@@ -204,9 +209,9 @@
       "per_family_type_acc": {
         "link16": 1.0,
         "havequick": 1.0,
-        "link22": 0.5312,
-        "link11": 0.9677,
-        "link4a": 0.7742,
+        "link22": 0.375,
+        "link11": 0.9375,
+        "link4a": 1.0,
         "starlink": 1.0,
         "spy6": 1.0,
         "spy1d": 1.0,
@@ -228,10 +233,11 @@
         "pd_0_5db": 1.0,
         "pd_10_15db": 1.0,
         "false_accept": 0.0,
-        "type_acc": 0.9444,
+        "type_acc": 0.9722,
         "undetermined": 0.0
       },
       "total_pass": true,
+      "type_acc_identifiable": 1.0,
       "checks": {
         "pd_0_5db": true,
         "pd_10_15db": true,
@@ -255,7 +261,7 @@
         "havequick": 1.0,
         "link22": 0.75,
         "link11": 1.0,
-        "link4a": 0.75,
+        "link4a": 1.0,
         "starlink": 1.0,
         "spy6": 1.0,
         "spy1d": 1.0,

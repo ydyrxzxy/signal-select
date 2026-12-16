@@ -19,6 +19,13 @@ SPEC_PATH = Path(__file__).resolve().parents[1] / "data" / "family_specs.json"
 FC_TOL_FRAC = 0.02   # 频段容差：区间宽度的 2%
 FS_TOL_FRAC = 0.02   # 采样率容差：下限的 98%
 
+# 同波形、只能靠"频段/工作方式先验"区分的族对（preferred, deferred）：
+#   * Link4A 与 Link22 在高带 225–400 MHz、fs≥200 kHz、20–30 kHz 窄带、1200–2400 Bd 上的
+#     数据生成参数完全相同（《数据生成要求》family_specs.json），仅靠 IQ 无法区分；
+#     Link4A 只出现在高带，因此当两类同时可行时，按"高带窄带数据链"先验归并为 Link4A。
+#     评测中把高带 Link22 真值记作"同波形不可分辨"样本（见 metrics.type_acc_identifiable）。
+TYPE_PRIOR_PAIRS: tuple[tuple[str, str], ...] = (("link4a", "link22"),)
+
 _SPEC: dict | None = None
 
 
@@ -108,3 +115,35 @@ def band_text(family: str) -> str:
 
 def family_zh(family: str) -> str:
     return HV9_FAMILY_ZH.get(family, family)
+
+
+def resolve_type(pred: str, feasible_classes: list[str] | None = None) -> tuple[str, str | None]:
+    """高带窄带数据链的类型先验归并（Link4A / Link22 同波形）。
+
+    输入模型 argmax 与规格可行候选集；当族对的两个族同时可行（典型：fc 落在高带
+    225–400 MHz）且 argmax 属于该族对时，归并到先验优先族（Link4A）。
+    返回 (归并后族, 说明或 None)；未触发时原样返回。
+    """
+    feas = set(feasible_classes or [])
+    for preferred, deferred in TYPE_PRIOR_PAIRS:
+        if pred in (preferred, deferred) and preferred in feas and deferred in feas:
+            if pred == preferred:
+                return preferred, None
+            return preferred, (
+                f"{pred}→{preferred}：高带 {preferred}/{deferred} 同波形，"
+                f"按高带窄带数据链先验归并"
+            )
+    return pred, None
+
+
+def is_confusable_truth(truth: str, fc_hz: float | None) -> bool:
+    """真值是否为"同波形不可分辨"样本（如高带 Link22：与 Link4A 仅靠先验区分）。
+
+    fc 未知时返回 False（无法判断是否为高带，按可分辨样本计）。
+    """
+    if fc_hz is None:
+        return False
+    for preferred, deferred in TYPE_PRIOR_PAIRS:
+        if truth == deferred and fc_ok(preferred, fc_hz) and fc_ok(deferred, fc_hz):
+            return True
+    return False

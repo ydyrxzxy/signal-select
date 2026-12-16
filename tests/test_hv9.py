@@ -185,3 +185,88 @@ def test_serve_hv9_profile_rows(tmp_path):
     assert isinstance(row["hv"], bool) and isinstance(row["conf"], float)
     civil = serve.analyze_paths([str(tmp_path)], mode="single", max_files=3)
     assert civil["rows"][0]["prof"] == "civil"
+
+
+def test_rules_type_prior_for_high_band_pair():
+    """高带 Link4A/Link22 同波形：两类同时可行时按先验归并为 Link4A；仅一类可行时保持。"""
+    feas_hi = hv9_rules.feasible(300e6, 200e3)
+    assert {"link4a", "link22"} <= set(feas_hi)
+    fam, note = hv9_rules.resolve_type("link22", feas_hi)
+    assert fam == "link4a" and note and "同波形" in note
+    assert hv9_rules.resolve_type("link4a", feas_hi) == ("link4a", None)
+    # 低带 Link22 可行但 Link4A 不可行 → 不归并
+    feas_lo = hv9_rules.feasible(18e6, 200e3)
+    assert "link22" in feas_lo and "link4a" not in feas_lo
+    assert hv9_rules.resolve_type("link22", feas_lo) == ("link22", None)
+    # 非族对类型不受影响
+    assert hv9_rules.resolve_type("link16", hv9_rules.feasible(1.1e9, 10e6)) == ("link16", None)
+    # 可分辨口径：高带 Link22 真值不可分辨；低带与 Link4A 真值可分辨；fc 未知不判不可分辨
+    assert hv9_rules.is_confusable_truth("link22", 300e6) is True
+    assert hv9_rules.is_confusable_truth("link22", 18e6) is False
+    assert hv9_rules.is_confusable_truth("link4a", 300e6) is False
+    assert hv9_rules.is_confusable_truth("link22", None) is False
+
+
+class _FakeModel:
+    classes = list(tx.HV9_ALL_CLASSES)
+
+
+def test_policy_aggregate_hv_accept_and_prior():
+    """判定：P(hv|可行) ≥ t_hv 且 ≥ P(ordinary) 才判高价值；高带族对经先验归并；普通/噪声/未知分支。"""
+    an = hv9_an.HV9Analyzer(_FakeModel(), hv9_an.HV9Policy(t_hv=0.60))
+
+    def raw(**kw):
+        d = {c: 0.0 for c in tx.HV9_ALL_CLASSES}
+        d.update(kw)
+        return d
+
+    # 高带：link22 0.38 + link4a 0.34 → P(hv)=0.72 ⇒ 高价值，先验归并 Link4A；置信度=P(hv)
+    dec = an.decide(raw(link22=0.38, link4a=0.34, ordinary_noise=0.28), fc_hz=300e6, fs_hz=200e3)
+    assert dec["is_high_value"] is True and dec["family"] == "link4a"
+    assert dec["reason"] == "high_value_link4a"
+    assert dec["confidence"] == pytest.approx(0.72, abs=1e-4)
+    assert dec["p_hv"] == pytest.approx(0.72, abs=1e-4)
+    assert dec["argmax_class"] == "link22"
+    assert dec["type_prior_note"] and "link22→link4a" in dec["type_prior_note"]
+    # 低带：Link4A 不可行 → 不归并，型号 link22
+    dec_lo = an.decide(raw(link22=0.72, ordinary_noise=0.28), fc_hz=18e6, fs_hz=200e3)
+    assert dec_lo["is_high_value"] is True and dec_lo["family"] == "link22"
+    assert dec_lo["type_prior_note"] is None
+    # 普通类：entel 0.15 vs ordinary_tone 0.80 → 拒绝为普通
+    dec_ord = an.decide(raw(ordinary_tone=0.80, entel_fm=0.15, ordinary_noise=0.05), fc_hz=160e6, fs_hz=200e3)
+    assert dec_ord["is_high_value"] is False and dec_ord["pred_class"] == "ordinary_tone"
+    assert dec_ord["reason"] == "ordinary_ordinary_tone" and dec_ord["confidence"] == pytest.approx(0.8, abs=1e-4)
+    # 噪声：ordinary_noise 0.95 → no_signal
+    dec_no = an.decide(raw(ordinary_noise=0.95, entel_fm=0.05), fc_hz=160e6, fs_hz=200e3)
+    assert dec_no["reason"] == "no_signal" and dec_no["verdict"] == "no_signal"
+    assert dec_no["confidence"] == pytest.approx(0.95, abs=1e-4)
+    # 证据不足：P(hv)=0.45 < t_hv，普通类最高 0.30 < t_low → unknown_signal
+    dec_u = an.decide(raw(link16=0.45, ordinary_tone=0.30, ordinary_noise=0.25), fc_hz=1.1e9, fs_hz=10e6)
+    assert dec_u["is_high_value"] is False and dec_u["reason"] == "unknown_signal"
+    assert dec_u["family"] is None and dec_u["pred_class"] == "link16"
+    assert dec_u["confidence"] == pytest.approx(0.55, abs=1e-4)
+
+
+def test_metrics_confusable_identifiable():
+    """可分辨型号正确率：剔除高带同波形 Link22 样本后单独统计；原始 type_acc 口径不变。"""
+    rows = [
+        {"file": "link22/high_value/0000.mat", "truth": "link22", "snr_db": 0.0, "fc_hz": 300e6,
+         "is_high_value": True, "family": "link4a", "pred_class": "link4a",
+         "reason": "high_value_link4a", "confidence": 0.9},
+        {"file": "link22/high_value/0001.mat", "truth": "link22", "snr_db": 0.0, "fc_hz": 18e6,
+         "is_high_value": True, "family": "link22", "pred_class": "link22",
+         "reason": "high_value_link22", "confidence": 0.9},
+        {"file": "link4a/high_value/0000.mat", "truth": "link4a", "snr_db": 0.0, "fc_hz": 300e6,
+         "is_high_value": True, "family": "link4a", "pred_class": "link4a",
+         "reason": "high_value_link4a", "confidence": 0.9},
+    ]
+    s = hv9_metrics.summarize(rows)
+    assert s["measured"]["type_acc"] == pytest.approx(2 / 3, abs=1e-4)
+    ident = s["type_acc_identifiable"]
+    assert ident["value"] == 1.0 and ident["n_hit"] == 2 and ident["n_correct"] == 2
+    assert ident["n_confusable"] == 1
+    assert s["per_family"]["link22"]["n_confusable"] == 1
+    assert s["per_family"]["link22"]["type_acc_identifiable"] == 1.0
+    assert s["per_family"]["link4a"]["type_acc_identifiable"] == 1.0
+    md = hv9_metrics.format_md(s, title="单元测试")
+    assert "可分辨型号正确率" in md
