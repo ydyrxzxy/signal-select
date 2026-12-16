@@ -1,11 +1,11 @@
-newsig 交付工作台（桌面版 v0.3.0）使用说明
+newsig 交付工作台（桌面版 v0.3.1）使用说明
 ============================================
 
 一、启动（请只运行本文件夹里的 exe）
   双击本目录（dist\newsig交付工作台\）下的「newsig交付工作台.exe」即可，
   会在独立窗口中打开，不打开浏览器、不访问外网、不需要安装 Python。
   · 也可以双击项目根目录的「启动桌面版.bat」一键启动。
-  · 也可以把发布包 newsig交付工作台-v0.3.0-win64.zip 解压到任意目录，双击其中的 exe。
+  · 也可以把发布包 newsig交付工作台-v0.3.1-win64.zip 解压到任意目录，双击其中的 exe。
   · 注意：不要运行项目 build\ 目录里的 exe——那是 PyInstaller 的中间产物，缺少 _internal 会报
     「Failed to load Python DLL ... python312.dll」。现在打包已改为把中间文件放系统临时目录，
     项目里不会再生成 build\；若你见过旧 build\ 目录，直接删除即可。
@@ -23,7 +23,8 @@ newsig 交付工作台（桌面版 v0.3.0）使用说明
      · 识别口径（默认「9 族高价值」：Link4A / Link11 / Link16 / Link22 / Starlink / HaveQuick /
        Entel DX544 25 kHz FM / SPY-1D / SPY-6；也可切到「旧民用口径」entel_fm + starlink，用于 MenSAD 民用开发集）；
      · 单信号/多信号模式、检测阈值、采样率 fs、中心频率 fc、最多文件数等。
-     · 9 族口径下，假定的 fc/fs 规则与结构证据校验来自 family_specs.json，识别率见 reports/hv9_*.md。
+     · 9 族口径下，假定的 fc/fs 规则与结构证据校验来自 family_specs.json；高价值按「聚合高价值概率」判定，
+       高带 Link4A/Link22 同波形按先验归并为 Link4A；识别率见 reports/hv9_*.md。
   4) 点「▶ 开始分析」。完成前不会出现任何结果；完成后自动跳到「结果总览」。
   5) 页面只保留 5 个视图：
      · 自选数据：选择/上传数据 → 分析
@@ -59,7 +60,7 @@ newsig 交付工作台（桌面版 v0.3.0）使用说明
   双击项目根目录「打包桌面版.bat」（等价：在项目目录执行
   python -m PyInstaller --clean --noconfirm --workpath "%TEMP%\newsig_build" packaging\newsig_workbench.spec
   后执行 python packaging\make_release.py）。中间文件放系统临时目录，不会在项目内生成 build\；
-  产物：dist\newsig交付工作台\newsig交付工作台.exe 与 dist\newsig交付工作台-v0.3.0-win64.zip。
+  产物：dist\newsig交付工作台\newsig交付工作台.exe 与 dist\newsig交付工作台-v0.3.1-win64.zip。
 
 七、常见问题
   · 报「Failed to load Python DLL ... python312.dll」：运行了 build\ 里的中间 exe（已清理）；请运行
