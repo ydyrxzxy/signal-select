@@ -224,6 +224,7 @@ RUN_BODY = r"""
       <label>识别口径
         <select id="runProfile">
           <option value="hv9" selected>9 族高价值（Link4A/Link11/Link16/Link22/Starlink/HaveQuick/Entel FM/SPY-1D/SPY-6）</option>
+          <option value="hv9_clean">9 族·清洗数据增强（实验版，支持缺中心频率）</option>
           <option value="hv9_proto">9 族·协议仿真（Link4A=2FSK、Link22=QPSK，可区分高带两族）</option>
           <option value="civil">旧 MenSAD 民用口径（Entel FM / Starlink 高价值 + 9 类）</option>
         </select>
@@ -980,9 +981,10 @@ APP_JS = r"""(function(){
   function tlTxt(tl){ return tl==='high_value'?'高价值':tl==='ordinary'?'普通':tl==='noise'?'噪声':tl==='unseen'?'未见类':tl==='unknown'?'未标注':(tl||'未标注'); }
   function fmtNum(v,n){ if(v==null||isNaN(v)) return '—'; return Number(v).toFixed(n); }
 
-  function isHV9(r){ return r.prof==='hv9'||r.prof==='hv9_proto'; }
-  function profileLabel(p){ return p==='hv9'?'9 族高价值':(p==='hv9_proto'?'9 族·协议仿真':'旧民用口径'); }
+  function isHV9(r){ return ['hv9','hv9_proto','hv9_clean'].indexOf(r.prof)>=0; }
+  function profileLabel(p){ return p==='hv9_clean'?'9 族·清洗数据增强':p==='hv9'?'9 族高价值':(p==='hv9_proto'?'9 族·协议仿真':'旧民用口径'); }
   function outcome(r){
+    if(r.prof==='hv9_clean'&&!r.hv&&['unknown_signal','evidence_insufficient'].indexOf(r.reason)>=0&&r.tl!=='high_value') return {t:'待复核',s:'复核',c:'warn'};
     if(r.tl==='unknown'||!r.tl) return {t:'未标注',s:'未标注',c:'neutral'};
     if(r.tl==='high_value'){ if(!r.hv) return {t:'漏检',s:'漏检',c:'bad'}; return r.fam===r.t ? {t:'命中（正确族）',s:'命中',c:'good'} : {t:'命中（族错）',s:'族错',c:'warn'}; }
     if(r.tl==='unseen'){ return r.hv ? {t:'误报（未见类）',s:'误报',c:'bad'} : {t:'正确拒识',s:'拒识',c:'good'}; }
@@ -1081,7 +1083,8 @@ APP_JS = r"""(function(){
     '<div class="res-head">'+
       '<div><div class="res-kicker">系统判定</div>'+
       '<div class="res-verdict"><span class="vdot '+v.c+'"></span><span class="vtext">'+esc(v.t)+'</span><span class="eval-chip '+o.c+'">'+esc(o.t)+'</span></div>'+
-      '<div class="res-sub"><code>'+esc(r.reason)+'</code> · '+esc(REASON_ZH[r.reason]||'')+' · 真值 '+truthTxt+'（'+esc(tlTxt(r.tl))+(r.snr!=null?('，'+r.snr+' dB'):'')+'）</div></div>'+
+      '<div class="res-sub"><code>'+esc(r.reason)+'</code> · '+esc(REASON_ZH[r.reason]||'')+' · 真值 '+truthTxt+'（'+esc(tlTxt(r.tl))+(r.snr!=null?('，'+r.snr+' dB'):'')+'）</div>'+
+      (r.prof==='hv9_clean'?'<div class="res-sub">'+(r.route==='waveform'?'缺中心频率，使用波形模型':'完整输入，二次筛选')+((r.quality_flags||[]).indexOf('short')>=0?' · 短片':'')+(r.type_score!=null?' · 型号得分 '+r.type_score.toFixed(3):'')+'</div>':'')+'</div>'+
       '<div class="res-conf"><div class="res-conf-v">'+(r.conf!=null? r.conf.toFixed(3):'—')+'</div><div class="res-conf-l">置信度</div></div>'+
     '</div>'+
     '<div class="res-grid">'+

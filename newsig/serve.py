@@ -64,6 +64,8 @@ HV9_ALL_NAMES = tuple(HV9_HV_CLASSES) + ("ordinary_fm", "ordinary_digital", "ord
 def _norm_profile(profile: str | None) -> str:
     """规范化识别口径：``civil`` / ``hv9``（9 族标准）/ ``hv9_proto``（9 族协议仿真）。"""
     p = str(profile or "").lower()
+    if p == "hv9_clean":
+        return p
     if p == "hv9_proto":
         return "hv9_proto"
     if p == "hv9":
@@ -228,6 +230,9 @@ def row_from_result(res: dict, name: str, *, truth_fam: str | None, truth_label:
         "smax": round(float(ev_os.get("score_maxprob", osd.get("score_maxprob", 0.0)) or 0.0), 5),
         "el": round(float(elapsed_s or 0.0), 2),
         "prof": str((res.get("meta") or {}).get("profile") or "civil"),
+        "quality_flags": res.get("quality_flags", []),
+        "route": res.get("route"),
+        "type_score": res.get("type_score"),
         # hv9 证据（页面在 prof=hv9 时展示；civil 行保留默认值）
         "bw": round(float(ev.get("bw_band_khz") or 0.0), 1),
         "flat": round(float(ev.get("flatness") or 0.0), 3),

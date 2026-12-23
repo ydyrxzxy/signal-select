@@ -1,0 +1,9 @@
+{
+  "seed": 20261224,
+  "n": 512,
+  "samples": 320000,
+  "fs": 240000000.0,
+  "passed_guard": 0,
+  "full_inferences": 32,
+  "auto_accepted": 0
+}

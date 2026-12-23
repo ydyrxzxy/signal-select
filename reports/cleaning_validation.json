@@ -1,0 +1,131 @@
+{
+  "verified": [
+    "mensad-dev-01.zip",
+    "mensad-dev-02.zip",
+    "mensad-dev-03.zip",
+    "mensad-dev-04.zip",
+    "mensad-dev-05.zip",
+    "mensad-dev-06.zip",
+    "mensad-dev-07.zip",
+    "mensad-dev-08.zip",
+    "mensad-dev-09.zip",
+    "mensad-dev-10.zip",
+    "mensad-dev-11.zip",
+    "mensad-dev-12.zip",
+    "mensad-dev-13.zip",
+    "mensad-dev-14.zip",
+    "mensad-unseen-01.zip",
+    "java-starlink-train-01.zip",
+    "java-starlink-train-02.zip",
+    "java-starlink-train-04.zip",
+    "java-starlink-train-05.zip",
+    "java-starlink-train-06.zip",
+    "java-starlink-train-07.zip",
+    "java-starlink-train-08.zip",
+    "java-starlink-train-09.zip",
+    "java-starlink-train-11.zip",
+    "java-starlink-train-12.zip",
+    "java-starlink-validation-01.zip",
+    "java-starlink-validation-02.zip",
+    "java-starlink-validation-03.zip",
+    "java-starlink-test-01.zip",
+    "java-starlink-test-02.zip",
+    "java-starlink-test-03.zip"
+  ],
+  "missing": [
+    "java-starlink-train-03.zip",
+    "java-starlink-train-10.zip"
+  ],
+  "summary": {
+    "hv9_full": {
+      "baseline": {
+        "positive": 352,
+        "negative": 160,
+        "hit": 351,
+        "correct": 329,
+        "false_accept": 0,
+        "review": 0
+      },
+      "candidate": {
+        "positive": 352,
+        "negative": 160,
+        "hit": 351,
+        "correct": 329,
+        "false_accept": 0,
+        "review": 0
+      }
+    },
+    "hv9_missing": {
+      "baseline": {
+        "positive": 352,
+        "negative": 160,
+        "hit": 322,
+        "correct": 218,
+        "false_accept": 64,
+        "review": 0
+      },
+      "candidate": {
+        "positive": 352,
+        "negative": 160,
+        "hit": 329,
+        "correct": 309,
+        "false_accept": 7,
+        "review": 23
+      }
+    },
+    "civil_full": {
+      "baseline": {
+        "positive": 20,
+        "negative": 52,
+        "hit": 20,
+        "correct": 20,
+        "false_accept": 10,
+        "review": 5
+      },
+      "candidate": {
+        "positive": 20,
+        "negative": 52,
+        "hit": 20,
+        "correct": 20,
+        "false_accept": 1,
+        "review": 14
+      }
+    },
+    "civil_missing": {
+      "baseline": {
+        "positive": 20,
+        "negative": 52,
+        "hit": 10,
+        "correct": 0,
+        "false_accept": 6,
+        "review": 1
+      },
+      "candidate": {
+        "positive": 20,
+        "negative": 52,
+        "hit": 18,
+        "correct": 18,
+        "false_accept": 2,
+        "review": 1
+      }
+    },
+    "java_missing": {
+      "baseline": {
+        "positive": 103,
+        "negative": 0,
+        "hit": 103,
+        "correct": 0,
+        "false_accept": 0,
+        "review": 0
+      },
+      "candidate": {
+        "positive": 103,
+        "negative": 0,
+        "hit": 49,
+        "correct": 49,
+        "false_accept": 0,
+        "review": 54
+      }
+    }
+  }
+}

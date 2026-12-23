@@ -179,6 +179,10 @@ class HV9Analyzer:
             "family_zh": HV9_FAMILY_ZH.get(pred_class, pred_class),
         }
 
+    def classify(self, feats, fc, fs):
+        raw = self.raw_probs(feats)
+        return raw, self.decide(raw, fc_hz=fc, fs_hz=fs)
+
     def analyze(self, iq: np.ndarray, fs_hz: float, fc_hz: float | None = None) -> dict:
         t0 = time.perf_counter()
         x = np.asarray(iq, dtype=np.complex128).reshape(-1)
@@ -186,8 +190,7 @@ class HV9Analyzer:
         fc = float(fc_hz) if fc_hz is not None else None
         ext = hv9_feat.extract_hv9(x, fs, fc)
         f = ext["feats"]
-        raw = self.raw_probs(f)
-        dec = self.decide(raw, fc_hz=fc, fs_hz=fs)
+        raw, dec = self.classify(f, fc, fs)
         ev = {
             "b95_khz": round(float(f.get("b95_hz", 0.0)) / 1e3, 1),
             "bw_band_khz": round(float(f.get("bw_band_hz", 0.0)) / 1e3, 1),

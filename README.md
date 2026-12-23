@@ -18,7 +18,7 @@
 
 **真实数据复评与重标（v0.4.0）**：新增 SigMF 读取与四个工具——`newsig/hv9/sigmf.py`、`scripts/eval_hv9_external.py`（带标签外部复评，validation/test/development 角色护栏）、`scripts/eval_real.py`（无标签录制 20 ms 切片疑似高价值比例筛查）、`scripts/calibrate_hv9.py`（温度+阈值重标；`--apply` 只写 advisory sidecar `hv9_policy_recal.json` / `hv9_temperature.json`，不覆盖线上策略；`--role test` 拒绝调参）；详见 [docs/真实数据复评与重标.md](docs/真实数据复评与重标.md)。演示运行见该文档 §4（ds_preview 外部复评 5/5 PASS；重标 T=1.35；普通噪声 0/32 PASS；Java-Starlink 1.333 ms 仿真块 41/41 FAIL——非真实录制，仅边界样例）。**真实录制数据本机尚不存在**，真实数据到位后按该文档 §5 Runbook 执行，并以真实数据结论为准。
 
-旧民用口径（2 族高价值：entel_fm / starlink）在 9 族数据上命中为 0/72，故页面的「识别口径」默认切为 9 族（含协议仿真选项），旧口径保留可切（用于 MenSAD 民用开发集）。**全量 85 条 pytest 通过**。
+旧民用口径（2 族高价值：entel_fm / starlink）在 9 族数据上命中为 0/72，故页面的「识别口径」默认切为 9 族（含协议仿真选项），旧口径保留可切（用于 MenSAD 民用开发集）。**全量 90 条 pytest 通过**。
 
 **交付结果页**：[docs/交付结果页.html](docs/交付结果页.html)（单文件离线、软件式工作台：左侧导航 + 顶栏 + 状态栏，**数据驱动 5 视图**——**自选数据（默认落地页）** / **结果总览** / **结果明细** / **推理演示** / **算法说明**；支持深浅主题、hash 深链 `#/run` `#/overview` `#/explorer` `#/wb` `#/doc`（旧式 `#run` 等仍兼容）、打印导出全部视图；重新生成：`& $py -m newsig.scripts.build_delivery_page`）。
 **唯一数据源是本次运行**：页面不预置任何评测数字、报告或静态结果。打开后默认进入「自选数据」空态；只有上传或选择数据并点「▶ 开始分析」后，结果总览（命中 / 漏检 / 误报 / 拒识、按 SNR / 真值族 / 原因 / 置信度分布、漏检误报明细）、结果明细（逐条筛选、搜索、分页、完整判定 / 证据 / 概率 / 融合表、CSV / JSON 导出）与推理演示（从本次结果选样本、6 步流水线、手动运行）才会基于本次运行填充；未运行前均为空态。分析完成后会自动跳到「结果总览」。**算法说明**只讲方法、设计原则、模块地图与使用边界，不含评测数字。原「对比 MenSAD」视图及所有预置评测视图已删除（仅保留数据来源说明）。
@@ -67,7 +67,7 @@ cd 'D:\新信号筛选算法'
 # 7) 合成开集新种子评测（384 条，约 147 s）与外部验证集评测见上
 & $py -m newsig.scripts.eval_synthetic --out reports/synthetic_eval --n-per 8 --seed 20261215 --workers 12
 
-# 8) 单元测试（85 条，含在线 ACI、对抗/鲁棒性、9 族口径、协议仿真、真实数据工具、本机分析服务与桌面版）
+# 8) 单元测试（90 条，含在线 ACI、对抗/鲁棒性、9 族口径、协议仿真、真实数据工具、清洗数据增强、本机分析服务与桌面版）
 & $py -m pytest tests -q
 
 # 9) 交付工作台 · 自选数据（本机分析服务：127.0.0.1:8765，自动重建页面并打开浏览器；
@@ -111,6 +111,14 @@ cd 'D:\新信号筛选算法'
 & $py -m newsig.scripts.calibrate_hv9 --src D:\path\to\val_dataset --role validation --force --apply
 #     无标签录制筛查（SigMF / mat / npz；20 ms 切片；超误收线退出码 1）
 & $py -m newsig.scripts.eval_real --dir D:\path\to\recordings --out reports\real_check
+# 13) 清洗数据增强口径 hv9_clean（v0.4.0 实验版；默认仍为 hv9；详见 reports\cleaning_results.md）
+#     导入清洗数据清单/发布包缓存 → 训练（生成 artifacts\hv9_clean.pkl）→ 回归评测 / 短片门槛核验
+& $py -m newsig.scripts.import_cleaning 'D:\信号清洗\用于筛选' 'D:\MenSAD\_data\civil\_zips'
+& $py -m newsig.scripts.train_cleaning
+& $py -m newsig.scripts.train_cleaning --test
+& $py -m newsig.scripts.check_short
+#     单条推理（可缺中心频率；缺 fc 自动走波形路径）
+& $py -m newsig detect <file.mat> --profile hv9_clean
 ```
 
 ## 9 族高价值识别结果（v0.4.0，`profile="hv9"` 标准口径 / `hv9_proto` 协议仿真口径；验收线来自数据生成要求）
@@ -158,8 +166,18 @@ v0.4.0 变更（协议仿真 + 真实数据复评与重标；标准口径指标�
 3. **协议结果（全部 PASS）**：见上表；标准口径（`hv9`）复训 88 维后指标不变（测试 352/352、验证 351/352、预览 72/72，误收 0；`hv9_family.pkl`/`hv9_policy.json` 版本 v0.4.0）。
 4. **真实数据复评与重标**：`newsig/hv9/sigmf.py`（SigMF cf32/ci16 LE/BE、fc 回退、分片、mat/npz 回退）、`scripts/eval_hv9_external.py`、`scripts/eval_real.py`、`scripts/calibrate_hv9.py`；角色护栏与 advisory sidecar（`hv9_policy_recal.json` / `hv9_temperature.json`，不覆盖 `hv9_policy.json`）；`docs/真实数据复评与重标.md` 含 Runbook 与演示结果；`reports/external_ds_preview.*`、`reports/recal_ds_preview.*`、`reports/real_demo_ordinary_noise.*`、`reports/real_demo_java_validation01.*`。
 5. **接入与打包**：`pipeline.analyze(..., profile="hv9_proto")`；`serve.py` 增加 `hv9_proto` 口径与快捷入口「9 族协议测试集（hv9_test_proto）」；CLI `--profile` 增 `hv9_proto`；工作台「识别口径」下拉增「9 族·协议仿真（Link4A=2FSK、Link22=QPSK，可区分高带两族）」，结果按 `prof` 渲染；`packaging/newsig_workbench.spec` 增打 `hv9_family_proto.pkl` / `hv9_policy_proto.json`（及存在时的重标 sidecar）；重建桌面版 v0.4.0 与 `dist\newsig交付工作台-v0.4.0-win64.zip`。
-6. 测试新增：`tests/test_hv9.py` 扩充（88 维、协议特征 FSK/QPSK 可区分、温度/type_prior、协议 policy）、`tests/test_serve.py`（页面协议选项与 `hv9_proto` 口径）、`tests/test_realdata.py`（8 条：SigMF、外部评测、无标签筛查、重标角色/样本护栏与 NLL/温度）；全量 **85 条**通过；版本号 0.4.0；README、`docs/实施方案_v2.md`、`docs/使用说明_桌面版.txt`、`docs/真实数据复评与重标.md`、报告与桌面版发布包同步重建。
+6. 测试新增：`tests/test_hv9.py` 扩充（88 维、协议特征 FSK/QPSK 可区分、温度/type_prior、协议 policy）、`tests/test_serve.py`（页面协议选项与 `hv9_proto` 口径）、`tests/test_realdata.py`（8 条：SigMF、外部评测、无标签筛查、重标角色/样本护栏与 NLL/温度）；全量 **90 条**通过；版本号 0.4.0；README、`docs/实施方案_v2.md`、`docs/使用说明_桌面版.txt`、`docs/真实数据复评与重标.md`、报告与桌面版发布包同步重建。
 
+### 清洗数据增强口径 `hv9_clean`（v0.4.0 实验版；默认仍为 `hv9`）
+
+在 `D:\信号清洗` 清洗数据（`screening-civil-iq-20261208` 发布包缓存 + `iq-cleaning-simulation` 用于筛选清单；同频普通样本/短片/缺中心频率）与既有外部数据上训练的实验版筛选模型：
+`newsig/hv9/clean.py`（`CleanAnalyzer` / `load_clean` / `short_score`）、`newsig/scripts/{import_cleaning,train_cleaning,check_short}.py`、`tests/test_cleaning.py`；
+产物 `newsig/artifacts/hv9_clean.pkl`（约 40 MB，含 200 棵 ExtraTrees + 二分类复核器；**不入库**，需本地训练重建）。
+
+- 入口：CLI `--profile hv9_clean`；工作台「识别口径 → 9 族·清洗数据增强（实验版）」（页面口径选项已接入 `isHV9` / `profileLabel` / 判定详情）；`pipeline.analyze(..., profile="hv9_clean")`。
+- 能力：缺中心频率自动走波形路径（`route=waveform`、`quality_flags=["no_fc"]`，84 维 ExtraTrees 九族总分与二分类得分等权融合，按 0.70 门槛/采样率可行性筛选，关闭缺频时的强制型号归并）；完整输入保留 `hv9` 判定并加 88 维二分类二次筛选（`gate_score`/`type_score`，冲突进复核）；短片（`< 0.02*fs`）以归一化自相关 `short_score` 做尺度不变门槛，弱证据自动入选转 `evidence_insufficient`（待复核，按漏检计）。
+- 回归结果（2026-12-23，详见 `reports/cleaning_results.md`、`docs/hv9_improvement_plan.md`）：原九族完整输入指标不变（352/352、0/160）；模拟缺 fc 普通误收 64/160 → 12/160、MenSAD 完整误收 12/52 → 3/52；MenSAD 模拟缺频命中 7/20 → 20/20（正确定型 0→20）；Java 实际缺频命中 122→68（正确定型 0→68，转复核 54）；原九族缺频测试命中 325→324、误收 64→12（7.5%，仍高于 1% 目标）、正确定型 220→296（91.4%）；低两档 SNR 命中略降、高两档回升。
+- **未过自动发布验收**：原九族缺频测试误收 7.5% > 1%；Java 测试集已参与阶段性检查，数字属回归结果非盲测；短片白噪声门槛仅验证过 240 MHz 白噪声分布；独立采集批次/同采样率短片普通通信/有色噪声/缺频困难负例尚缺。默认口径仍为 `hv9`，`hv9_clean` 为 opt-in 实验版。
 
 ## 历史开发集结果（v0.2.6 口径留档；工作台不再预置这些数字，仅用于研发记录）
 
@@ -185,12 +203,12 @@ v0.3.1 变更（9 族识别率提升：判定层升级 + 训练数据扩增；�
 
 v0.3.0 变更（9 族高价值口径 + 独立 hv9 路径 + 页面/服务/桌面版接入）：
 1. **9 族高价值口径**：`taxonomy.py` 增加 `HV9_HV_CLASSES`（link16 / havequick / link22 / link11 / link4a / starlink / spy6 / spy1d / entel_fm）与 `HV9_ORDINARY_CLASSES`（ordinary_fm / ordinary_digital / ordinary_noise / ordinary_tone / ordinary_ofdm），作为单一真源；规格 `newsig/data/family_specs.json` 与数据生成要求一致，生成器移植为 `newsig/data/gen_hv9.py`（CLI：`python -m newsig.data.gen_hv9`）。
-2. **独立特征/规则/分析器**：`features/hv9.py`（82 维：元信息 4 + 谱形 22 + PSD 21 + 包络 11 + 时频 14 + 梳状 14；含跳速/跳信道数/脉冲数/脉宽/周期/带内 SNR/占用带宽等，无 sklearn/torch 依赖）；`hv9/rules.py`（fc/fs 可行域、b95 规格区间、结构/类型校验）；`hv9/analyzer.py`（`analyze_hv9` / `HV9Analyzer` / `HV9Policy`：高概率命中 + 规格校验 + 单/多信号统一结构）；`hv9/metrics.py`（验收指标、按族/按 SNR/按真值、PASS/FAIL 判定、Markdown 报告）。
+2. **独立特征/规则/分析器**：`features/hv9.py`（v0.3.0 为 82 维：元信息 4 + 谱形 18 + PSD 21 + 包络 13 + 时频 12 + 梳状 14；v0.4.0 增调制 6 维共 88 维；含跳速/跳信道数/脉冲数/脉宽/周期/带内 SNR/占用带宽等，无 sklearn/torch 依赖）；`hv9/rules.py`（fc/fs 可行域、b95 规格区间、结构/类型校验）；`hv9/analyzer.py`（`analyze_hv9` / `HV9Analyzer` / `HV9Policy`：高概率命中 + 规格校验 + 单/多信号统一结构）；`hv9/metrics.py`（验收指标、按族/按 SNR/按真值、PASS/FAIL 判定、Markdown 报告）。
 3. **数据与训练**：`data/hv9_train`（1120 条 14 类 × 4 SNR × 20）+ `hv9_train_cap`（96 条 starlink/spy6 fs 封顶）、`hv9_val`/`hv9_test`（各 512：基础 448 + 封顶 64）；特征缓存 `scripts/build_hv9_features.py` → `artifacts/hv9_feats/`；`scripts/train_hv9.py`（14 类 HistGradientBoosting + 验证集阈值/类型规则标定 → `artifacts/hv9_family.pkl` 3.67 MB、`hv9_policy.json`；`t_low=0.55`；同时写出 `reports/hv9_{train,val,test,preview}.{json,md}`）。
 4. **识别率（全部验收线 PASS）**：测试集 512 条 350/352 = 99.43%（Pd@0/−5 100%、Pd@−10/−15 98.86%、−15 dB 86/88=97.7%）、误收 0/160、型号正确率 93.4%、无法判定 0；验证集 345/352 = 97.16%（Pd@0/−5 97.16%、Pd@−10/−15 98.86%）、误收 0、型号 90.7%；ds_preview 96 条 72/72 = 100%、误收 0/24、型号 94.4%。对比：旧 civil 口径在 ds_preview 上 0/72；MenSAD 现版工具在 ds_preview 上 Pd@0/−5 52.8%、Pd@−10/−15 33.3%、型号 71.0%（报告 `reports/hv9_preview.md` 与 `reports/hv9_preview_newsig.json`）。
 5. **接入**：`pipeline.analyze(..., profile="civil"|"hv9")`（`hv9` 委派 `analyze_hv9`；默认仍 `civil` 兼容旧接口）；`serv`/`analyze_paths`/`analyze_upload` 增加 `profile` 参数；CLI `detect`/`multi` 增加 `--profile`；交付工作台「自选数据」新增 **识别口径** 下拉（默认 9 族高价值，可切旧民用口径），结果表/KPI/判定/证据/推理演示/算法说明全部按 `prof` 渲染（9 族口径下展示规则校验与结构证据，不再依赖旧 civil 的 b95/fc 守卫），`算法说明` 视图改为 9 族方法/规则/模块地图/边界（仍不含评测数字），页面 hash 路由保持 `#/run` 等；`reports/` 数字不进入页面。
 6. **桌面版**：`packaging/newsig_workbench.spec` 增打 `hv9_family.pkl` / `hv9_policy.json` / `newsig/data/family_specs.json`；重建 `dist\newsig交付工作台\` 与 `dist\newsig交付工作台-v0.3.0-win64.zip`；`docs\使用说明_桌面版.txt` 同步 9 族口径与口径切换说明。
-7. 测试：新增 `tests/test_hv9.py`（6 条：taxonomy 单一真源、规则可行域与类型校验、82 维特征有限性与噪声/跳频可区分、验收指标与 Markdown、`analyze_hv9` 结构与噪声、serve hv9 口径；后 2 条在缺训练产物时自动跳过）与 `test_serve.py` 的 `test_page_hv9_profile_wiring`，全量 **71 条** pytest 通过；版本号 0.3.0。
+7. 测试：新增 `tests/test_hv9.py`（6 条：taxonomy 单一真源、规则可行域与类型校验、88 维特征有限性与噪声/跳频可区分、验收指标与 Markdown、`analyze_hv9` 结构与噪声、serve hv9 口径；后 2 条在缺训练产物时自动跳过）与 `test_serve.py` 的 `test_page_hv9_profile_wiring`，全量 **71 条** pytest 通过；版本号 0.3.0。
 8. 清理：`features/spectrum.py` 抽出可复用的 Welch/带宽/分位工具供 hv9 复用（旧 39 维特征数值不变）；删除首轮旧命名报告 `reports/hv9_hv9_*`；`.gitignore` 的 `data/` 改为 `/data/`（避免误忽略 `newsig/data/`）。
 
 v0.2.13 变更（桌面版交付工作台：打包为 Windows 原生窗口应用，不打开浏览器；不改变算法主路径）：
@@ -376,6 +394,7 @@ newsig/
   models/detector.py   CenterNet-lite 时频检测器（热图/宽高/偏移、focal+GIoU、NMS）
   models/novelty.py    新类发现（HDBSCAN 或贪心回退）/ 原型库 / 增量学习
   hv9/                 9 族高价值口径：rules.py（fc/fs 规格与类型校验）、analyzer.py（analyze_hv9 / HV9Analyzer / HV9Policy）、metrics.py（验收指标与报告）
+  hv9/clean.py         实验版清洗数据增强口径 hv9_clean（缺 fc 波形路径 + 完整输入二次筛选 + 短片复核；默认口径仍 hv9）
   hv9/sigmf.py         SigMF 录制读取器（meta 解析、cf32/ci16 读取、fc 回退、分片；mat/npz 回退）
   data/family_specs.json  9 族 + 5 普通类规格（fc/fs/带宽/参数范围；与数据生成要求一致）
   data/gen_hv9.py      9 族合成数据生成器（make_dataset 1.0 移植；20 ms；4 档 SNR；--fs-cap；--protocol-mod 协议仿真）
@@ -391,19 +410,20 @@ newsig/
   eval/ablation.py     特征组消融
   eval/drift.py        漂移报告
   scripts/             train / eval_mensad / eval_external / eval_synthetic / eval_protocol / ablation / build_repr / build_hv9_features / train_hv9 /
-                       eval_hv9_external / eval_real / calibrate_hv9 / build_detector_data / train_detector / eval_detector / train_dualpath /
+                       eval_hv9_external / eval_real / calibrate_hv9 / import_cleaning / train_cleaning / check_short / build_detector_data / train_detector / eval_detector / train_dualpath /
                        eval_dualpath / analyze_one / bench / drift_weekly / mine_hardneg / export_onnx /
                        build_delivery_page
-tests/                 85 条单元测试（core / extended / neural / engineering / taxonomy / online / adversarial / hv9 / serve / app / realdata）
+tests/                 90 条单元测试（core / extended / neural / engineering / taxonomy / online / adversarial / hv9 / serve / app / realdata / cleaning）
 packaging/             PyInstaller 打包：newsig_workbench.spec、launch_app.py、make_icon.py、icon.ico
 dist/                  桌面版产物：newsig交付工作台\newsig交付工作台.exe（整目录分发，可压缩 zip）
-docs/                  交付结果页.html（数据驱动工作台，无预置评测数字）、实施方案_v1.md、实施方案_v2.md、真实数据复评与重标.md
+docs/                  交付结果页.html（数据驱动工作台，无预置评测数字）、实施方案_v1.md、实施方案_v2.md、真实数据复评与重标.md、hv9_improvement_plan.md、推送说明.md
 启动交付工作台.bat      一键启动本机分析服务并打开交付工作台（等价 python -m newsig serve --open）
 reports/               （历史评测留档；工作台不再读取）dev_v2、dev_v027、dev_v029、eval_dev、ablation_v2、dualpath_eval、
                        detector_v1、detector_v1_test、java_validation_v027、java_validation_v029、
                        java_test_v027、java_test_v029（json+md）
+                       cleaning_validation.json、cleaning_test.json、cleaning_noise.json、cleaning_results.md（清洗数据增强实验版评测）
 artifacts/             合成/训练集（train_v1/v2/v3）、family_v1.pkl、policy_v1/v2.json、openset_v1.npz、hv9_family.pkl、hv9_policy.json、
-                       hv9_family_proto.pkl、hv9_policy_proto.json、hv9_policy_recal.json / hv9_temperature.json（重标 sidecar，可选）、
+                       hv9_family_proto.pkl、hv9_policy_proto.json、hv9_policy_recal.json / hv9_temperature.json（重标 sidecar，可选）、hv9_clean.pkl（实验版，本地不入库）、
                        hv9_feats/、repr_v1.npz、detector_v1/v2/v3/v4.npz、dualpath_v1.pt、detector_v1.pt 等
 ```
 
@@ -424,6 +444,7 @@ artifacts/             合成/训练集（train_v1/v2/v3）、family_v1.pkl、po
   但本机**无真实录制数据**——演示中的 Java-Starlink 1.333 ms 块是仿真波形；`calibrate_hv9 --apply` 只写 advisory sidecar
   （`hv9_policy_recal.json` / `hv9_temperature.json`），`HV9Analyzer` 仍只读 `hv9_policy.json`，启用重标需人工审阅后合并；
   重标仅覆盖 hv9 口径；`--role test` 拒绝调参；小样本（<30/类）触发护栏。
+- **清洗数据增强口径 `hv9_clean`（v0.4.0 实验版）边界**：在 `D:\信号清洗` 清洗数据 + MenSAD/Java 外部数据上训练，缺 fc 走 84 维 ExtraTrees 波形路径、完整输入保留 `hv9` 判定 + 88 维二分类复核、短片加自相关门槛；原九族缺频测试误收仍为 7.5%（>1% 目标），低两档 SNR 命中略降，且 Java 测试集已参与阶段性检查（非盲测）——仿真回归**未过自动发布验收**（详见 `reports/cleaning_results.md`「尚未完成的发布条件」）；默认口径仍为 `hv9`，`hv9_clean` 为 opt-in；`hv9_clean.pkl` 约 40 MB 仅本地/实验构建，不入库。
 - 已补齐：ONNX 导出与数值对齐、对抗/鲁棒性测试、在线 ACI 漂移闭环（`decision/online.py` +
   `pipeline` `aci/truth` 反馈 + `cli aci`）、未参与调参的 validation 评测入口与首跑。
 - 尚未完成：真实录制数据与真实未知类开集评测（当前 Java-Starlink 也是仿真波形）、多站、

@@ -58,7 +58,7 @@ from newsig.hv9 import rules as hv9_rules
 from newsig.hv9 import sigmf
 from newsig.taxonomy import HV9_HV_CLASSES, HV9_ORDINARY_CLASSES
 
-PROFILES: tuple[str, ...] = ("civil", "hv9", "hv9_proto")
+PROFILES: tuple[str, ...] = ("civil", "hv9", "hv9_proto", "hv9_clean")
 DEFAULT_PROFILE = "hv9"
 ROLES: tuple[str, ...] = ("validation", "test", "development")
 DEFAULT_ROLE = "validation"
@@ -482,6 +482,7 @@ def evaluate(
             "fs_hz": fs,
             "is_high_value": bool(res.get("is_high_value", False)),
             "reason": str(res.get("reason", "")),
+            "quality_flags": res.get("quality_flags", []),
             "confidence": _float_or_none(res.get("confidence")),
             "verdict": _verdict_of(res),
             "evidence": res.get("evidence"),

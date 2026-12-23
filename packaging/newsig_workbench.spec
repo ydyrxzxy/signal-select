@@ -36,11 +36,12 @@ datas = [
     (str(ART / "policy_v2.json"), "newsig/artifacts"),
     (str(ART / "openset_v1.npz"), "newsig/artifacts"),
 ]
-for optional_name in ("hv9_policy_recal.json", "hv9_temperature.json"):  # 真实数据重标（advisory，可选）
+for optional_name in ("hv9_policy_recal.json", "hv9_temperature.json", "hv9_clean.pkl"):
     if (ART / optional_name).is_file():
         datas.append((str(ART / optional_name), "newsig/artifacts"))
 
 hiddenimports = [
+    "sklearn.ensemble._forest",
     "tkinter",
     "tkinter.filedialog",
     "tkinter.messagebox",

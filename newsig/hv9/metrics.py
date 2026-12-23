@@ -78,7 +78,7 @@ def summarize(rows: list[dict], *, targets: dict[str, float] | None = None) -> d
                                       if ident_hit else None),
             "by_snr": {
                 str(s): {"n": len(ss), "hit": sum(1 for r in ss if r.get("is_high_value"))}
-                for s in sorted({r.get("snr_db") for r in sub}, reverse=True)
+                for s in sorted({r.get("snr_db") for r in sub if r.get("snr_db") is not None}, reverse=True)
                 for ss in [[r for r in sub if r.get("snr_db") == s]]
             },
         }
@@ -131,10 +131,15 @@ def summarize(rows: list[dict], *, targets: dict[str, float] | None = None) -> d
         "undetermined": round(undetermined, 4),
     }
     checks: dict[str, dict] = {}
+    denominators = dict(pd_0_5db=len(sub05), pd_10_15db=len(sub1015),
+                        false_accept=n_ord, type_acc=n_hit, undetermined=len(rows))
+    exact = dict(pd_0_5db=pd_0_5, pd_10_15db=pd_10_15, false_accept=false_accept,
+                 type_acc=type_acc, undetermined=undetermined)
     for k, tgt in tg.items():
-        v = measured.get(k, 0.0)
-        ok = (v <= tgt) if k in LOWER_BETTER else (v >= tgt)
-        checks[k] = {"value": v, "target": tgt, "pass": bool(ok), "name": CHECK_NAMES.get(k, k)}
+        v = exact[k]
+        ok = denominators[k] > 0 and (v <= tgt if k in LOWER_BETTER else v >= tgt)
+        checks[k] = {"value": measured[k], "target": tgt, "denominator": denominators[k],
+                     "pass": bool(ok), "name": CHECK_NAMES.get(k, k)}
 
     reasons = Counter(r.get("reason") for r in rows)
     confusion = {fam: dict(Counter(r.get("pred_class") for r in hv_rows if r.get("truth") == fam))
@@ -154,6 +159,11 @@ def summarize(rows: list[dict], *, targets: dict[str, float] | None = None) -> d
     return {
         "n": len(rows), "n_hv": n_hv, "n_ordinary": n_ord,
         "n_hit": n_hit, "n_type_ok": n_type_ok, "n_false_accept": n_fa, "n_undetermined": n_undet,
+        "n_review": sum(r.get("reason") in ("unknown_signal", "evidence_insufficient") for r in rows),
+        "n_no_fc": sum(("fc_hz" in r and r["fc_hz"] is None) or
+                       "no_fc" in r.get("quality_flags", []) for r in rows),
+        "n_short": sum("short" in r.get("quality_flags", []) for r in rows),
+        "end_to_end": n_type_ok / n_hv if n_hv else None,
         "type_acc_identifiable": {
             "value": round(type_acc_ident, 4), "n_hit": n_ident, "n_correct": n_ident_ok,
             "n_confusable": n_hit - n_ident,
@@ -180,7 +190,13 @@ def format_md(summary: dict, *, title: str = "hv9 评测") -> str:
         "| --- | --- | --- | --- |",
     ]
     for k, c in summary["checks"].items():
+        if c.get("denominator") == 0:
+            lines.append(f"| {c['name']} | N/A | — | 样本不足 |")
+            continue
         lines.append(f"| {c['name']} | {c['value']*100:.1f}% | {'≤' if k in LOWER_BETTER else '≥'} {c['target']*100:g}% | {'PASS' if c['pass'] else 'FAIL'} |")
+    if "n_review" in summary:
+        lines += ["", f"待复核 {summary['n_review']} 条，缺中心频率 {summary['n_no_fc']} 条，"
+                     f"短片标记 {summary['n_short']} 条。质量标记可重叠。"]
     ident = summary.get("type_acc_identifiable")
     if ident:
         if ident["n_confusable"] > 0:
