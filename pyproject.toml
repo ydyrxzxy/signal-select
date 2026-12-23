@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "newsig"
-version = "0.4.0"
+version = "0.4.1"
 description = "开集高价值信号识别（清洗→检测→表征→开集判定）独立实现"
 requires-python = ">=3.10"
 dependencies = [

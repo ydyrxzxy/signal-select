@@ -9,9 +9,11 @@ import re
 import threading
 import urllib.parse
 import urllib.request
+import http.client
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 from newsig import __version__ as NEWSIG_VERSION
 from newsig import serve
@@ -310,3 +312,81 @@ def test_page_hash_routes_avoid_anchor_scroll():
     assert 'id="run"' in html and 'id="overview"' in html
     # 旧式 #run 深链仍可解析（current() 去掉可选的 "/"）
     assert "replace(/^#\\/?/,'')" in html
+
+
+def test_upload_limits_named_errors_and_connection_isolation(tmp_path, monkeypatch):
+    """v0.4.1 上传健壮性：超限/不支持后缀错误带文件名、关闭连接；不污染后续请求。"""
+    p = _noise_npz(tmp_path / "ok.npz", n=4000)
+    raw = p.read_bytes()
+    cap = len(raw) + 2048
+    monkeypatch.setattr(serve, "MAX_UPLOAD_BYTES", cap)
+    httpd = serve.make_server("127.0.0.1", 0)
+    port = httpd.server_address[1]
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{port}"
+    try:
+        # 1) 超限：413 + 带文件名 + Connection: close（未读 body 必须断连）
+        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=20)
+        conn.request("POST", "/api/analyze_upload?name=" + urllib.parse.quote("big.mat"),
+                     body=b"\x00" * (cap + 2048), headers={"Content-Type": "application/octet-stream"})
+        r = conn.getresponse()
+        body = json.loads(r.read().decode("utf-8"))
+        assert r.status == 413 and body["name"] == "big.mat" and "文件过大" in body["error"]
+        assert r.getheader("Connection") == "close"
+        conn.close()
+
+        # 2) 新连接上传正常文件不受影响（回归：曾因残留 body 污染 keep-alive 导致后续文件失败）
+        conn2 = http.client.HTTPConnection("127.0.0.1", port, timeout=60)
+        conn2.request("POST", "/api/analyze_upload?name=ok.npz&mode=single", body=raw,
+                      headers={"Content-Type": "application/octet-stream"})
+        r2 = conn2.getresponse()
+        up = json.loads(r2.read().decode("utf-8"))
+        assert r2.status == 200 and up["n_files"] == 1 and up["rows"][0]["f"] == "ok.npz"
+        conn2.close()
+
+        # 3) 不支持的后缀：400 + 带文件名 + Connection: close
+        conn3 = http.client.HTTPConnection("127.0.0.1", port, timeout=20)
+        conn3.request("POST", "/api/analyze_upload?name=bad.txt", body=b"hello",
+                      headers={"Content-Type": "application/octet-stream"})
+        r3 = conn3.getresponse()
+        b3 = json.loads(r3.read().decode("utf-8"))
+        assert r3.status == 400 and b3["name"] == "bad.txt" and "不支持的文件类型" in b3["error"]
+        assert r3.getheader("Connection") == "close"
+        conn3.close()
+
+        # 4) 健康信息含上传上限（页面/客户端可据此提示）
+        with urllib.request.urlopen(base + "/api/health", timeout=20) as rh:
+            h = json.loads(rh.read().decode("utf-8"))
+        assert h["max_upload_bytes"] == cap and h["max_url_bytes"] > 0
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+
+
+def test_analyze_upload_file_and_mat_v73_clear_error(tmp_path):
+    """v0.4.1：上传文件分析入口 + MATLAB v7.3 (HDF5) 明确报错。"""
+    from newsig.io import load_iq
+
+    p = _noise_npz(tmp_path / "one.npz")
+    out = serve.analyze_upload_file(p, "one.npz", fs_hz=240e6, fc_hz=2.4e9)
+    assert out["n_files"] == 1 and out["rows"][0]["f"] == "one.npz"
+    assert out["errors"] == []
+
+    v73 = tmp_path / "v73.mat"
+    header = b"MATLAB 7.3 MAT-file, Platform: GLNXA64, Created on: Wed Dec 23 19:00:00 2026 HDF5 schema 1.00 ."
+    v73.write_bytes(header.ljust(116, b" ") + b"\x00" * 8 + b"\x00\x02" + b"IM" + b"\x89HDF\r\n\x1a\n" + b"\x00" * 256)
+    with pytest.raises(ValueError, match="v7.3"):
+        load_iq(v73)
+
+
+def test_page_upload_failure_messages_are_named_and_clear():
+    """v0.4.1 页面回归：上传错误带文件名、网络错误不乱报服务未启动、提示单文件上限。"""
+    from newsig.scripts import build_delivery_page
+
+    html = build_delivery_page.render()
+    assert "上传请求失败（网络中断 / 服务未响应）" in html
+    assert "res.name?res.name+'：':''" in html
+    assert "失败/警告 " in html
+    assert "单文件 ≤ 1 GB" in html
+    assert "服务返回了非 JSON 响应" in html
+    assert serve.MAX_UPLOAD_BYTES == 1024 * 1024 * 1024

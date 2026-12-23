@@ -1,11 +1,11 @@
-# 新信号筛选算法（newsig v0.4.0）
+# 新信号筛选算法（newsig v0.4.1）
 
 > 代码仓库：<https://github.com/ydyrxzxy/signal-select>（`main` 分支，后续开发与发布均在此仓库维护；克隆后见下方「快速开始」）。
 
 按 `D:\MenSAD\docs\设计方案_v3.1_开集识别.md`（v3.1）落地的一套**独立、可运行**的开集高价值信号识别实现。
 不修改 MenSAD 与信号清洗项目任何代码，只只读使用它们的评测数据。
 
-**v0.3.0 口径升级——9 族高价值信号**（v0.3.1 判定/数据升级；**v0.4.0 协议仿真 + 真实数据复评与重标**）：按 `D:\MenSAD\docs\数据生成要求\`（`family_specs.json`）与 9 族高价值口径，
+**v0.3.0 口径升级——9 族高价值信号**（v0.3.1 判定/数据升级；**v0.4.0 协议仿真 + 真实数据复评与重标**；**v0.4.1 上传健壮性 + CI/仓库可复现**）：按 `D:\MenSAD\docs\数据生成要求\`（`family_specs.json`）与 9 族高价值口径，
 新增独立 `hv9` 识别路径（**88 维**特征 + 14 类 GBDT + 规格/结构校验 + 阈值标定），高价值族为：
 **Link4A / Link11 / Link16 / Link22 / Starlink / HaveQuick 电台 / Entel DX544 25 kHz FM / SPY-1D / SPY-6**
 （普通类：ordinary_fm / ordinary_digital / ordinary_noise / ordinary_tone / ordinary_ofdm）。
@@ -18,13 +18,15 @@
 
 **真实数据复评与重标（v0.4.0）**：新增 SigMF 读取与四个工具——`newsig/hv9/sigmf.py`、`scripts/eval_hv9_external.py`（带标签外部复评，validation/test/development 角色护栏）、`scripts/eval_real.py`（无标签录制 20 ms 切片疑似高价值比例筛查）、`scripts/calibrate_hv9.py`（温度+阈值重标；`--apply` 只写 advisory sidecar `hv9_policy_recal.json` / `hv9_temperature.json`，不覆盖线上策略；`--role test` 拒绝调参）；详见 [docs/真实数据复评与重标.md](docs/真实数据复评与重标.md)。演示运行见该文档 §4（ds_preview 外部复评 5/5 PASS；重标 T=1.35；普通噪声 0/32 PASS；Java-Starlink 1.333 ms 仿真块 41/41 FAIL——非真实录制，仅边界样例）。**真实录制数据本机尚不存在**，真实数据到位后按该文档 §5 Runbook 执行，并以真实数据结论为准。
 
-旧民用口径（2 族高价值：entel_fm / starlink）在 9 族数据上命中为 0/72，故页面的「识别口径」默认切为 9 族（含协议仿真选项），旧口径保留可切（用于 MenSAD 民用开发集）。**全量 90 条 pytest 通过**。
+**v0.4.1 上传健壮性**：单文件上传上限由 64 MiB 提升到 **1 GiB** 且**分块流式落盘**（不再整块读入内存）；超限返回 HTTP 413、不支持格式返回 400，错误 JSON 带文件名并回 `Connection: close`，修复「上一个文件过大后同一连接上的下一个文件 `Failed to fetch`」的 keep-alive 连带失败；页面上传失败显示 `文件名：原因`、区分网络错误与业务错误、汇总 `失败/警告 N 项`，`.mat v7.3`（HDF5）给出明确转换提示；单文件 > 1 GB 请用「选择本机目录 / 文件」由服务端直读。**CI 与仓库可复现**：`.gitignore` 放行 4 个核心口径产物入库（`family_v1.pkl` 2.95 MB、`openset_v1.npz` 0.13 MB、`hv9_family.pkl` 4.61 MB、`hv9_family_proto.pkl` 3.83 MB），GitHub Actions（Python 3.11 / 3.12）全量测试全绿；其余大产物（`hv9_clean.pkl`、检测器/双路数据、特征缓存、`/data/`）仍不入库、按 README 重建。
+
+旧民用口径（2 族高价值：entel_fm / starlink）在 9 族数据上命中为 0/72，故页面的「识别口径」默认切为 9 族（含协议仿真选项），旧口径保留可切（用于 MenSAD 民用开发集）。**全量 96 条 pytest 通过**（本地 96 passed；CI 无 torch 时 `tests/test_neural.py` 4 条自动跳过、无 `hv9_clean.pkl` 时 `tests/test_cleaning.py` 自动跳过）。
 
 **交付结果页**：[docs/交付结果页.html](docs/交付结果页.html)（单文件离线、软件式工作台：左侧导航 + 顶栏 + 状态栏，**数据驱动 5 视图**——**自选数据（默认落地页）** / **结果总览** / **结果明细** / **推理演示** / **算法说明**；支持深浅主题、hash 深链 `#/run` `#/overview` `#/explorer` `#/wb` `#/doc`（旧式 `#run` 等仍兼容）、打印导出全部视图；重新生成：`& $py -m newsig.scripts.build_delivery_page`）。
 **唯一数据源是本次运行**：页面不预置任何评测数字、报告或静态结果。打开后默认进入「自选数据」空态；只有上传或选择数据并点「▶ 开始分析」后，结果总览（命中 / 漏检 / 误报 / 拒识、按 SNR / 真值族 / 原因 / 置信度分布、漏检误报明细）、结果明细（逐条筛选、搜索、分页、完整判定 / 证据 / 概率 / 融合表、CSV / JSON 导出）与推理演示（从本次结果选样本、6 步流水线、手动运行）才会基于本次运行填充；未运行前均为空态。分析完成后会自动跳到「结果总览」。**算法说明**只讲方法、设计原则、模块地图与使用边界，不含评测数字。原「对比 MenSAD」视图及所有预置评测视图已删除（仅保留数据来源说明）。
 「自选数据」需要在本机启动分析服务：**双击项目根目录 `启动交付工作台.bat`**（自动启动服务并打开 `http://127.0.0.1:8765/`），或执行 `& $py -m newsig serve --open`（见快速开始第 9 步）；也可先直接 `file://` 打开页面，再启动服务（页面每 2 秒自动重连）。未启动服务时「自选数据」显示离线引导面板（一键复制命令、重新检测服务、打开实时工作台），服务就绪后可直接点「📂 选择数据目录…」弹出系统文件夹选择框。
 
-**桌面版（免浏览器，像下载的软件一样点击运行）**：双击项目根目录 `启动桌面版.bat`，或直接运行 `dist\newsig交付工作台\newsig交付工作台.exe`（Windows 原生窗口，内嵌本机分析服务；双击即用，不打开浏览器；图标/任务栏/桌面快捷方式均可用）。发布包：`dist\newsig交付工作台-v0.4.0-win64.zip`（解压到任意目录后双击其中的 exe）。注意：**不要运行 `build\` 目录里的 exe**——那是 PyInstaller 的中间产物，缺少 `_internal` 会报「Failed to load Python DLL ... python312.dll」；现在打包改用系统临时目录作 workpath，项目里不再生成 `build\`（旧的可直接删除）。源码运行 `& $py -m newsig app`；重新打包双击 `打包桌面版.bat`（等价于 `& $py -m PyInstaller --clean --noconfirm --workpath "%TEMP%\newsig_build" packaging\newsig_workbench.spec` 后执行 `& $py packaging\make_release.py`，见快速开始第 10 步）。桌面版与浏览器版共用同一份数据驱动工作台：打开默认「自选数据」空态，选/传数据 → 「开始分析」→ 结果总览 / 结果明细 / 推理演示。桌面版仅打包页面与主路径 artifact（9 族：`hv9_family.pkl` / `hv9_policy.json`；协议仿真：`hv9_family_proto.pkl` / `hv9_policy_proto.json`；真实数据重标 sidecar：`hv9_policy_recal.json` / `hv9_temperature.json`（存在时）；`newsig/data/family_specs.json`；民用：`family_v1.pkl` / `policy_v2.json` / `openset_v1.npz`），不带 torch 与评测数据；多信号入口在无学习式检测器时按设计自动回退能量分割。
+**桌面版（免浏览器，像下载的软件一样点击运行）**：双击项目根目录 `启动桌面版.bat`，或直接运行 `dist\newsig交付工作台\newsig交付工作台.exe`（Windows 原生窗口，内嵌本机分析服务；双击即用，不打开浏览器；图标/任务栏/桌面快捷方式均可用）。发布包：`dist\newsig交付工作台-v0.4.1-win64.zip`（解压到任意目录后双击其中的 exe）。注意：**不要运行 `build\` 目录里的 exe**——那是 PyInstaller 的中间产物，缺少 `_internal` 会报「Failed to load Python DLL ... python312.dll」；现在打包改用系统临时目录作 workpath，项目里不再生成 `build\`（旧的可直接删除）。源码运行 `& $py -m newsig app`；重新打包双击 `打包桌面版.bat`（等价于 `& $py -m PyInstaller --clean --noconfirm --workpath "%TEMP%\newsig_build" packaging\newsig_workbench.spec` 后执行 `& $py packaging\make_release.py`，见快速开始第 10 步）。桌面版与浏览器版共用同一份数据驱动工作台：打开默认「自选数据」空态，选/传数据 → 「开始分析」→ 结果总览 / 结果明细 / 推理演示。桌面版仅打包页面与主路径 artifact（9 族：`hv9_family.pkl` / `hv9_policy.json`；协议仿真：`hv9_family_proto.pkl` / `hv9_policy_proto.json`；真实数据重标 sidecar：`hv9_policy_recal.json` / `hv9_temperature.json`（存在时）；`newsig/data/family_specs.json`；民用：`family_v1.pkl` / `policy_v2.json` / `openset_v1.npz`），不带 torch 与评测数据；多信号入口在无学习式检测器时按设计自动回退能量分割。
 
 ## 快速开始
 
@@ -67,7 +69,7 @@ cd 'D:\新信号筛选算法'
 # 7) 合成开集新种子评测（384 条，约 147 s）与外部验证集评测见上
 & $py -m newsig.scripts.eval_synthetic --out reports/synthetic_eval --n-per 8 --seed 20261215 --workers 12
 
-# 8) 单元测试（90 条，含在线 ACI、对抗/鲁棒性、9 族口径、协议仿真、真实数据工具、清洗数据增强、本机分析服务与桌面版）
+# 8) 单元测试（96 条，含在线 ACI、对抗/鲁棒性、9 族口径、协议仿真、真实数据工具、清洗数据增强、本机分析服务与桌面版）
 & $py -m pytest tests -q
 
 # 9) 交付工作台 · 自选数据（本机分析服务：127.0.0.1:8765，自动重建页面并打开浏览器；
@@ -159,6 +161,13 @@ MenSAD 现版工具在 ds_preview 上 Pd@0/−5 52.8%、Pd@−10/−15 33.3%、�
 协议预览集 64 条为非窄带子集（6 HV + 2 普通：link16/havequick/starlink/spy6/spy1d/entel_fm + ordinary_fm/ordinary_noise；窄带 4 族无 proto 预览集，由 proto test/val 覆盖）。
 说明 `--protocol-mod` 的 FSK/QPSK 差异可被 6 条调制特征区分（`mod_c2 / mod_c4 / mod_peak_sep_* / mod_peak2_ratio / mod_peak_off_frac`，见 `features/hv9.py` MOD 组）。
 报告：`reports/hv9_proto_test.md` / `reports/hv9_proto_val.md` / `reports/hv9_proto_preview.md`。
+
+v0.4.1 变更（上传健壮性 + CI/仓库可复现；默认口径与识别指标不变）：
+1. **上传上限与流式落盘**：`newsig/serve.py` 新增 `MAX_UPLOAD_BYTES = 1 GiB`（原整包上传受 `MAX_URL_BYTES = 64 MiB` 限制），上传改为分块流式写临时文件（`_read_upload_to_temp` → `analyze_upload_file`），不整块进内存；超限返回 HTTP 413（`文件过大（… MB > 上限 1024 MB）`）、不支持后缀/格式返回 400，错误 JSON 带 `name`；保留旧 `analyze_upload(data, name, ...)` 兼容；`/api/health` 增 `max_upload_bytes`/`max_url_bytes`。
+2. **keep-alive 连接隔离**：请求体超 `MAX_URL_BYTES`（或上传处理失败）时服务端置 `close_connection` 并在响应中带 `Connection: close`，修复同一 HTTP/1.1 长连接上「前一个文件过大 → 后一个文件 `ConnectionAbortedError` / 页面 `Failed to fetch`」的连带失败。
+3. **错误可读**：`newsig/io.py` 对 `.mat v7.3`（HDF5）给出明确 `ValueError`（提示转 v5/`.npy/.npz`）；页面上传失败显示 `文件名：原因`、网络错误与业务错误区分提示、`失败/警告 N 项` 汇总、单文件 ≤ 1 GB 说明（更大的文件用「选择本机目录 / 文件」由服务端直读）。
+4. **CI 全绿 / 开箱可跑**：`.gitignore` 放行 4 个核心口径产物入库（`family_v1.pkl` 2.95 MB、`openset_v1.npz` 0.13 MB、`hv9_family.pkl` 4.61 MB、`hv9_family_proto.pkl` 3.83 MB，合计 ≈ 11.5 MB）；其余大产物（`hv9_clean.pkl`、`detector_*.npz`、`dualpath_v1.{pt,onnx}`、`hv9_feats/`、`/data/`）仍不入库。GitHub Actions（Python 3.11 / 3.12）全量测试转绿；克隆后 `python -m pytest tests -q` 与工作台主路径无需本地训练即可运行。
+5. 测试：`tests/test_serve.py` 新增 3 条（上传上限/命名错误/连接隔离、`analyze_upload_file` 与 v7.3 明确报错），全量 **96 条**通过；版本 0.4.1；桌面版与发布包 `dist\newsig交付工作台-v0.4.1-win64.zip` 重建。
 
 v0.4.0 变更（协议仿真 + 真实数据复评与重标；标准口径指标不变）：
 1. **协议仿真数据（opt-in）**：`data/gen_hv9.py` 新增 `--protocol-mod`（`_fsk` 连续相位 2FSK h=1.0 / `_qpsk` 半符号平滑；link4a→2FSK、link22→QPSK、link11/ordinary_digital 保持 BPSK；dataset.json 记 `protocol_mod`）；生成 `data/hv9_{train,val,test}_proto`（640/128/128）；标准数据与口径不变。
@@ -413,7 +422,7 @@ newsig/
                        eval_hv9_external / eval_real / calibrate_hv9 / import_cleaning / train_cleaning / check_short / build_detector_data / train_detector / eval_detector / train_dualpath /
                        eval_dualpath / analyze_one / bench / drift_weekly / mine_hardneg / export_onnx /
                        build_delivery_page
-tests/                 90 条单元测试（core / extended / neural / engineering / taxonomy / online / adversarial / hv9 / serve / app / realdata / cleaning）
+tests/                 96 条单元测试（core / extended / neural / engineering / taxonomy / online / adversarial / hv9 / serve / app / realdata / cleaning）
 packaging/             PyInstaller 打包：newsig_workbench.spec、launch_app.py、make_icon.py、icon.ico
 dist/                  桌面版产物：newsig交付工作台\newsig交付工作台.exe（整目录分发，可压缩 zip）
 docs/                  交付结果页.html（数据驱动工作台，无预置评测数字）、实施方案_v1.md、实施方案_v2.md、真实数据复评与重标.md、hv9_improvement_plan.md、推送说明.md
@@ -425,6 +434,7 @@ reports/               （历史评测留档；工作台不再读取）dev_v2、
 artifacts/             合成/训练集（train_v1/v2/v3）、family_v1.pkl、policy_v1/v2.json、openset_v1.npz、hv9_family.pkl、hv9_policy.json、
                        hv9_family_proto.pkl、hv9_policy_proto.json、hv9_policy_recal.json / hv9_temperature.json（重标 sidecar，可选）、hv9_clean.pkl（实验版，本地不入库）、
                        hv9_feats/、repr_v1.npz、detector_v1/v2/v3/v4.npz、dualpath_v1.pt、detector_v1.pt 等
+                       （v0.4.1 起 core 4 产物入库：family_v1.pkl、openset_v1.npz、hv9_family.pkl、hv9_family_proto.pkl；其余仍按 README 重建）
 ```
 
 ## 明确边界
@@ -445,10 +455,11 @@ artifacts/             合成/训练集（train_v1/v2/v3）、family_v1.pkl、po
   （`hv9_policy_recal.json` / `hv9_temperature.json`），`HV9Analyzer` 仍只读 `hv9_policy.json`，启用重标需人工审阅后合并；
   重标仅覆盖 hv9 口径；`--role test` 拒绝调参；小样本（<30/类）触发护栏。
 - **清洗数据增强口径 `hv9_clean`（v0.4.0 实验版）边界**：在 `D:\信号清洗` 清洗数据 + MenSAD/Java 外部数据上训练，缺 fc 走 84 维 ExtraTrees 波形路径、完整输入保留 `hv9` 判定 + 88 维二分类复核、短片加自相关门槛；原九族缺频测试误收仍为 7.5%（>1% 目标），低两档 SNR 命中略降，且 Java 测试集已参与阶段性检查（非盲测）——仿真回归**未过自动发布验收**（详见 `reports/cleaning_results.md`「尚未完成的发布条件」）；默认口径仍为 `hv9`，`hv9_clean` 为 opt-in；`hv9_clean.pkl` 约 40 MB 仅本地/实验构建，不入库。
+- **CI 与仓库产物（v0.4.1）**：CI 在 ubuntu-latest（Python 3.11 / 3.12）运行全量测试；仅有 4 个核心口径产物（≈11.5 MB）入库，`hv9_clean.pkl`、检测器/双路数据、`hv9_feats/`、`/data/` 等大产物仍由本地按 README 重建（无 `hv9_clean.pkl` 时 `tests/test_cleaning.py` 自动跳过，无 torch 时 `tests/test_neural.py` 自动跳过）。
 - 已补齐：ONNX 导出与数值对齐、对抗/鲁棒性测试、在线 ACI 漂移闭环（`decision/online.py` +
   `pipeline` `aci/truth` 反馈 + `cli aci`）、未参与调参的 validation 评测入口与首跑。
 - 尚未完成：真实录制数据与真实未知类开集评测（当前 Java-Starlink 也是仿真波形）、多站、
-  短驻留（1.333 ms）场景的数据增广/门限独立标定、检测器继续扩训、CI 托管平台实跑。
+  短驻留（1.333 ms）场景的数据增广/门限独立标定、检测器继续扩训。
 - 开发集已用于决策层参数调参，因此上述数字不能当作认证结论。
 - 合成 → 实测域漂移仍是最大差距来源（保形阈值在小概率类上过紧、entel/voice 在 14 kHz
   附近重叠、1.333 ms 短驻留块的低 comb 被判 noise），对应 v3.1 §3 数据引擎与 §5.2 CP 检测器主线。

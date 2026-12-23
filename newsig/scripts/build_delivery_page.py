@@ -95,9 +95,27 @@ FAMILY_SHORT = {
 # 工具函数
 # --------------------------------------------------------------------------- #
 def test_count() -> int:
+    """pytest 用例数：test_ 函数按 `@pytest.mark.parametrize` 字面量列表展开（与 `pytest` 收集数一致）。"""
+    import ast
+
     n = 0
     for p in sorted(TESTS.glob("test_*.py")):
-        n += len(re.findall(r"^def test_", p.read_text(encoding="utf-8"), re.M))
+        tree = ast.parse(p.read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) or not node.name.startswith("test_"):
+                continue
+            mul = 1
+            for dec in node.decorator_list:
+                if (
+                    isinstance(dec, ast.Call)
+                    and isinstance(dec.func, ast.Attribute)
+                    and dec.func.attr == "parametrize"
+                    and len(dec.args) >= 2
+                ):
+                    vals = dec.args[1]
+                    if isinstance(vals, (ast.List, ast.Tuple)):
+                        mul *= len(vals.elts)
+            n += mul
     return n
 
 
@@ -180,7 +198,7 @@ RUN_BODY = r"""
     <div class="run-opt-grid">
       <label class="run-cardbtn" for="runFile">
         <b>⇧ 上传文件</b>
-        <span>从本机选择 .mat / .npy / .npz（支持多选；浏览器上传后由本机服务分析，临时文件用完即删）</span>
+        <span>从本机选择 .mat / .npy / .npz（支持多选，单文件 ≤ 1 GB；更大的文件请用下方「选择本机目录 / 文件」由服务端直读；上传后临时文件用完即删）</span>
         <input id="runFile" type="file" accept=".mat,.npy,.npz" multiple hidden>
       </label>
       <button class="run-cardbtn pick" id="runPickDirBtn" type="button">
@@ -1659,7 +1677,7 @@ APP_JS = r"""(function(){
     if(RUN.meta){ RUN.meta.elapsed=secs; RUN.meta.finishedAt=new Date().toLocaleTimeString('zh-CN',{hour12:false}); RUN.meta.errors=RUN.errors.slice(); }
     refreshResultViews(true);
     setReady('就绪');
-    runSetStatus('分析完成 · 记录 '+RUN.rows.length+' 条 · 用时 '+secs.toFixed(1)+' s'+(RUN.errors.length?(' · 警告 '+RUN.errors.length+' 条'):''), RUN.errors.length?'bad':'');
+    runSetStatus('分析完成 · 记录 '+RUN.rows.length+' 条 · 用时 '+secs.toFixed(1)+' s'+(RUN.errors.length?(' · 失败/警告 '+RUN.errors.length+' 项'):''), RUN.errors.length?'bad':'');
     if(RUN.rows.length){ setTimeout(function(){ if(current()==='run') show('overview'); }, 400); }
   }
   function runStart(){
@@ -1687,7 +1705,12 @@ APP_JS = r"""(function(){
         var q='/api/analyze_upload?name='+encodeURIComponent(u.name)+'&mode='+encodeURIComponent(mode)+'&profile='+encodeURIComponent(profile)+'&thr='+encodeURIComponent(String(thr))+'&use_detector='+(useDet?'1':'0');
         if(fs!=null) q+='&fs_hz='+encodeURIComponent(String(fs));
         if(fc!=null) q+='&fc_hz='+encodeURIComponent(String(fc));
-        return fetch(apiUrl(q),{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:u.file}).then(function(r){ return r.json(); });
+        return fetch(apiUrl(q),{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:u.file})
+          .then(function(r){
+            return r.json().catch(function(){ return {error:'服务返回了非 JSON 响应（HTTP '+r.status+'）', name:u.name}; });
+          })
+          .then(function(res){ if(res && res.error && !res.name) res.name=u.name; return res; })
+          .catch(function(e){ return {error:'上传请求失败（网络中断 / 服务未响应）：'+e, name:u.name, net:true}; });
       });
     });
     if(paths.length){
@@ -1703,7 +1726,10 @@ APP_JS = r"""(function(){
       p=p.then(function(){
         return job().then(function(res){
           done++;
-          if(res && res.error){ runAddErr(res.error); }
+          if(res && res.error){
+            runAddErr((res.name?res.name+'：':'')+res.error);
+            if(res.net){ runOnline=null; runHealth(); }
+          }
           else if(res){
             (res.rows||[]).forEach(function(r){ RUN.rows.push(r); });
             (res.errors||[]).forEach(function(e){ runAddErr(e); });

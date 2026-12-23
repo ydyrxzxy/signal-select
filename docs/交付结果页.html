@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>newsig 工作台 · 9 族高价值信号识别</title>
-<meta name="description" content="newsig 9 族高价值信号识别与筛选 · 自选数据交付工作台（v0.4.0）">
+<meta name="description" content="newsig 9 族高价值信号识别与筛选 · 自选数据交付工作台（v0.4.1）">
 <style>
 :root{
   --bg:#f3f5fa;--surface:#ffffff;--surface-2:#f8fafc;--ink:#0f172a;--muted:#64748b;
@@ -494,7 +494,7 @@ body.app-mode #runOffline{display:none!important}
       <span class="app-mark" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h3l2-6 3 12 3-9 2 3h5"/></svg></span>
       <span class="tb-name">newsig · 新信号筛选算法</span>
       <span class="tb-sub">9 族高价值信号识别与筛选 · 自选数据交付工作台</span>
-      <span class="tb-pill">v0.4.0</span>
+      <span class="tb-pill">v0.4.1</span>
     </div>
     <div class="tb-right">
       <span class="tb-chip">数据：本次运行（本机）</span>
@@ -507,9 +507,9 @@ body.app-mode #runOffline{display:none!important}
     <div class="sb-group">工作台</div><div class="sb-group-items"><a class="sb-item" href="#/run" data-view="run"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg><span>自选数据</span></a><a class="sb-item" href="#/overview" data-view="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>结果总览</span></a><a class="sb-item" href="#/explorer" data-view="explorer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 4v16"/></svg><span>结果明细</span></a><a class="sb-item" href="#/wb" data-view="wb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l6 3.5-6 3.5v-7z"/></svg><span>推理演示</span></a></div><div class="sb-group">说明</div><div class="sb-group-items"><a class="sb-item" href="#/doc" data-view="doc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M6.8 7.2l3.6 9M17.2 7.2l-3.6 9M7 6h10"/></svg><span>算法说明</span></a></div>
     <div class="sb-foot">
       <div class="sb-kpi"><span>评测样本</span><b>不预置</b></div>
-      <div class="sb-kpi"><span>单元测试</span><b>90 项</b></div>
+      <div class="sb-kpi"><span>单元测试</span><b>96 项</b></div>
       <div class="sb-kpi"><span>本机服务</span><b id="sbSvc">检测中…</b></div>
-      <div class="sb-kpi"><span>版本</span><b>v0.4.0</b></div>
+      <div class="sb-kpi"><span>版本</span><b>v0.4.1</b></div>
       <div class="sb-kpi"><span>结果来源</span><b>本次运行</b></div>
     </div>
   </aside>
@@ -545,7 +545,7 @@ body.app-mode #runOffline{display:none!important}
     <div class="run-opt-grid">
       <label class="run-cardbtn" for="runFile">
         <b>⇧ 上传文件</b>
-        <span>从本机选择 .mat / .npy / .npz（支持多选；浏览器上传后由本机服务分析，临时文件用完即删）</span>
+        <span>从本机选择 .mat / .npy / .npz（支持多选，单文件 ≤ 1 GB；更大的文件请用下方「选择本机目录 / 文件」由服务端直读；上传后临时文件用完即删）</span>
         <input id="runFile" type="file" accept=".mat,.npy,.npz" multiple hidden>
       </label>
       <button class="run-cardbtn pick" id="runPickDirBtn" type="button">
@@ -799,8 +799,8 @@ body.app-mode #runOffline{display:none!important}
       <span id="svcStatus">本机服务：检测中…</span>
       <span id="runStat">尚未运行</span>
       <span class="sp"></span>
-      <span>newsig v0.4.0</span>
-      <span>生成于 2026-12-23 19:22</span>
+      <span>newsig v0.4.1</span>
+      <span>生成于 2026-12-23 20:05</span>
     </div>
   </div>
 </div>
@@ -1516,7 +1516,7 @@ body.app-mode #runOffline{display:none!important}
     if(RUN.meta){ RUN.meta.elapsed=secs; RUN.meta.finishedAt=new Date().toLocaleTimeString('zh-CN',{hour12:false}); RUN.meta.errors=RUN.errors.slice(); }
     refreshResultViews(true);
     setReady('就绪');
-    runSetStatus('分析完成 · 记录 '+RUN.rows.length+' 条 · 用时 '+secs.toFixed(1)+' s'+(RUN.errors.length?(' · 警告 '+RUN.errors.length+' 条'):''), RUN.errors.length?'bad':'');
+    runSetStatus('分析完成 · 记录 '+RUN.rows.length+' 条 · 用时 '+secs.toFixed(1)+' s'+(RUN.errors.length?(' · 失败/警告 '+RUN.errors.length+' 项'):''), RUN.errors.length?'bad':'');
     if(RUN.rows.length){ setTimeout(function(){ if(current()==='run') show('overview'); }, 400); }
   }
   function runStart(){
@@ -1544,7 +1544,12 @@ body.app-mode #runOffline{display:none!important}
         var q='/api/analyze_upload?name='+encodeURIComponent(u.name)+'&mode='+encodeURIComponent(mode)+'&profile='+encodeURIComponent(profile)+'&thr='+encodeURIComponent(String(thr))+'&use_detector='+(useDet?'1':'0');
         if(fs!=null) q+='&fs_hz='+encodeURIComponent(String(fs));
         if(fc!=null) q+='&fc_hz='+encodeURIComponent(String(fc));
-        return fetch(apiUrl(q),{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:u.file}).then(function(r){ return r.json(); });
+        return fetch(apiUrl(q),{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:u.file})
+          .then(function(r){
+            return r.json().catch(function(){ return {error:'服务返回了非 JSON 响应（HTTP '+r.status+'）', name:u.name}; });
+          })
+          .then(function(res){ if(res && res.error && !res.name) res.name=u.name; return res; })
+          .catch(function(e){ return {error:'上传请求失败（网络中断 / 服务未响应）：'+e, name:u.name, net:true}; });
       });
     });
     if(paths.length){
@@ -1560,7 +1565,10 @@ body.app-mode #runOffline{display:none!important}
       p=p.then(function(){
         return job().then(function(res){
           done++;
-          if(res && res.error){ runAddErr(res.error); }
+          if(res && res.error){
+            runAddErr((res.name?res.name+'：':'')+res.error);
+            if(res.net){ runOnline=null; runHealth(); }
+          }
           else if(res){
             (res.rows||[]).forEach(function(r){ RUN.rows.push(r); });
             (res.errors||[]).forEach(function(e){ runAddErr(e); });

@@ -29,6 +29,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -50,6 +51,8 @@ MAX_LIST = 400
 MAX_FILES = 300
 DEFAULT_MAX_FILES = 100
 MAX_URL_BYTES = 64 * 1024 * 1024
+MAX_UPLOAD_BYTES = 1024 * 1024 * 1024   # 上传单文件上限（请求体分块流式落盘，不整块进内存）
+UPLOAD_CHUNK_BYTES = 1024 * 1024        # 上传/落盘分块大小
 KNOWN_FAMILIES = (
     "entel_fm", "starlink", "fm_broadcast", "fm_voice", "gsm", "wifi", "tone", "noise", "qpsk_wide",
     "ordinary_fm", "ordinary_digital", "ordinary_ofdm", "ordinary_tone", "ordinary_noise", "ordinary_hard",
@@ -573,22 +576,25 @@ def analyze_paths(paths: list[str], *, fs_hz=None, fc_hz=None, mode: str = "sing
     }
 
 
-def analyze_upload(data: bytes, name: str, *, fs_hz=None, fc_hz=None, mode: str = "single",
-                   thr: float = 0.3, use_detector: bool = True, profile: str = "civil") -> dict:
-    """分析浏览器上传的一份文件字节（写入临时文件后复用 io/pipeline；不保留文件）。"""
-    from .io import load_iq
-
+def _upload_suffix(name: str) -> str:
+    """校验上传文件名后缀并返回小写后缀（不支持的格式给出可读提示）。"""
     suffix = Path(str(name or "upload")).suffix.lower()
     if suffix not in SUPPORTED_EXTS:
         raise ValueError(f"不支持的文件类型：{suffix or '(无后缀)'}（支持 .mat / .npy / .npz）")
+    return suffix
+
+
+def analyze_upload_file(tmp: Path, name: str, *, fs_hz=None, fc_hz=None, mode: str = "single",
+                        thr: float = 0.3, use_detector: bool = True, profile: str = "civil") -> dict:
+    """分析已落盘的一份上传 IQ 文件（调用方负责创建/清理临时文件；不保留文件）。"""
+    from .io import load_iq
+
+    _upload_suffix(name)
     mode = "multi" if str(mode).lower() == "multi" else "single"
     profile = _norm_profile(profile)
     fs_opt, fc_opt = _num(fs_hz), _num(fc_hz)
     t_start = time.perf_counter()
-    with tempfile.TemporaryDirectory(prefix="newsig_upload_") as td:
-        tmp = Path(td) / f"upload{suffix}"
-        tmp.write_bytes(data)
-        iq, fs_f, fc_f = load_iq(tmp)
+    iq, fs_f, fc_f = load_iq(tmp)
     fs = fs_opt if fs_opt and fs_opt > 0 else fs_f
     if fs is None or fs <= 0:
         raise ValueError("文件内无采样率，请填写采样率 fs_hz")
@@ -605,6 +611,17 @@ def analyze_upload(data: bytes, name: str, *, fs_hz=None, fc_hz=None, mode: str 
         "meta": {"mode": mode, "fs_hz": fs, "fc_hz": fc, "use_detector": bool(use_detector),
                  "thr": float(thr), "profile": profile},
     }
+
+
+def analyze_upload(data: bytes, name: str, *, fs_hz=None, fc_hz=None, mode: str = "single",
+                   thr: float = 0.3, use_detector: bool = True, profile: str = "civil") -> dict:
+    """分析浏览器上传的一份文件字节（写入临时文件后复用 io/pipeline；不保留文件）。"""
+    suffix = _upload_suffix(name)
+    with tempfile.TemporaryDirectory(prefix="newsig_upload_") as td:
+        tmp = Path(td) / f"upload{suffix}"
+        tmp.write_bytes(data)
+        return analyze_upload_file(tmp, name, fs_hz=fs_hz, fc_hz=fc_hz, mode=mode, thr=thr,
+                                   use_detector=use_detector, profile=profile)
 
 
 def health() -> dict:
@@ -632,6 +649,8 @@ def health() -> dict:
         "supported_exts": list(SUPPORTED_EXTS),
         "max_files": MAX_FILES,
         "default_max_files": DEFAULT_MAX_FILES,
+        "max_upload_bytes": MAX_UPLOAD_BYTES,
+        "max_url_bytes": MAX_URL_BYTES,
     }
 
 
@@ -660,6 +679,9 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        if self.close_connection:
+            # 未消费完请求体（或已决定断连）时必须显式关闭，避免污染 HTTP/1.1 keep-alive
+            self.send_header("Connection", "close")
         self.end_headers()
         self.wfile.write(body)
 
@@ -675,8 +697,35 @@ class Handler(BaseHTTPRequestHandler):
         if n <= 0:
             return b""
         if n > MAX_URL_BYTES:
+            self.close_connection = True   # 未读 body，必须关闭连接，否则残留字节会污染后续请求
             raise ValueError(f"请求体过大（{n} 字节 > {MAX_URL_BYTES}）")
         return self.rfile.read(n)
+
+    def _read_upload_to_temp(self, suffix: str) -> Path:
+        """把上传请求体分块流式写入临时目录（不整块进内存）；返回临时文件路径（其父目录为临时目录）。"""
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            n = 0
+        if n <= 0:
+            raise ValueError("请求体为空（需要上传文件字节）")
+        if n > MAX_UPLOAD_BYTES:
+            raise ValueError(f"文件过大（{n / (1024 * 1024):.1f} MB > 上限 {MAX_UPLOAD_BYTES // (1024 * 1024)} MB）")
+        td = Path(tempfile.mkdtemp(prefix="newsig_upload_"))
+        target = td / f"upload{suffix}"
+        got = 0
+        try:
+            with target.open("wb") as fh:
+                while got < n:
+                    chunk = self.rfile.read(min(UPLOAD_CHUNK_BYTES, n - got))
+                    if not chunk:
+                        raise ValueError(f"上传中断：已收到 {got} / {n} 字节")
+                    fh.write(chunk)
+                    got += len(chunk)
+        except BaseException:
+            shutil.rmtree(td, ignore_errors=True)
+            raise
+        return target
 
     # ---- 路由 ----
     def do_OPTIONS(self):  # noqa: N802
@@ -738,18 +787,36 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(res)
             elif u.path == "/api/analyze_upload":
                 name = unquote((q.get("name") or ["upload.mat"])[0])
-                data = self._read_body()
-                if not data:
-                    self._json({"error": "请求体为空（需要上传文件字节）"}, 400)
+                fname = Path(name).name or "upload.mat"
+                suffix = Path(fname).suffix.lower()
+                if suffix not in SUPPORTED_EXTS:
+                    # 不消费请求体就拒绝时必须关闭连接；错误里带文件名，页面可直接定位
+                    self.close_connection = True
+                    self._json({"error": f"不支持的文件类型：{suffix or '(无后缀)'}（支持 .mat / .npy / .npz）",
+                                "name": fname}, 400)
                     return
-                res = analyze_upload(
-                    data, name,
-                    fs_hz=(q.get("fs_hz") or [None])[0], fc_hz=(q.get("fc_hz") or [None])[0],
-                    mode=(q.get("mode") or ["single"])[0], thr=_num((q.get("thr") or ["0.3"])[0]) or 0.3,
-                    use_detector=(q.get("use_detector") or ["1"])[0] not in ("0", "false", "False"),
-                    profile=(q.get("profile") or ["civil"])[0],
-                )
-                res["name"] = Path(name).name
+                try:
+                    tmp = self._read_upload_to_temp(suffix)
+                except ValueError as exc:
+                    # 超限 / 空 / 中断：请求体可能未读完，关闭连接后再回错误
+                    self.close_connection = True
+                    status = 413 if "过大" in str(exc) else 400
+                    self._json({"error": str(exc), "name": fname}, status)
+                    return
+                try:
+                    res = analyze_upload_file(
+                        tmp, name,
+                        fs_hz=(q.get("fs_hz") or [None])[0], fc_hz=(q.get("fc_hz") or [None])[0],
+                        mode=(q.get("mode") or ["single"])[0], thr=_num((q.get("thr") or ["0.3"])[0]) or 0.3,
+                        use_detector=(q.get("use_detector") or ["1"])[0] not in ("0", "false", "False"),
+                        profile=(q.get("profile") or ["civil"])[0],
+                    )
+                except ValueError as exc:
+                    self._json({"error": str(exc), "name": fname}, 400)
+                    return
+                finally:
+                    shutil.rmtree(tmp.parent, ignore_errors=True)
+                res["name"] = fname
                 self._json(res)
             else:
                 self._json({"error": f"未知路径：{u.path}"}, 404)

@@ -35,7 +35,10 @@ def load_iq(path: str | Path) -> tuple[np.ndarray, float | None, float | None]:
     if sfx == ".mat":
         import scipy.io as sio
 
-        d = sio.loadmat(str(p))
+        try:
+            d = sio.loadmat(str(p))
+        except NotImplementedError as exc:  # MATLAB v7.3 = HDF5，scipy 不支持
+            raise ValueError(f"{p.name} 是 MATLAB v7.3 (HDF5) 格式，当前不支持；请另存为 v5 或导出 .npy/.npz") from exc
     elif sfx == ".npz":
         d = np.load(p, allow_pickle=False)
     else:

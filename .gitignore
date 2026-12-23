@@ -17,6 +17,12 @@ newsig/artifacts/*.onnx.data
 newsig/artifacts/hv9_feats/
 newsig/artifacts/cleaning_*.jsonl
 
+# 内置口径的最小核心产物入库（11.5 MB）：CI 与克隆后开箱即可跑主路径与全量测试
+!newsig/artifacts/family_v1.pkl
+!newsig/artifacts/openset_v1.npz
+!newsig/artifacts/hv9_family.pkl
+!newsig/artifacts/hv9_family_proto.pkl
+
 # 逐文件评测原始输出（体积大；同名 .md 摘要保留）
 reports/dev_v2.json
 reports/eval_dev.json
