@@ -67,7 +67,7 @@ HV9_ALL_NAMES = tuple(HV9_HV_CLASSES) + ("ordinary_fm", "ordinary_digital", "ord
 def _norm_profile(profile: str | None) -> str:
     """规范化识别口径：``civil`` / ``hv9``（9 族标准）/ ``hv9_proto``（9 族协议仿真）。"""
     p = str(profile or "").lower()
-    if p == "hv9_clean":
+    if p in ("hv9_clean", "hv9_fusion"):
         return p
     if p == "hv9_proto":
         return "hv9_proto"

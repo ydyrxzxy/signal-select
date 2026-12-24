@@ -132,11 +132,12 @@ def analyze(iq, fs_hz: float, fc_hz: float | None = None, *,
     truth: 已知真值族名（仅用于 ACI 反馈，不参与判定）。
     """
     prof = str(profile or "").lower()
-    if prof == "hv9_clean":
+    if prof in ("hv9_clean", "hv9_fusion"):
+        from .hv9.fusion import load_fusion
         from .hv9.clean import load_clean
         if any(v is not None for v in (model, policy, model_path, policy_path)):
             raise ValueError("hv9_clean uses a versioned model bundle")
-        return load_clean().analyze(iq, fs_hz, fc_hz)
+        return (load_clean() if prof == "hv9_clean" else load_fusion()).analyze(iq, fs_hz, fc_hz)
     if prof in ("hv9", "hv9_proto"):
         from .hv9.analyzer import analyze_hv9
 

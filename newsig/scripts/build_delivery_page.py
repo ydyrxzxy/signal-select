@@ -242,6 +242,7 @@ RUN_BODY = r"""
       <label>识别口径
         <select id="runProfile">
           <option value="hv9" selected>9 族高价值（Link4A/Link11/Link16/Link22/Starlink/HaveQuick/Entel FM/SPY-1D/SPY-6）</option>
+          <option value="hv9_fusion">9 族·融合筛选（实验版）</option>
           <option value="hv9_clean">9 族·清洗数据增强（实验版，支持缺中心频率）</option>
           <option value="hv9_proto">9 族·协议仿真（Link4A=2FSK、Link22=QPSK，可区分高带两族）</option>
           <option value="civil">旧 MenSAD 民用口径（Entel FM / Starlink 高价值 + 9 类）</option>
@@ -414,7 +415,7 @@ DOC_BODY = r"""
 <div class="card">
   <h3>处理流程（单条信号，9 族口径）</h3>
   <div class="flow">
-    <div class="flow-step"><div class="f-no">01</div><div class="f-title">输入与分段</div><div class="f-desc">单信号 analyze(iq, fs, fc, profile="hv9" / "hv9_proto")；多信号：能量分割 / CenterNet-lite 检测器 + 匈牙利跟踪；元信息（fs/fc/snr/真值）来自文件或数据索引</div></div>
+    <div class="flow-step"><div class="f-no">01</div><div class="f-title">输入与分段</div><div class="f-desc">单信号 analyze(iq, fs, fc, profile="hv9" / "hv9_proto" / "hv9_clean" / "hv9_fusion")；多信号：能量分割 / CenterNet-lite 检测器 + 匈牙利跟踪；元信息（fs/fc/snr/真值）来自文件或数据索引</div></div>
     <div class="flow-step"><div class="f-no">02</div><div class="f-title">特征提取</div><div class="f-desc">88 维可解释特征：元信息 + 谱宏观（b95 / 带宽 / flatness / 音调 / 调频线宽…18 维）+ PSD 形状（峰均差 / 偏度 / 熵 / 占据…21 维）+ 包络（脉冲 / 占空 / 峰值…13 维）+ 时频结构（跳频速率 / 信道数 / 活跃度…12 维）+ 梳状 CP（14 维）+ 调制指纹（c2 / c4 / 峰间距 / 峰比…6 维）</div></div>
     <div class="flow-step"><div class="f-no">03</div><div class="f-title">族分类</div><div class="f-desc">GBDT 14 类（9 高价值 + 5 普通：普通 FM / 数字 / OFDM / 单音 / 噪声）→ 概率分布</div></div>
     <div class="flow-step"><div class="f-no">04</div><div class="f-title">规格可行集与阈值</div><div class="f-desc">fc/fs 频段规则 + 形态结构校验求可行候选集；Top1 不在可行集或置信度低于阈值 → 未知 / 证据不足（开集与保守拒识）</div></div>
@@ -431,7 +432,7 @@ DOC_BODY = r"""
     <div class="note"><div class="n-title">先验来自规格而非硬编码</div>fc/fs 频段规则、带宽 / CP / 结构区间均来自数据生成规格，用验证集校准阈值；数据分布变化时重新校准。</div>
     <div class="note"><div class="n-title">阈值是数据产物</div>分类模型与置信度阈值、规格规则由验证集输出标定；策略只收紧不放松（训练 / 验证 / 测试 / 预览分离）。</div>
     <div class="note"><div class="n-title">特征为主、神经按需</div>88 维可解释特征 + GBDT 快且稳（单条 ≈0.2 s）；双路 CNN 可对比路径，CenterNet-lite 用于多信号检测。</div>
-    <div class="note"><div class="n-title">口径与边界显式</div>同一份数据可切换 hv9 / hv9_proto / civil；协议仿真假设、生成器口径与真实采集差异、族间天然混淆（如 Link4A / Link22）直接写入边界。</div>
+    <div class="note"><div class="n-title">口径与边界显式</div>同一份数据可切换 hv9 / hv9_proto / civil，实验版另有 hv9_clean / hv9_fusion（需本地模型）；协议仿真假设、生成器口径与真实采集差异、族间天然混淆（如 Link4A / Link22）直接写入边界。</div>
   </div>
 </div>
 <div class="card">
@@ -452,6 +453,7 @@ DOC_BODY = r"""
     <li><b>未标注不计算命中 / 误报率</b>：无法从数据集索引（dataset.json）或路径约定推断真值时，只给出判定、证据与分布；命中 / 漏检 / 误报 / 拒识统计需要真值标注。</li>
     <li><b>已知难点</b>：Link4A 与 Link22 在生成器口径下同带同参数（高带样本天然不可分）；v0.4.0 协议仿真口径（Link4A=2FSK、Link22=QPSK）下已可区分（测试集 Link22 精确 93.8%，可分辨型号正确率 99.4%）；−15 dB 下跳频 / 脉冲类与窄带低 SNR 互判仍是短板；未见类与已知类相似时更保守（未知 / 证据不足）。</li>
     <li><b>合成数据评测与真实数据</b>：当前 9 族识别率基于生成器口径（20 ms、4 档 SNR）；真实录制数据与独立验证集到位后需复测（生成器口径与真实采集链路可能不同）。真实数据复评与重标流程见 docs/真实数据复评与重标.md（<code>eval_hv9_external</code> / <code>eval_real</code> / <code>calibrate_hv9</code>，写 sidecar 不覆盖主策略）；本机暂无真实录制数据。</li>
+    <li><b>实验版（hv9_clean / hv9_fusion）未过自动发布验收</b>：缺频/短片场景的普通误收仍高于 1% 目标；<code>hv9_fusion</code> 九族缺频误收 6.25%（10/160）、未见普通缺频待复核 39/96，现场样本标注须逐段核实；默认口径仍为 9 族高价值。</li>
     <li><b>不替代人工复核与认证级评测</b>：本工作台用于初筛与证据审计；认证级结论需要独立验证集、真实录制数据与更大样本量。</li>
   </ul>
 </div>
@@ -466,6 +468,7 @@ DOC_BODY = r"""
       <tr><td>多信号混合识别</td><td><code>python -m newsig multi &lt;文件&gt; --profile hv9</code></td></tr>
       <tr><td>生成 9 族合成数据</td><td><code>python -m newsig.data.gen_hv9 --out data\hv9_train --per-snr 40 --seed 1001</code></td></tr>
       <tr><td>提取特征 / 训练与评测（9 族）</td><td><code>python -m newsig.scripts.build_hv9_features</code>；<code>python -m newsig.scripts.train_hv9</code>（训练、阈值标定并写出 <code>reports/hv9_*</code>）；协议仿真加 <code>--protocol</code></td></tr>
+      <tr><td>九族融合筛选实验版（v0.5.0）</td><td><code>python -m newsig.scripts.train_fusion</code>（训练 → <code>hv9_fusion.pkl</code>）/ <code>--test</code> 回归；<code>detect &lt;文件&gt; --profile hv9_fusion</code>；需本地 <code>hv9_clean.pkl</code>、<code>hv9_feats</code>、<code>cleaning.npz</code></td></tr>
       <tr><td>真实数据复评与重标（v0.4.0）</td><td><code>python -m newsig.scripts.eval_hv9_external --src &lt;数据集或 SIGMF 目录&gt; --out reports\real_eval</code>；<code>python -m newsig.scripts.eval_real --dir &lt;录制目录&gt; --out reports\real_eval</code>；<code>python -m newsig.scripts.calibrate_hv9 --src &lt;标注数据&gt; --apply</code></td></tr>
       <tr><td>旧口径（MenSAD 民用）</td><td><code>python -m newsig detect &lt;文件&gt;</code>（默认 <code>--profile civil</code>）；评测见 <code>eval_mensad</code></td></tr>
       <tr><td>单元测试</td><td><code>python -m pytest tests -q</code></td></tr>
@@ -999,10 +1002,10 @@ APP_JS = r"""(function(){
   function tlTxt(tl){ return tl==='high_value'?'高价值':tl==='ordinary'?'普通':tl==='noise'?'噪声':tl==='unseen'?'未见类':tl==='unknown'?'未标注':(tl||'未标注'); }
   function fmtNum(v,n){ if(v==null||isNaN(v)) return '—'; return Number(v).toFixed(n); }
 
-  function isHV9(r){ return ['hv9','hv9_proto','hv9_clean'].indexOf(r.prof)>=0; }
-  function profileLabel(p){ return p==='hv9_clean'?'9 族·清洗数据增强':p==='hv9'?'9 族高价值':(p==='hv9_proto'?'9 族·协议仿真':'旧民用口径'); }
+  function isHV9(r){ return ['hv9','hv9_proto','hv9_clean','hv9_fusion'].indexOf(r.prof)>=0; }
+  function profileLabel(p){ return p==='hv9_fusion'?'9 族·融合筛选':p==='hv9_clean'?'9 族·清洗数据增强':p==='hv9'?'9 族高价值':(p==='hv9_proto'?'9 族·协议仿真':'旧民用口径'); }
   function outcome(r){
-    if(r.prof==='hv9_clean'&&!r.hv&&['unknown_signal','evidence_insufficient'].indexOf(r.reason)>=0&&r.tl!=='high_value') return {t:'待复核',s:'复核',c:'warn'};
+    if((['hv9_clean','hv9_fusion'].indexOf(r.prof)>=0)&&!r.hv&&['unknown_signal','evidence_insufficient'].indexOf(r.reason)>=0&&r.tl!=='high_value') return {t:'待复核',s:'复核',c:'warn'};
     if(r.tl==='unknown'||!r.tl) return {t:'未标注',s:'未标注',c:'neutral'};
     if(r.tl==='high_value'){ if(!r.hv) return {t:'漏检',s:'漏检',c:'bad'}; return r.fam===r.t ? {t:'命中（正确族）',s:'命中',c:'good'} : {t:'命中（族错）',s:'族错',c:'warn'}; }
     if(r.tl==='unseen'){ return r.hv ? {t:'误报（未见类）',s:'误报',c:'bad'} : {t:'正确拒识',s:'拒识',c:'good'}; }
@@ -1102,7 +1105,7 @@ APP_JS = r"""(function(){
       '<div><div class="res-kicker">系统判定</div>'+
       '<div class="res-verdict"><span class="vdot '+v.c+'"></span><span class="vtext">'+esc(v.t)+'</span><span class="eval-chip '+o.c+'">'+esc(o.t)+'</span></div>'+
       '<div class="res-sub"><code>'+esc(r.reason)+'</code> · '+esc(REASON_ZH[r.reason]||'')+' · 真值 '+truthTxt+'（'+esc(tlTxt(r.tl))+(r.snr!=null?('，'+r.snr+' dB'):'')+'）</div>'+
-      (r.prof==='hv9_clean'?'<div class="res-sub">'+(r.route==='waveform'?'缺中心频率，使用波形模型':'完整输入，二次筛选')+((r.quality_flags||[]).indexOf('short')>=0?' · 短片':'')+(r.type_score!=null?' · 型号得分 '+r.type_score.toFixed(3):'')+'</div>':'')+'</div>'+
+      ((['hv9_clean','hv9_fusion'].indexOf(r.prof)>=0)?'<div class="res-sub">'+(r.route==='waveform'?'缺中心频率，使用波形模型':'完整输入，二次筛选')+((r.quality_flags||[]).indexOf('short')>=0?' · 短片':'')+(r.type_score!=null?' · 型号得分 '+r.type_score.toFixed(3):'')+'</div>':'')+'</div>'+
       '<div class="res-conf"><div class="res-conf-v">'+(r.conf!=null? r.conf.toFixed(3):'—')+'</div><div class="res-conf-l">置信度</div></div>'+
     '</div>'+
     '<div class="res-grid">'+

@@ -266,6 +266,8 @@ def test_page_hv9_profile_wiring():
     html = build_delivery_page.render()
     assert 'id="runProfile"' in html and 'value="hv9" selected' in html and 'value="civil"' in html
     assert 'value="hv9_proto"' in html and "9 族·协议仿真" in html
+    assert 'value="hv9_clean"' in html and "9 族·清洗数据增强" in html
+    assert 'value="hv9_fusion"' in html and "9 族·融合筛选（实验版）" in html
     assert "function isHV9(r)" in html and "function profileLabel(p)" in html
     assert "isHV9(r)" in html and "profileLabel(m.profile)" in html
     assert "默认识别口径为 <b>9 族高价值</b>" in html

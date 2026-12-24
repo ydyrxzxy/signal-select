@@ -58,7 +58,7 @@ from newsig.hv9 import rules as hv9_rules
 from newsig.hv9 import sigmf
 from newsig.taxonomy import HV9_HV_CLASSES, HV9_ORDINARY_CLASSES
 
-PROFILES: tuple[str, ...] = ("civil", "hv9", "hv9_proto", "hv9_clean")
+PROFILES: tuple[str, ...] = ("civil", "hv9", "hv9_proto", "hv9_clean", "hv9_fusion")
 DEFAULT_PROFILE = "hv9"
 ROLES: tuple[str, ...] = ("validation", "test", "development")
 DEFAULT_ROLE = "validation"

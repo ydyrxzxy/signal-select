@@ -1,0 +1,852 @@
+{
+  "split": "validation",
+  "train": {
+    "entel_fm": 216,
+    "havequick": 160,
+    "link11": 160,
+    "link16": 160,
+    "link22": 160,
+    "link4a": 160,
+    "ordinary_digital": 216,
+    "ordinary_fm": 216,
+    "ordinary_noise": 184,
+    "ordinary_ofdm": 184,
+    "ordinary_tone": 184,
+    "spy1d": 160,
+    "spy6": 208,
+    "starlink": 637,
+    "ordinary_hard": 12
+  },
+  "groups": {
+    "hv9_full": {
+      "clean": {
+        "positive": 352,
+        "negative": 160,
+        "hit": 351,
+        "correct": 329,
+        "false_accept": 0,
+        "review": 0,
+        "by_family": {
+          "entel_fm": {
+            "positive": 32,
+            "negative": 0,
+            "hit": 31,
+            "correct": 31,
+            "false_accept": 0,
+            "review": 0
+          },
+          "havequick": {
+            "positive": 32,
+            "negative": 0,
+            "hit": 32,
+            "correct": 32,
+            "false_accept": 0,
+            "review": 0
+          },
+          "link11": {
+            "positive": 32,
+            "negative": 0,
+            "hit": 32,
+            "correct": 30,
+            "false_accept": 0,
+            "review": 0
+          },
+          "link16": {
+            "positive": 32,
+            "negative": 0,
+            "hit": 32,
+            "correct": 32,
+            "false_accept": 0,
+            "review": 0
+          },
+          "link22": {
+            "positive": 32,
+            "negative": 0,
+            "hit": 32,
+            "correct": 12,
+            "false_accept": 0,
+            "review": 0
+          },
+          "link4a": {
+            "positive": 32,
+            "negative": 0,
+            "hit": 32,
+            "correct": 32,
+            "false_accept": 0,
+            "review": 0
+          },
+          "ordinary_digital": {
+            "positive": 0,
+            "negative": 32,
+            "hit": 0,
+            "correct": 0,
+            "false_accept": 0,
+            "review": 0
+          },
+          "ordinary_fm": {
+            "positive": 0,
+            "negative": 32,
+            "hit": 0,
+            "correct": 0,
+            "false_accept": 0,
+            "review": 0
+          },
+          "ordinary_noise": {
+            "positive": 0,
+            "negative": 32,
+            "hit": 0,
+            "correct": 0,
+            "false_accept": 0,
+            "review": 0
+          },
+          "ordinary_ofdm": {
+            "positive": 0,
+            "negative": 32,
+            "hit": 0,
+            "correct": 0,
+            "false_accept": 0,
+            "review": 0
+          },
+          "ordinary_tone": {
+            "positive": 0,
+            "negative": 32,
+            "hit": 0,
+            "correct": 0,
+            "false_accept": 0,
+            "review": 0
+          },
+          "spy1d": {
+            "positive": 32,
+            "negative": 0,
+            "hit": 32,
+            "correct": 32,
+            "false_accept": 0,
+            "review": 0
+          },
+          "spy6": {
+            "positive": 64,
+            "negative": 0,
+            "hit": 64,
+            "correct": 64,
+            "false_accept": 0,
+            "review": 0
+          },
+          "starlink": {
+            "positive": 64,
+            "negative": 0,
+            "hit": 64,
+            "correct": 64,
+            "false_accept": 0,
+            "review": 0
+          }
+        }
+      },
+      "fusion": {
+        "positive": 352,
+        "negative": 160,
+        "hit": 351,
+        "correct": 330,
+        "false_accept": 0,
+        "review": 0,
+        "by_family": {
+          "entel_fm": {
+            "positive": 32,
+            "negative": 0,
+            "hit": 31,
+            "correct": 31,
+            "false_accept": 0,
+            "review": 0
+          },
+          "havequick": {
+            "positive": 32,
+            "negative": 0,
+            "hit": 32,
+            "correct": 32,
+            "false_accept": 0,
+            "review": 0
+          },
+          "link11": {
+            "positive": 32,
+            "negative": 0,
+            "hit": 32,
+            "correct": 31,
+            "false_accept": 0,
+            "review": 0
+          },
+          "link16": {
+            "positive": 32,
+            "negative": 0,
+            "hit": 32,
+            "correct": 32,
+            "false_accept": 0,
+            "review": 0
+          },
+          "link22": {
+            "positive": 32,
+            "negative": 0,
+            "hit": 32,
+            "correct": 12,
+            "false_accept": 0,
+            "review": 0
+          },
+          "link4a": {
+            "positive": 32,
+            "negative": 0,
+            "hit": 32,
+            "correct": 32,
+            "false_accept": 0,
+            "review": 0
+          },
+          "ordinary_digital": {
+            "positive": 0,
+            "negative": 32,
+            "hit": 0,
+            "correct": 0,
+            "false_accept": 0,
+            "review": 0
+          },
+          "ordinary_fm": {
+            "positive": 0,
+            "negative": 32,
+            "hit": 0,
+            "correct": 0,
+            "false_accept": 0,
+            "review": 0
+          },
+          "ordinary_noise": {
+            "positive": 0,
+            "negative": 32,
+            "hit": 0,
+            "correct": 0,
+            "false_accept": 0,
+            "review": 0
+          },
+          "ordinary_ofdm": {
+            "positive": 0,
+            "negative": 32,
+            "hit": 0,
+            "correct": 0,
+            "false_accept": 0,
+            "review": 0
+          },
+          "ordinary_tone": {
+            "positive": 0,
+            "negative": 32,
+            "hit": 0,
+            "correct": 0,
+            "false_accept": 0,
+            "review": 0
+          },
+          "spy1d": {
+            "positive": 32,
+            "negative": 0,
+            "hit": 32,
+            "correct": 32,
+            "false_accept": 0,
+            "review": 0
+          },
+          "spy6": {
+            "positive": 64,
+            "negative": 0,
+            "hit": 64,
+            "correct": 64,
+            "false_accept": 0,
+            "review": 0
+          },
+          "starlink": {
+            "positive": 64,
+            "negative": 0,
+            "hit": 64,
+            "correct": 64,
+            "false_accept": 0,
+            "review": 0
+          }
+        }
+      }
+    },
+    "hv9_missing": {
+      "clean": {
+        "positive": 352,
+        "negative": 160,
+        "hit": 329,
+        "correct": 309,
+        "false_accept": 7,
+        "review": 23,
+        "by_family": {
+          "entel_fm": {
+            "positive": 32,
+            "negative": 0,
+            "hit": 31,
+            "correct": 31,
+            "false_accept": 0,
+            "review": 0
+          },
+          "havequick": {
+            "positive": 32,
+            "negative": 0,
+            "hit": 32,
+            "correct": 32,
+            "false_accept": 0,
+            "review": 0
+          },
+          "link11": {
+            "positive": 32,
+            "negative": 0,
+            "hit": 24,
+            "correct": 24,
+            "false_accept": 0,
+            "review": 4
+          },
+          "link16": {
+            "positive": 32,
+            "negative": 0,
+            "hit": 32,
+            "correct": 32,
+            "false_accept": 0,
+            "review": 0
+          },
+          "link22": {
+            "positive": 32,
+            "negative": 0,
+            "hit": 24,
+            "correct": 13,
+            "false_accept": 0,
+            "review": 5
+          },
+          "link4a": {
+            "positive": 32,
+            "negative": 0,
+            "hit": 26,
+            "correct": 17,
+            "false_accept": 0,
+            "review": 5
+          },
+          "ordinary_digital": {
+            "positive": 0,
+            "negative": 32,
+            "hit": 0,
+            "correct": 0,
+            "false_accept": 6,
+            "review": 8
+          },
+          "ordinary_fm": {
+            "positive": 0,
+            "negative": 32,
+            "hit": 0,
+            "correct": 0,
+            "false_accept": 0,
+            "review": 0
+          },
+          "ordinary_noise": {
+            "positive": 0,
+            "negative": 32,
+            "hit": 0,
+            "correct": 0,
+            "false_accept": 0,
+            "review": 0
+          },
+          "ordinary_ofdm": {
+            "positive": 0,
+            "negative": 32,
+            "hit": 0,
+            "correct": 0,
+            "false_accept": 0,
+            "review": 0
+          },
+          "ordinary_tone": {
+            "positive": 0,
+            "negative": 32,
+            "hit": 0,
+            "correct": 0,
+            "false_accept": 1,
+            "review": 1
+          },
+          "spy1d": {
+            "positive": 32,
+            "negative": 0,
+            "hit": 32,
+            "correct": 32,
+            "false_accept": 0,
+            "review": 0
+          },
+          "spy6": {
+            "positive": 64,
+            "negative": 0,
+            "hit": 64,
+            "correct": 64,
+            "false_accept": 0,
+            "review": 0
+          },
+          "starlink": {
+            "positive": 64,
+            "negative": 0,
+            "hit": 64,
+            "correct": 64,
+            "false_accept": 0,
+            "review": 0
+          }
+        }
+      },
+      "fusion": {
+        "positive": 352,
+        "negative": 160,
+        "hit": 331,
+        "correct": 311,
+        "false_accept": 7,
+        "review": 12,
+        "by_family": {
+          "entel_fm": {
+            "positive": 32,
+            "negative": 0,
+            "hit": 31,
+            "correct": 31,
+            "false_accept": 0,
+            "review": 0
+          },
+          "havequick": {
+            "positive": 32,
+            "negative": 0,
+            "hit": 32,
+            "correct": 32,
+            "false_accept": 0,
+            "review": 0
+          },
+          "link11": {
+            "positive": 32,
+            "negative": 0,
+            "hit": 26,
+            "correct": 26,
+            "false_accept": 0,
+            "review": 1
+          },
+          "link16": {
+            "positive": 32,
+            "negative": 0,
+            "hit": 32,
+            "correct": 32,
+            "false_accept": 0,
+            "review": 0
+          },
+          "link22": {
+            "positive": 32,
+            "negative": 0,
+            "hit": 24,
+            "correct": 13,
+            "false_accept": 0,
+            "review": 3
+          },
+          "link4a": {
+            "positive": 32,
+            "negative": 0,
+            "hit": 26,
+            "correct": 17,
+            "false_accept": 0,
+            "review": 2
+          },
+          "ordinary_digital": {
+            "positive": 0,
+            "negative": 32,
+            "hit": 0,
+            "correct": 0,
+            "false_accept": 6,
+            "review": 4
+          },
+          "ordinary_fm": {
+            "positive": 0,
+            "negative": 32,
+            "hit": 0,
+            "correct": 0,
+            "false_accept": 0,
+            "review": 0
+          },
+          "ordinary_noise": {
+            "positive": 0,
+            "negative": 32,
+            "hit": 0,
+            "correct": 0,
+            "false_accept": 0,
+            "review": 0
+          },
+          "ordinary_ofdm": {
+            "positive": 0,
+            "negative": 32,
+            "hit": 0,
+            "correct": 0,
+            "false_accept": 0,
+            "review": 0
+          },
+          "ordinary_tone": {
+            "positive": 0,
+            "negative": 32,
+            "hit": 0,
+            "correct": 0,
+            "false_accept": 1,
+            "review": 2
+          },
+          "spy1d": {
+            "positive": 32,
+            "negative": 0,
+            "hit": 32,
+            "correct": 32,
+            "false_accept": 0,
+            "review": 0
+          },
+          "spy6": {
+            "positive": 64,
+            "negative": 0,
+            "hit": 64,
+            "correct": 64,
+            "false_accept": 0,
+            "review": 0
+          },
+          "starlink": {
+            "positive": 64,
+            "negative": 0,
+            "hit": 64,
+            "correct": 64,
+            "false_accept": 0,
+            "review": 0
+          }
+        }
+      }
+    },
+    "civil_full": {
+      "clean": {
+        "positive": 20,
+        "negative": 52,
+        "hit": 20,
+        "correct": 20,
+        "false_accept": 1,
+        "review": 14,
+        "by_family": {
+          "entel_fm": {
+            "positive": 12,
+            "negative": 0,
+            "hit": 12,
+            "correct": 12,
+            "false_accept": 0,
+            "review": 0
+          },
+          "ordinary_digital": {
+            "positive": 0,
+            "negative": 12,
+            "hit": 0,
+            "correct": 0,
+            "false_accept": 0,
+            "review": 0
+          },
+          "ordinary_fm": {
+            "positive": 0,
+            "negative": 12,
+            "hit": 0,
+            "correct": 0,
+            "false_accept": 0,
+            "review": 6
+          },
+          "ordinary_hard": {
+            "positive": 0,
+            "negative": 4,
+            "hit": 0,
+            "correct": 0,
+            "false_accept": 1,
+            "review": 3
+          },
+          "ordinary_noise": {
+            "positive": 0,
+            "negative": 8,
+            "hit": 0,
+            "correct": 0,
+            "false_accept": 0,
+            "review": 0
+          },
+          "ordinary_ofdm": {
+            "positive": 0,
+            "negative": 8,
+            "hit": 0,
+            "correct": 0,
+            "false_accept": 0,
+            "review": 5
+          },
+          "ordinary_tone": {
+            "positive": 0,
+            "negative": 8,
+            "hit": 0,
+            "correct": 0,
+            "false_accept": 0,
+            "review": 0
+          },
+          "starlink": {
+            "positive": 8,
+            "negative": 0,
+            "hit": 8,
+            "correct": 8,
+            "false_accept": 0,
+            "review": 0
+          }
+        }
+      },
+      "fusion": {
+        "positive": 20,
+        "negative": 52,
+        "hit": 20,
+        "correct": 20,
+        "false_accept": 0,
+        "review": 10,
+        "by_family": {
+          "entel_fm": {
+            "positive": 12,
+            "negative": 0,
+            "hit": 12,
+            "correct": 12,
+            "false_accept": 0,
+            "review": 0
+          },
+          "ordinary_digital": {
+            "positive": 0,
+            "negative": 12,
+            "hit": 0,
+            "correct": 0,
+            "false_accept": 0,
+            "review": 0
+          },
+          "ordinary_fm": {
+            "positive": 0,
+            "negative": 12,
+            "hit": 0,
+            "correct": 0,
+            "false_accept": 0,
+            "review": 6
+          },
+          "ordinary_hard": {
+            "positive": 0,
+            "negative": 4,
+            "hit": 0,
+            "correct": 0,
+            "false_accept": 0,
+            "review": 4
+          },
+          "ordinary_noise": {
+            "positive": 0,
+            "negative": 8,
+            "hit": 0,
+            "correct": 0,
+            "false_accept": 0,
+            "review": 0
+          },
+          "ordinary_ofdm": {
+            "positive": 0,
+            "negative": 8,
+            "hit": 0,
+            "correct": 0,
+            "false_accept": 0,
+            "review": 0
+          },
+          "ordinary_tone": {
+            "positive": 0,
+            "negative": 8,
+            "hit": 0,
+            "correct": 0,
+            "false_accept": 0,
+            "review": 0
+          },
+          "starlink": {
+            "positive": 8,
+            "negative": 0,
+            "hit": 8,
+            "correct": 8,
+            "false_accept": 0,
+            "review": 0
+          }
+        }
+      }
+    },
+    "civil_missing": {
+      "clean": {
+        "positive": 20,
+        "negative": 52,
+        "hit": 18,
+        "correct": 18,
+        "false_accept": 2,
+        "review": 1,
+        "by_family": {
+          "entel_fm": {
+            "positive": 12,
+            "negative": 0,
+            "hit": 10,
+            "correct": 10,
+            "false_accept": 0,
+            "review": 1
+          },
+          "ordinary_digital": {
+            "positive": 0,
+            "negative": 12,
+            "hit": 0,
+            "correct": 0,
+            "false_accept": 0,
+            "review": 0
+          },
+          "ordinary_fm": {
+            "positive": 0,
+            "negative": 12,
+            "hit": 0,
+            "correct": 0,
+            "false_accept": 0,
+            "review": 0
+          },
+          "ordinary_hard": {
+            "positive": 0,
+            "negative": 4,
+            "hit": 0,
+            "correct": 0,
+            "false_accept": 0,
+            "review": 0
+          },
+          "ordinary_noise": {
+            "positive": 0,
+            "negative": 8,
+            "hit": 0,
+            "correct": 0,
+            "false_accept": 0,
+            "review": 0
+          },
+          "ordinary_ofdm": {
+            "positive": 0,
+            "negative": 8,
+            "hit": 0,
+            "correct": 0,
+            "false_accept": 0,
+            "review": 0
+          },
+          "ordinary_tone": {
+            "positive": 0,
+            "negative": 8,
+            "hit": 0,
+            "correct": 0,
+            "false_accept": 2,
+            "review": 0
+          },
+          "starlink": {
+            "positive": 8,
+            "negative": 0,
+            "hit": 8,
+            "correct": 8,
+            "false_accept": 0,
+            "review": 0
+          }
+        }
+      },
+      "fusion": {
+        "positive": 20,
+        "negative": 52,
+        "hit": 18,
+        "correct": 18,
+        "false_accept": 1,
+        "review": 2,
+        "by_family": {
+          "entel_fm": {
+            "positive": 12,
+            "negative": 0,
+            "hit": 10,
+            "correct": 10,
+            "false_accept": 0,
+            "review": 1
+          },
+          "ordinary_digital": {
+            "positive": 0,
+            "negative": 12,
+            "hit": 0,
+            "correct": 0,
+            "false_accept": 0,
+            "review": 0
+          },
+          "ordinary_fm": {
+            "positive": 0,
+            "negative": 12,
+            "hit": 0,
+            "correct": 0,
+            "false_accept": 0,
+            "review": 0
+          },
+          "ordinary_hard": {
+            "positive": 0,
+            "negative": 4,
+            "hit": 0,
+            "correct": 0,
+            "false_accept": 0,
+            "review": 0
+          },
+          "ordinary_noise": {
+            "positive": 0,
+            "negative": 8,
+            "hit": 0,
+            "correct": 0,
+            "false_accept": 0,
+            "review": 0
+          },
+          "ordinary_ofdm": {
+            "positive": 0,
+            "negative": 8,
+            "hit": 0,
+            "correct": 0,
+            "false_accept": 0,
+            "review": 0
+          },
+          "ordinary_tone": {
+            "positive": 0,
+            "negative": 8,
+            "hit": 0,
+            "correct": 0,
+            "false_accept": 1,
+            "review": 1
+          },
+          "starlink": {
+            "positive": 8,
+            "negative": 0,
+            "hit": 8,
+            "correct": 8,
+            "false_accept": 0,
+            "review": 0
+          }
+        }
+      }
+    },
+    "java_missing": {
+      "clean": {
+        "positive": 103,
+        "negative": 0,
+        "hit": 49,
+        "correct": 49,
+        "false_accept": 0,
+        "review": 54,
+        "by_family": {
+          "starlink": {
+            "positive": 103,
+            "negative": 0,
+            "hit": 49,
+            "correct": 49,
+            "false_accept": 0,
+            "review": 54
+          }
+        }
+      },
+      "fusion": {
+        "positive": 103,
+        "negative": 0,
+        "hit": 49,
+        "correct": 49,
+        "false_accept": 0,
+        "review": 54,
+        "by_family": {
+          "starlink": {
+            "positive": 103,
+            "negative": 0,
+            "hit": 49,
+            "correct": 49,
+            "false_accept": 0,
+            "review": 54
+          }
+        }
+      }
+    }
+  }
+}

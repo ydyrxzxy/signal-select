@@ -43,7 +43,7 @@ def cmd_detect(args) -> int:
     keep = {k: res.get(k) for k in ("is_high_value", "family", "type_zh", "confidence", "reason",
                                     "pred_class", "prediction_set", "verdict", "top3")}
     keep["evidence"] = res.get("evidence")
-    if profile == "hv9_clean":
+    if profile in ("hv9_clean", "hv9_fusion"):
         keep["quality_flags"] = res["quality_flags"]
         keep["route"] = res["route"]
         keep["type_score"] = res["type_score"]
@@ -159,7 +159,7 @@ def main(argv: list[str] | None = None) -> int:
     p_d.add_argument("--model", default=None)
     p_d.add_argument("--aci-state", default=None, help="在线 ACI 状态文件（存在则按 gamma 放宽共形阈值并更新）")
     p_d.add_argument("--truth", default=None, help="已知真值族（仅用于 ACI 反馈）")
-    p_d.add_argument("--profile", choices=["civil", "hv9", "hv9_proto", "hv9_clean"], default="civil",
+    p_d.add_argument("--profile", choices=["civil", "hv9", "hv9_proto", "hv9_clean", "hv9_fusion"], default="civil",
                      help="识别口径：civil=旧 MenSAD 民用（默认）；hv9=9 族高价值；"
                           "hv9_proto=9 族协议仿真（Link4A=2FSK、Link22=QPSK 可区分）")
     p_d.set_defaults(func=cmd_detect)
@@ -173,7 +173,7 @@ def main(argv: list[str] | None = None) -> int:
     p_m.add_argument("--policy", default=None)
     p_m.add_argument("--model", default=None)
     p_m.add_argument("--aci-state", default=None, help="在线 ACI 状态文件（只读使用 gamma）")
-    p_m.add_argument("--profile", choices=["civil", "hv9", "hv9_proto", "hv9_clean"], default="civil",
+    p_m.add_argument("--profile", choices=["civil", "hv9", "hv9_proto", "hv9_clean", "hv9_fusion"], default="civil",
                      help="识别口径：civil=旧 MenSAD 民用（默认）；hv9=9 族高价值；"
                           "hv9_proto=9 族协议仿真（Link4A=2FSK、Link22=QPSK 可区分）")
     p_m.set_defaults(func=cmd_multi)
