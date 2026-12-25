@@ -242,6 +242,7 @@ RUN_BODY = r"""
       <label>识别口径
         <select id="runProfile">
           <option value="hv9" selected>9 族高价值（Link4A/Link11/Link16/Link22/Starlink/HaveQuick/Entel FM/SPY-1D/SPY-6）</option>
+          <option value="hv9_standard">9 族·标准筛选（SNR ≥5 dB，仿真验证）</option>
           <option value="hv9_fusion">9 族·融合筛选（实验版）</option>
           <option value="hv9_clean">9 族·清洗数据增强（实验版，支持缺中心频率）</option>
           <option value="hv9_proto">9 族·协议仿真（Link4A=2FSK、Link22=QPSK，可区分高带两族）</option>
@@ -1002,8 +1003,8 @@ APP_JS = r"""(function(){
   function tlTxt(tl){ return tl==='high_value'?'高价值':tl==='ordinary'?'普通':tl==='noise'?'噪声':tl==='unseen'?'未见类':tl==='unknown'?'未标注':(tl||'未标注'); }
   function fmtNum(v,n){ if(v==null||isNaN(v)) return '—'; return Number(v).toFixed(n); }
 
-  function isHV9(r){ return ['hv9','hv9_proto','hv9_clean','hv9_fusion'].indexOf(r.prof)>=0; }
-  function profileLabel(p){ return p==='hv9_fusion'?'9 族·融合筛选':p==='hv9_clean'?'9 族·清洗数据增强':p==='hv9'?'9 族高价值':(p==='hv9_proto'?'9 族·协议仿真':'旧民用口径'); }
+  function isHV9(r){ return ['hv9','hv9_proto','hv9_clean','hv9_fusion','hv9_standard'].indexOf(r.prof)>=0; }
+  function profileLabel(p){ return p==='hv9_standard'?'9 族·标准筛选':p==='hv9_fusion'?'9 族·融合筛选':p==='hv9_clean'?'9 族·清洗数据增强':p==='hv9'?'9 族高价值':(p==='hv9_proto'?'9 族·协议仿真':'旧民用口径'); }
   function outcome(r){
     if((['hv9_clean','hv9_fusion'].indexOf(r.prof)>=0)&&!r.hv&&['unknown_signal','evidence_insufficient'].indexOf(r.reason)>=0&&r.tl!=='high_value') return {t:'待复核',s:'复核',c:'warn'};
     if(r.tl==='unknown'||!r.tl) return {t:'未标注',s:'未标注',c:'neutral'};

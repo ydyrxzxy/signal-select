@@ -109,8 +109,11 @@ class HV9Analyzer:
                 probs = {c: v / tot for c, v in scaled.items()}
         return probs
 
+    def candidates(self, fc_hz, fs_hz):
+        return rules.feasible(fc_hz, fs_hz, self.classes)
+
     def decide(self, raw: dict[str, float], *, fc_hz: float | None, fs_hz: float | None) -> dict:
-        feas = rules.feasible(fc_hz, fs_hz, self.classes)
+        feas = self.candidates(fc_hz, fs_hz)
         use = list(feas) if (self.policy.mask_feasible and feas) else list(HV9_ALL_CLASSES)
         masked = {c: float(raw.get(c, 0.0)) if c in use else 0.0 for c in HV9_ALL_CLASSES}
         tot = float(sum(masked.values()))

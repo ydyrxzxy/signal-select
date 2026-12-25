@@ -1,0 +1,753 @@
+{
+  "policy": "standard-2",
+  "model_sha256": "c6fa1528f17383fd2e68ff235ed19a3c017a73ab9f4b9c198d63144a2783d771",
+  "results": [
+    {
+      "split": "regression",
+      "synthetic": true,
+      "families": {
+        "link16": 48,
+        "ordinary_tone": 131,
+        "ordinary_fm": 125,
+        "ordinary_digital": 132,
+        "havequick": 48,
+        "link22": 48,
+        "link11": 48,
+        "link4a": 48,
+        "starlink": 48,
+        "ordinary_ofdm": 44,
+        "spy6": 48,
+        "spy1d": 48,
+        "entel_fm": 48
+      },
+      "hv9": {
+        "overall": {
+          "n": 864,
+          "correct": 493,
+          "reference_accuracy": 0.5706018518518519,
+          "counts": {
+            "input": 864,
+            "eligible": 864,
+            "unknown_business": 864,
+            "positive": 432,
+            "tp": 431,
+            "negative": 432,
+            "fp": 333,
+            "tn": 62,
+            "review_negative": 37,
+            "review_positive": 1
+          }
+        },
+        "by_snr": {
+          "5": {
+            "n": 216,
+            "correct": 119,
+            "reference_accuracy": 0.5509259259259259,
+            "counts": {
+              "input": 216,
+              "eligible": 216,
+              "unknown_business": 216,
+              "positive": 108,
+              "tp": 108,
+              "negative": 108,
+              "fp": 87,
+              "tn": 11,
+              "review_negative": 10
+            }
+          },
+          "6": {
+            "n": 216,
+            "correct": 124,
+            "reference_accuracy": 0.5740740740740741,
+            "counts": {
+              "input": 216,
+              "eligible": 216,
+              "unknown_business": 216,
+              "positive": 108,
+              "tp": 108,
+              "negative": 108,
+              "fp": 84,
+              "tn": 16,
+              "review_negative": 8
+            }
+          },
+          "10": {
+            "n": 216,
+            "correct": 127,
+            "reference_accuracy": 0.5879629629629629,
+            "counts": {
+              "input": 216,
+              "eligible": 216,
+              "unknown_business": 216,
+              "positive": 108,
+              "tp": 107,
+              "negative": 108,
+              "fp": 78,
+              "review_negative": 10,
+              "tn": 20,
+              "review_positive": 1
+            }
+          },
+          "18": {
+            "n": 216,
+            "correct": 123,
+            "reference_accuracy": 0.5694444444444444,
+            "counts": {
+              "input": 216,
+              "eligible": 216,
+              "unknown_business": 216,
+              "positive": 108,
+              "tp": 108,
+              "negative": 108,
+              "fp": 84,
+              "review_negative": 9,
+              "tn": 15
+            }
+          }
+        },
+        "by_family": {
+          "entel_fm": {
+            "input": 48,
+            "eligible": 48,
+            "unknown_business": 48,
+            "positive": 48,
+            "tp": 48
+          },
+          "havequick": {
+            "input": 48,
+            "eligible": 48,
+            "unknown_business": 48,
+            "positive": 48,
+            "tp": 48
+          },
+          "link11": {
+            "input": 48,
+            "eligible": 48,
+            "unknown_business": 48,
+            "positive": 48,
+            "tp": 48
+          },
+          "link16": {
+            "input": 48,
+            "eligible": 48,
+            "unknown_business": 48,
+            "positive": 48,
+            "tp": 48
+          },
+          "link22": {
+            "input": 48,
+            "eligible": 48,
+            "unknown_business": 48,
+            "positive": 48,
+            "tp": 47,
+            "review_positive": 1
+          },
+          "link4a": {
+            "input": 48,
+            "eligible": 48,
+            "unknown_business": 48,
+            "positive": 48,
+            "tp": 48
+          },
+          "ordinary_digital": {
+            "input": 132,
+            "eligible": 132,
+            "unknown_business": 132,
+            "negative": 132,
+            "fp": 115,
+            "tn": 2,
+            "review_negative": 15
+          },
+          "ordinary_fm": {
+            "input": 125,
+            "eligible": 125,
+            "unknown_business": 125,
+            "negative": 125,
+            "fp": 102,
+            "review_negative": 21,
+            "tn": 2
+          },
+          "ordinary_ofdm": {
+            "input": 44,
+            "eligible": 44,
+            "unknown_business": 44,
+            "negative": 44,
+            "fp": 24,
+            "tn": 20
+          },
+          "ordinary_tone": {
+            "input": 131,
+            "eligible": 131,
+            "unknown_business": 131,
+            "negative": 131,
+            "fp": 92,
+            "tn": 38,
+            "review_negative": 1
+          },
+          "spy1d": {
+            "input": 48,
+            "eligible": 48,
+            "unknown_business": 48,
+            "positive": 48,
+            "tp": 48
+          },
+          "spy6": {
+            "input": 48,
+            "eligible": 48,
+            "unknown_business": 48,
+            "positive": 48,
+            "tp": 48
+          },
+          "starlink": {
+            "input": 48,
+            "eligible": 48,
+            "unknown_business": 48,
+            "positive": 48,
+            "tp": 48
+          }
+        }
+      },
+      "hv9_standard": {
+        "overall": {
+          "n": 864,
+          "correct": 852,
+          "reference_accuracy": 0.9861111111111112,
+          "counts": {
+            "input": 864,
+            "eligible": 864,
+            "unknown_business": 864,
+            "positive": 432,
+            "tp": 425,
+            "negative": 432,
+            "tn": 427,
+            "fn": 5,
+            "review_positive": 2,
+            "fp": 5
+          }
+        },
+        "by_snr": {
+          "5": {
+            "n": 216,
+            "correct": 212,
+            "reference_accuracy": 0.9814814814814815,
+            "counts": {
+              "input": 216,
+              "eligible": 216,
+              "unknown_business": 216,
+              "positive": 108,
+              "tp": 105,
+              "negative": 108,
+              "tn": 107,
+              "fn": 2,
+              "review_positive": 1,
+              "fp": 1
+            }
+          },
+          "6": {
+            "n": 216,
+            "correct": 211,
+            "reference_accuracy": 0.9768518518518519,
+            "counts": {
+              "input": 216,
+              "eligible": 216,
+              "unknown_business": 216,
+              "positive": 108,
+              "tp": 107,
+              "negative": 108,
+              "tn": 104,
+              "fp": 4,
+              "review_positive": 1
+            }
+          },
+          "10": {
+            "n": 216,
+            "correct": 215,
+            "reference_accuracy": 0.9953703703703703,
+            "counts": {
+              "input": 216,
+              "eligible": 216,
+              "unknown_business": 216,
+              "positive": 108,
+              "tp": 107,
+              "negative": 108,
+              "tn": 108,
+              "fn": 1
+            }
+          },
+          "18": {
+            "n": 216,
+            "correct": 214,
+            "reference_accuracy": 0.9907407407407407,
+            "counts": {
+              "input": 216,
+              "eligible": 216,
+              "unknown_business": 216,
+              "positive": 108,
+              "tp": 106,
+              "negative": 108,
+              "tn": 108,
+              "fn": 2
+            }
+          }
+        },
+        "by_family": {
+          "entel_fm": {
+            "input": 48,
+            "eligible": 48,
+            "unknown_business": 48,
+            "positive": 48,
+            "tp": 48
+          },
+          "havequick": {
+            "input": 48,
+            "eligible": 48,
+            "unknown_business": 48,
+            "positive": 48,
+            "tp": 46,
+            "fn": 2
+          },
+          "link11": {
+            "input": 48,
+            "eligible": 48,
+            "unknown_business": 48,
+            "positive": 48,
+            "tp": 46,
+            "fn": 2
+          },
+          "link16": {
+            "input": 48,
+            "eligible": 48,
+            "unknown_business": 48,
+            "positive": 48,
+            "tp": 48
+          },
+          "link22": {
+            "input": 48,
+            "eligible": 48,
+            "unknown_business": 48,
+            "positive": 48,
+            "tp": 48
+          },
+          "link4a": {
+            "input": 48,
+            "eligible": 48,
+            "unknown_business": 48,
+            "positive": 48,
+            "tp": 48
+          },
+          "ordinary_digital": {
+            "input": 132,
+            "eligible": 132,
+            "unknown_business": 132,
+            "negative": 132,
+            "tn": 132
+          },
+          "ordinary_fm": {
+            "input": 125,
+            "eligible": 125,
+            "unknown_business": 125,
+            "negative": 125,
+            "tn": 125
+          },
+          "ordinary_ofdm": {
+            "input": 44,
+            "eligible": 44,
+            "unknown_business": 44,
+            "negative": 44,
+            "fp": 5,
+            "tn": 39
+          },
+          "ordinary_tone": {
+            "input": 131,
+            "eligible": 131,
+            "unknown_business": 131,
+            "negative": 131,
+            "tn": 131
+          },
+          "spy1d": {
+            "input": 48,
+            "eligible": 48,
+            "unknown_business": 48,
+            "positive": 48,
+            "tp": 48
+          },
+          "spy6": {
+            "input": 48,
+            "eligible": 48,
+            "unknown_business": 48,
+            "positive": 48,
+            "tp": 48
+          },
+          "starlink": {
+            "input": 48,
+            "eligible": 48,
+            "unknown_business": 48,
+            "positive": 48,
+            "tp": 45,
+            "review_positive": 2,
+            "fn": 1
+          }
+        }
+      }
+    },
+    {
+      "split": "native_regression",
+      "synthetic": true,
+      "families": {
+        "link16": 12,
+        "havequick": 12,
+        "link22": 12,
+        "link11": 12,
+        "link4a": 12,
+        "starlink": 12,
+        "spy6": 12,
+        "spy1d": 12,
+        "entel_fm": 12,
+        "ordinary_fm": 12,
+        "ordinary_digital": 12,
+        "ordinary_tone": 12,
+        "ordinary_ofdm": 12
+      },
+      "hv9": {
+        "overall": {
+          "n": 156,
+          "correct": 156,
+          "reference_accuracy": 1.0,
+          "counts": {
+            "input": 156,
+            "eligible": 156,
+            "unknown_business": 156,
+            "positive": 108,
+            "tp": 108,
+            "negative": 48,
+            "tn": 48
+          }
+        },
+        "by_snr": {
+          "5": {
+            "n": 39,
+            "correct": 39,
+            "reference_accuracy": 1.0,
+            "counts": {
+              "input": 39,
+              "eligible": 39,
+              "unknown_business": 39,
+              "positive": 27,
+              "tp": 27,
+              "negative": 12,
+              "tn": 12
+            }
+          },
+          "6": {
+            "n": 39,
+            "correct": 39,
+            "reference_accuracy": 1.0,
+            "counts": {
+              "input": 39,
+              "eligible": 39,
+              "unknown_business": 39,
+              "positive": 27,
+              "tp": 27,
+              "negative": 12,
+              "tn": 12
+            }
+          },
+          "10": {
+            "n": 39,
+            "correct": 39,
+            "reference_accuracy": 1.0,
+            "counts": {
+              "input": 39,
+              "eligible": 39,
+              "unknown_business": 39,
+              "positive": 27,
+              "tp": 27,
+              "negative": 12,
+              "tn": 12
+            }
+          },
+          "18": {
+            "n": 39,
+            "correct": 39,
+            "reference_accuracy": 1.0,
+            "counts": {
+              "input": 39,
+              "eligible": 39,
+              "unknown_business": 39,
+              "positive": 27,
+              "tp": 27,
+              "negative": 12,
+              "tn": 12
+            }
+          }
+        },
+        "by_family": {
+          "entel_fm": {
+            "input": 12,
+            "eligible": 12,
+            "unknown_business": 12,
+            "positive": 12,
+            "tp": 12
+          },
+          "havequick": {
+            "input": 12,
+            "eligible": 12,
+            "unknown_business": 12,
+            "positive": 12,
+            "tp": 12
+          },
+          "link11": {
+            "input": 12,
+            "eligible": 12,
+            "unknown_business": 12,
+            "positive": 12,
+            "tp": 12
+          },
+          "link16": {
+            "input": 12,
+            "eligible": 12,
+            "unknown_business": 12,
+            "positive": 12,
+            "tp": 12
+          },
+          "link22": {
+            "input": 12,
+            "eligible": 12,
+            "unknown_business": 12,
+            "positive": 12,
+            "tp": 12
+          },
+          "link4a": {
+            "input": 12,
+            "eligible": 12,
+            "unknown_business": 12,
+            "positive": 12,
+            "tp": 12
+          },
+          "ordinary_digital": {
+            "input": 12,
+            "eligible": 12,
+            "unknown_business": 12,
+            "negative": 12,
+            "tn": 12
+          },
+          "ordinary_fm": {
+            "input": 12,
+            "eligible": 12,
+            "unknown_business": 12,
+            "negative": 12,
+            "tn": 12
+          },
+          "ordinary_ofdm": {
+            "input": 12,
+            "eligible": 12,
+            "unknown_business": 12,
+            "negative": 12,
+            "tn": 12
+          },
+          "ordinary_tone": {
+            "input": 12,
+            "eligible": 12,
+            "unknown_business": 12,
+            "negative": 12,
+            "tn": 12
+          },
+          "spy1d": {
+            "input": 12,
+            "eligible": 12,
+            "unknown_business": 12,
+            "positive": 12,
+            "tp": 12
+          },
+          "spy6": {
+            "input": 12,
+            "eligible": 12,
+            "unknown_business": 12,
+            "positive": 12,
+            "tp": 12
+          },
+          "starlink": {
+            "input": 12,
+            "eligible": 12,
+            "unknown_business": 12,
+            "positive": 12,
+            "tp": 12
+          }
+        }
+      },
+      "hv9_standard": {
+        "overall": {
+          "n": 156,
+          "correct": 154,
+          "reference_accuracy": 0.9871794871794872,
+          "counts": {
+            "input": 156,
+            "eligible": 156,
+            "unknown_business": 156,
+            "positive": 108,
+            "tp": 106,
+            "fn": 1,
+            "review_positive": 1,
+            "negative": 48,
+            "tn": 48
+          }
+        },
+        "by_snr": {
+          "5": {
+            "n": 39,
+            "correct": 38,
+            "reference_accuracy": 0.9743589743589743,
+            "counts": {
+              "input": 39,
+              "eligible": 39,
+              "unknown_business": 39,
+              "positive": 27,
+              "tp": 26,
+              "fn": 1,
+              "negative": 12,
+              "tn": 12
+            }
+          },
+          "6": {
+            "n": 39,
+            "correct": 39,
+            "reference_accuracy": 1.0,
+            "counts": {
+              "input": 39,
+              "eligible": 39,
+              "unknown_business": 39,
+              "positive": 27,
+              "tp": 27,
+              "negative": 12,
+              "tn": 12
+            }
+          },
+          "10": {
+            "n": 39,
+            "correct": 38,
+            "reference_accuracy": 0.9743589743589743,
+            "counts": {
+              "input": 39,
+              "eligible": 39,
+              "unknown_business": 39,
+              "positive": 27,
+              "tp": 26,
+              "review_positive": 1,
+              "negative": 12,
+              "tn": 12
+            }
+          },
+          "18": {
+            "n": 39,
+            "correct": 39,
+            "reference_accuracy": 1.0,
+            "counts": {
+              "input": 39,
+              "eligible": 39,
+              "unknown_business": 39,
+              "positive": 27,
+              "tp": 27,
+              "negative": 12,
+              "tn": 12
+            }
+          }
+        },
+        "by_family": {
+          "entel_fm": {
+            "input": 12,
+            "eligible": 12,
+            "unknown_business": 12,
+            "positive": 12,
+            "tp": 12
+          },
+          "havequick": {
+            "input": 12,
+            "eligible": 12,
+            "unknown_business": 12,
+            "positive": 12,
+            "tp": 11,
+            "fn": 1
+          },
+          "link11": {
+            "input": 12,
+            "eligible": 12,
+            "unknown_business": 12,
+            "positive": 12,
+            "tp": 11,
+            "review_positive": 1
+          },
+          "link16": {
+            "input": 12,
+            "eligible": 12,
+            "unknown_business": 12,
+            "positive": 12,
+            "tp": 12
+          },
+          "link22": {
+            "input": 12,
+            "eligible": 12,
+            "unknown_business": 12,
+            "positive": 12,
+            "tp": 12
+          },
+          "link4a": {
+            "input": 12,
+            "eligible": 12,
+            "unknown_business": 12,
+            "positive": 12,
+            "tp": 12
+          },
+          "ordinary_digital": {
+            "input": 12,
+            "eligible": 12,
+            "unknown_business": 12,
+            "negative": 12,
+            "tn": 12
+          },
+          "ordinary_fm": {
+            "input": 12,
+            "eligible": 12,
+            "unknown_business": 12,
+            "negative": 12,
+            "tn": 12
+          },
+          "ordinary_ofdm": {
+            "input": 12,
+            "eligible": 12,
+            "unknown_business": 12,
+            "negative": 12,
+            "tn": 12
+          },
+          "ordinary_tone": {
+            "input": 12,
+            "eligible": 12,
+            "unknown_business": 12,
+            "negative": 12,
+            "tn": 12
+          },
+          "spy1d": {
+            "input": 12,
+            "eligible": 12,
+            "unknown_business": 12,
+            "positive": 12,
+            "tp": 12
+          },
+          "spy6": {
+            "input": 12,
+            "eligible": 12,
+            "unknown_business": 12,
+            "positive": 12,
+            "tp": 12
+          },
+          "starlink": {
+            "input": 12,
+            "eligible": 12,
+            "unknown_business": 12,
+            "positive": 12,
+            "tp": 12
+          }
+        }
+      }
+    }
+  ]
+}

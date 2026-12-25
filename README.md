@@ -1,5 +1,9 @@
 # 新信号筛选算法（newsig v0.5.0）
 
+**标准筛选专项（SNR ≥ 5 dB）**：在工作台选择「9 族·标准筛选」，或运行
+`python -m newsig detect 文件.mat --profile hv9_standard`。该模式专用于九族高价值与普通信号二分类，
+适用于有采样率、中心频率的单信号 IQ。保留原默认模式。详见[算法、复现与仿真对照](reports/standard_screening.md)。
+
 > 代码仓库：<https://github.com/ydyrxzxy/signal-select>（`main` 分支，后续开发与发布均在此仓库维护；克隆后见下方「快速开始」）。
 
 按 `D:\MenSAD\docs\设计方案_v3.1_开集识别.md`（v3.1）落地的一套**独立、可运行**的开集高价值信号识别实现。

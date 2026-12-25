@@ -28,6 +28,7 @@ ART = ROOT / "newsig" / "artifacts"
 datas = [
     (str(PAGE), "docs"),
     (str(ART / "hv9_family.pkl"), "newsig/artifacts"),
+    (str(ART / "hv9_standard.pkl.gz"), "newsig/artifacts"),
     (str(ART / "hv9_policy.json"), "newsig/artifacts"),
     (str(ART / "hv9_family_proto.pkl"), "newsig/artifacts"),
     (str(ART / "hv9_policy_proto.json"), "newsig/artifacts"),
