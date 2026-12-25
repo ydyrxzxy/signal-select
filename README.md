@@ -71,7 +71,7 @@ cd 'D:\新信号筛选算法'
 # 7) 合成开集新种子评测（384 条，约 147 s）与外部验证集评测见上
 & $py -m newsig.scripts.eval_synthetic --out reports/synthetic_eval --n-per 8 --seed 20261215 --workers 12
 
-# 8) 单元测试（101 条，含在线 ACI、对抗/鲁棒性、9 族口径、协议仿真、真实数据工具、清洗数据增强、九族融合筛选实验版、合同验收证据核对、本机分析服务与桌面版）
+# 8) 单元测试（101 条，含在线 ACI、对抗/鲁棒性、9 族口径、协议仿真、真实数据工具、清洗数据增强、九族融合筛选实验版、验收核对、本机分析服务与桌面版）
 & $py -m pytest tests -q
 
 # 9) 交付工作台 · 自选数据（本机分析服务：127.0.0.1:8765，自动重建页面并打开浏览器；
@@ -176,7 +176,7 @@ v0.5.0 变更（九族融合筛选实验版 `hv9_fusion` + 现场样本标注 + 
 2. **现场样本标注**：`scripts/field_samples.py` + `docs/field_samples.csv` 模板（路径、录制、split、verified、family、purpose、fs/fc、电离层/对流层分组；`verified=1` 才参与；用途/环境仅用于分组权重，**禁止直作特征**；新增样本只进训练，validation/test 只做隔离检查）。
 3. **需求差距分析**：`docs/screening_gap_analysis.md`（对照需求规格书 BZGJZSX-1..3 / FBZGJZSX 与验收表 P-ZHZL-QXYSX-1..7 及指南；明确当前为监督式九族分类对照，非 MemSAD/ObsNet 路线；给出联调次序与验收口径待确认事项）。
 4. **回归结果**：见上「九族融合筛选实验版」表；默认 `hv9` / `hv9_proto` / `civil` 与 `hv9_clean` 指标不变；**缺频普通误收 6.25% 未过自动发布验收**。
-5. **合同验收证据核对（v0.5.0 增补，2026-12-25）**：`newsig/eval/contract_audit.py`（`eval_hv9_external` 输出新增 `contract_audit` 字段：参考准确率 = 正确自动判决 / 全部有效记录、仅 `SNR ≥ 5 dB`、按五类业务分别核对；标签缺失/重复/真值冲突单列；仅 `test` 角色且证据齐全时才比较 96%，不自动签发合格结论）；`reports/contract_screening_audit.md`（依据合同第 2 页与需求规格说明表 3 核对现有测试记录：SNR ≥ 5 dB 仅 Java-Starlink 24 条且全为正例，**合同第⑤项 96% 暂不能核定**；给出逐项判定边界，未调整识别模型）；`tests/test_contract_audit.py`（3 条）。
+5. **验收核对（v0.5.0 增补，2026-12-25）**：`newsig/eval/contract_audit.py`（`eval_hv9_external` 输出新增 `contract_audit` 字段：参考准确率 = 正确自动判决 / 全部有效记录、仅 `SNR ≥ 5 dB`、按五类业务分别核对；标签缺失/重复/真值冲突单列；仅 `test` 角色且证据齐全时才比较 96%，不自动签发合格结论）；`reports/contract_screening_audit.md`（依据合同第 2 页与需求规格说明表 3 核对现有测试记录：SNR ≥ 5 dB 仅 Java-Starlink 24 条且全为正例，**合同第⑤项 96% 暂不能核定**；给出逐项判定边界，未调整识别模型）；`tests/test_contract_audit.py`（3 条）。
 6. **测试与交付**：新增 `tests/test_fusion.py`（2 条：现场样本标注校验、`hv9_fusion` 在线/批量判定一致；模型缺失时跳过），全量 **101 条**通过；版本号 0.5.0；README、`docs/实施方案_v2.md`、`docs/使用说明_桌面版.txt`、`docs/推送说明.md`、`reports/fusion_*`、交付结果页与桌面版发布包同步重建。
 
 v0.4.1 变更（上传健壮性 + CI/仓库可复现；默认口径与识别指标不变）：
@@ -457,7 +457,7 @@ reports/               （历史评测留档；工作台不再读取）dev_v2、
                        detector_v1、detector_v1_test、java_validation_v027、java_validation_v029、
                        java_test_v027、java_test_v029（json+md）                        cleaning_validation.json、cleaning_test.json、cleaning_noise.json、cleaning_results.md（清洗数据增强实验版评测）
                         fusion_test.json、fusion_validation.json、fusion_results.md（九族融合筛选实验版回归）
-                        contract_screening_audit.md（合同验收证据核对，2026-12-25 增补）
+                        contract_screening_audit.md（验收核对，2026-12-25 增补）
 artifacts/             合成/训练集（train_v1/v2/v3）、family_v1.pkl、policy_v1/v2.json、openset_v1.npz、hv9_family.pkl、hv9_policy.json、
                        hv9_family_proto.pkl、hv9_policy_proto.json、hv9_policy_recal.json / hv9_temperature.json（重标 sidecar，可选）、hv9_clean.pkl（实验版，本地不入库）、hv9_fusion.pkl（融合实验版，约 44 MB，本地不入库）、
                        hv9_feats/、repr_v1.npz、detector_v1/v2/v3/v4.npz、dualpath_v1.pt、detector_v1.pt 等

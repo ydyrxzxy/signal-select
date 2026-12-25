@@ -94,7 +94,7 @@ def render(result):
     value = result["reference_accuracy"]
     display = "不可评估" if value is None else f"{value:.2%}"
     return [
-        "## 合同成果 2 第⑤项 · 高价值筛选证据核对", "",
+        "## 验收核对 · 成果 2 第⑤项（高价值筛选）", "",
         f"**{result['status']}**。SNR ≥ 5 dB，目标 ≥ 96%。",
         f"输入 {c['input']} 条，达到信噪比要求 {c['eligible']} 条，低于要求 {c['below_5']} 条，"
         f"缺信噪比 {c['missing_snr']} 条。重复 {c['duplicate']} 条，真值不明或冲突 {c['invalid_truth']} 条。",

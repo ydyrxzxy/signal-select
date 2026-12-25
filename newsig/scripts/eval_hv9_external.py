@@ -73,7 +73,7 @@ ROLE_DESCRIPTIONS: dict[str, str] = {
 }
 ROLE_DECLARATIONS: dict[str, str] = {
     "validation": "验证集：可用于调参/重标参考（如 calibrate_hv9 --role validation），但调参后的数字必须在新数据上复验；本脚本只做评测，不做拟合。",
-    "test": "测试集（锁定）只评不调。开发回归结果与合同筛选证据分别报告。",
+    "test": "测试集（锁定）只评不调。开发回归结果与验收核对结果分别报告。",
     "development": "开发集：仅用于开发调试与回归排查，允许反复迭代；不代表泛化性能，禁止用于对外验收/认证结论。",
 }
 ROLE_WARNINGS: dict[str, str | None] = {
@@ -635,7 +635,7 @@ def _build_md(result: dict, name: str) -> str:
     n_pass = sum(1 for c in summary["checks"].values() if c["pass"])
     n_ck = len(summary["checks"])
     md_lines.append(
-        f"合同筛选证据为{result['contract_audit']['status']}。开发回归项通过 {n_pass}/{n_ck}。"
+        f"验收核对结果为{result['contract_audit']['status']}。开发回归项通过 {n_pass}/{n_ck}。"
         + f" 角色=`{role}`"
         + ("；**开发集数字不得作认证结论**。" if role == "development" else "。")
     )
@@ -832,7 +832,7 @@ def main(argv: list[str] | None = None, *, analyze_fn: Callable[..., dict] | Non
     n_ck = len(summary["checks"])
     print(
         f"[eval_hv9_external] 角色={result['role']}；profile={result['profile']}；样本 {result['n_evaluated']}；"
-        f"开发回归项 {n_pass}/{n_ck}，合同筛选证据为{result['contract_audit']['status']}"
+        f"开发回归项 {n_pass}/{n_ck}，验收核对结果为{result['contract_audit']['status']}"
     )
     print("[eval_hv9_external] " + " ".join(f"{k}={v * 100:.1f}%" for k, v in measured.items()))
     print(f"[eval_hv9_external] 报告：{result['json_path']} / {result['md_path']}")
