@@ -54,8 +54,14 @@ class StandardAnalyzer(HV9Analyzer):
 
 @lru_cache(maxsize=1)
 def load_standard():
-    with gzip.open(MODEL, "rb") as f:
-        bundle = pickle.load(f)
+    try:
+        with gzip.open(MODEL, "rb") as f:
+            bundle = pickle.load(f)
+    except Exception as exc:  # 跨版本反序列化失败时给出可操作提示
+        raise RuntimeError(
+            "加载 hv9_standard.pkl.gz 失败：模型产物由 scikit-learn 1.9.1 序列化，"
+            "请使用 pyproject.toml 约束的 scikit-learn<1.10，或运行 "
+            "`python -m newsig.scripts.train_standard --workers 4` 重新导出") from exc
     if bundle["features"] != WAVE_KEYS:
         raise ValueError("hv9_standard feature order mismatch")
     return StandardAnalyzer(bundle["clf"])

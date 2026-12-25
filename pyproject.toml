@@ -10,7 +10,10 @@ requires-python = ">=3.10"
 dependencies = [
   "numpy>=1.24",
   "scipy>=1.10",
-  "scikit-learn>=1.3",
+  # 模型产物（newsig/artifacts/*.pkl*）由 scikit-learn 1.9.1 训练并 pickle 序列化，
+  # 跨大版本反序列化不保证兼容（实测 1.10.0 下 hv9_standard.pkl.gz 反序列化失败）；
+  # 升级 scikit-learn 需按各 train_* 脚本重新导出产物并重跑 reports/。
+  "scikit-learn>=1.3,<1.10",
 ]
 
 [project.optional-dependencies]
