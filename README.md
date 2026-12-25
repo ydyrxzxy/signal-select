@@ -22,7 +22,7 @@
 
 **v0.5.0 九族融合筛选实验版 `hv9_fusion`**：在 `hv9_clean` 基础上加两路 HistGradientBoosting（完整输入 88 维 / 缺中心频率 84 维）与二次筛选（完整输入高价值需 `hv9` 判定与融合分数 `≥ 0.60` 同时通过，缺频门槛 `0.72`，校验 `fc` 前分数）；新增**现场样本标注模板** `docs/field_samples.csv`（`verified=1` 才参与，按用途 / 电离层 / 对流层分组加权，禁止把用途直作特征）与**需求差距分析** `docs/screening_gap_analysis.md`（对照需求规格书 / 指南：BZGJZSX-1..3、FBZGJZSX、P-ZHZL-QXYSX-1..7；明确当前为监督式九族分类对照，非 MemSAD/ObsNet 路线）。回归（`reports/fusion_results.md`，clean → fusion）：九族完整 命中 352→352/352、定型 330→330、误收 0→0/160；九族缺频命中 324→**327**/352、误收 12→**10**/160、定型 296→**300**、待复核 16→**11**；民用完整 20→20/20（误收 3→3/52、复核 12→9）；Java 短片 68→68；未见普通完整误收 4→4/96、缺频待复核 17→39。**缺频普通误收 6.25%（10/160）仍高于 1% 目标，未过自动发布验收**；默认口径仍 `hv9`，`hv9_fusion` 为 opt-in 实验版；`hv9_fusion.pkl`（约 44 MB）本地训练、不入库。
 
-旧民用口径（2 族高价值：entel_fm / starlink）在 9 族数据上命中为 0/72，故页面的「识别口径」默认切为 9 族（含协议仿真选项），旧口径保留可切（用于 MenSAD 民用开发集）。**全量 98 条 pytest 通过**（本地 98 passed；CI 无 torch 时 `tests/test_neural.py` 4 条自动跳过、无 `hv9_clean.pkl` 时 `tests/test_cleaning.py` 自动跳过、无 `hv9_fusion.pkl` 时 `tests/test_fusion.py` 1 条自动跳过）。
+旧民用口径（2 族高价值：entel_fm / starlink）在 9 族数据上命中为 0/72，故页面的「识别口径」默认切为 9 族（含协议仿真选项），旧口径保留可切（用于 MenSAD 民用开发集）。**全量 101 条 pytest 通过**（本地 101 passed；CI 无 torch 时 `tests/test_neural.py` 4 条自动跳过、无 `hv9_clean.pkl` 时 `tests/test_cleaning.py` 自动跳过、无 `hv9_fusion.pkl` 时 `tests/test_fusion.py` 1 条自动跳过）。
 
 **交付结果页**：[docs/交付结果页.html](docs/交付结果页.html)（单文件离线、软件式工作台：左侧导航 + 顶栏 + 状态栏，**数据驱动 5 视图**——**自选数据（默认落地页）** / **结果总览** / **结果明细** / **推理演示** / **算法说明**；支持深浅主题、hash 深链 `#/run` `#/overview` `#/explorer` `#/wb` `#/doc`（旧式 `#run` 等仍兼容）、打印导出全部视图；重新生成：`& $py -m newsig.scripts.build_delivery_page`）。
 **唯一数据源是本次运行**：页面不预置任何评测数字、报告或静态结果。打开后默认进入「自选数据」空态；只有上传或选择数据并点「▶ 开始分析」后，结果总览（命中 / 漏检 / 误报 / 拒识、按 SNR / 真值族 / 原因 / 置信度分布、漏检误报明细）、结果明细（逐条筛选、搜索、分页、完整判定 / 证据 / 概率 / 融合表、CSV / JSON 导出）与推理演示（从本次结果选样本、6 步流水线、手动运行）才会基于本次运行填充；未运行前均为空态。分析完成后会自动跳到「结果总览」。**算法说明**只讲方法、设计原则、模块地图与使用边界，不含评测数字。原「对比 MenSAD」视图及所有预置评测视图已删除（仅保留数据来源说明）。
@@ -71,7 +71,7 @@ cd 'D:\新信号筛选算法'
 # 7) 合成开集新种子评测（384 条，约 147 s）与外部验证集评测见上
 & $py -m newsig.scripts.eval_synthetic --out reports/synthetic_eval --n-per 8 --seed 20261215 --workers 12
 
-# 8) 单元测试（98 条，含在线 ACI、对抗/鲁棒性、9 族口径、协议仿真、真实数据工具、清洗数据增强、九族融合筛选实验版、本机分析服务与桌面版）
+# 8) 单元测试（101 条，含在线 ACI、对抗/鲁棒性、9 族口径、协议仿真、真实数据工具、清洗数据增强、九族融合筛选实验版、合同验收证据核对、本机分析服务与桌面版）
 & $py -m pytest tests -q
 
 # 9) 交付工作台 · 自选数据（本机分析服务：127.0.0.1:8765，自动重建页面并打开浏览器；
@@ -176,7 +176,8 @@ v0.5.0 变更（九族融合筛选实验版 `hv9_fusion` + 现场样本标注 + 
 2. **现场样本标注**：`scripts/field_samples.py` + `docs/field_samples.csv` 模板（路径、录制、split、verified、family、purpose、fs/fc、电离层/对流层分组；`verified=1` 才参与；用途/环境仅用于分组权重，**禁止直作特征**；新增样本只进训练，validation/test 只做隔离检查）。
 3. **需求差距分析**：`docs/screening_gap_analysis.md`（对照需求规格书 BZGJZSX-1..3 / FBZGJZSX 与验收表 P-ZHZL-QXYSX-1..7 及指南；明确当前为监督式九族分类对照，非 MemSAD/ObsNet 路线；给出联调次序与验收口径待确认事项）。
 4. **回归结果**：见上「九族融合筛选实验版」表；默认 `hv9` / `hv9_proto` / `civil` 与 `hv9_clean` 指标不变；**缺频普通误收 6.25% 未过自动发布验收**。
-5. **测试与交付**：新增 `tests/test_fusion.py`（2 条：现场样本标注校验、`hv9_fusion` 在线/批量判定一致；模型缺失时跳过），全量 **98 条**通过；版本号 0.5.0；README、`docs/实施方案_v2.md`、`docs/使用说明_桌面版.txt`、`docs/推送说明.md`、`reports/fusion_*`、交付结果页与桌面版发布包同步重建。
+5. **合同验收证据核对（v0.5.0 增补，2026-12-25）**：`newsig/eval/contract_audit.py`（`eval_hv9_external` 输出新增 `contract_audit` 字段：参考准确率 = 正确自动判决 / 全部有效记录、仅 `SNR ≥ 5 dB`、按五类业务分别核对；标签缺失/重复/真值冲突单列；仅 `test` 角色且证据齐全时才比较 96%，不自动签发合格结论）；`reports/contract_screening_audit.md`（依据合同第 2 页与需求规格说明表 3 核对现有测试记录：SNR ≥ 5 dB 仅 Java-Starlink 24 条且全为正例，**合同第⑤项 96% 暂不能核定**；给出逐项判定边界，未调整识别模型）；`tests/test_contract_audit.py`（3 条）。
+6. **测试与交付**：新增 `tests/test_fusion.py`（2 条：现场样本标注校验、`hv9_fusion` 在线/批量判定一致；模型缺失时跳过），全量 **101 条**通过；版本号 0.5.0；README、`docs/实施方案_v2.md`、`docs/使用说明_桌面版.txt`、`docs/推送说明.md`、`reports/fusion_*`、交付结果页与桌面版发布包同步重建。
 
 v0.4.1 变更（上传健壮性 + CI/仓库可复现；默认口径与识别指标不变）：
 1. **上传上限与流式落盘**：`newsig/serve.py` 新增 `MAX_UPLOAD_BYTES = 1 GiB`（原整包上传受 `MAX_URL_BYTES = 64 MiB` 限制），上传改为分块流式写临时文件（`_read_upload_to_temp` → `analyze_upload_file`），不整块进内存；超限返回 HTTP 413（`文件过大（… MB > 上限 1024 MB）`）、不支持后缀/格式返回 400，错误 JSON 带 `name`；保留旧 `analyze_upload(data, name, ...)` 兼容；`/api/health` 增 `max_upload_bytes`/`max_url_bytes`。
@@ -447,7 +448,7 @@ newsig/
   scripts/             train / eval_mensad / eval_external / eval_synthetic / eval_protocol / ablation / build_repr / build_hv9_features / train_hv9 /
                        eval_hv9_external / eval_real / calibrate_hv9 / import_cleaning / train_cleaning / check_short / build_detector_data / train_detector / eval_detector / train_dualpath /                        eval_dualpath / analyze_one / bench / drift_weekly / mine_hardneg / export_onnx / train_fusion / field_samples /
                        build_delivery_page
-tests/                 98 条单元测试（core / extended / neural / engineering / taxonomy / online / adversarial / hv9 / serve / app / realdata / cleaning / fusion）
+tests/                 101 条单元测试（core / extended / neural / engineering / taxonomy / online / adversarial / hv9 / serve / app / realdata / cleaning / fusion / contract_audit）
 packaging/             PyInstaller 打包：newsig_workbench.spec、launch_app.py、make_icon.py、icon.ico
 dist/                  桌面版产物：newsig交付工作台\newsig交付工作台.exe（整目录分发，可压缩 zip）
 docs/                  交付结果页.html（数据驱动工作台，无预置评测数字）、实施方案_v1.md、实施方案_v2.md、真实数据复评与重标.md、hv9_improvement_plan.md、screening_gap_analysis.md（需求差距分析）、field_samples.csv（现场样本标注模板）、推送说明.md
@@ -456,6 +457,7 @@ reports/               （历史评测留档；工作台不再读取）dev_v2、
                        detector_v1、detector_v1_test、java_validation_v027、java_validation_v029、
                        java_test_v027、java_test_v029（json+md）                        cleaning_validation.json、cleaning_test.json、cleaning_noise.json、cleaning_results.md（清洗数据增强实验版评测）
                         fusion_test.json、fusion_validation.json、fusion_results.md（九族融合筛选实验版回归）
+                        contract_screening_audit.md（合同验收证据核对，2026-12-25 增补）
 artifacts/             合成/训练集（train_v1/v2/v3）、family_v1.pkl、policy_v1/v2.json、openset_v1.npz、hv9_family.pkl、hv9_policy.json、
                        hv9_family_proto.pkl、hv9_policy_proto.json、hv9_policy_recal.json / hv9_temperature.json（重标 sidecar，可选）、hv9_clean.pkl（实验版，本地不入库）、hv9_fusion.pkl（融合实验版，约 44 MB，本地不入库）、
                        hv9_feats/、repr_v1.npz、detector_v1/v2/v3/v4.npz、dualpath_v1.pt、detector_v1.pt 等

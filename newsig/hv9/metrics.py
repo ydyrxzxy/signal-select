@@ -182,11 +182,11 @@ def format_md(summary: dict, *, title: str = "hv9 评测") -> str:
         f"# {title}",
         "",
         f"- 记录数：{summary['n']}（高价值 {summary['n_hv']} / 普通+噪声 {summary['n_ordinary']}）",
-        f"- 结论：**{'PASS' if summary['total_pass'] else 'FAIL'}**",
+        f"- 开发回归检查：**{'PASS' if summary['total_pass'] else 'FAIL'}**（不代表合同验收）",
         "",
-        "## 验收指标",
+        "## 开发回归指标",
         "",
-        "| 指标 | 实测 | 验收线 | 结果 |",
+        "| 指标 | 实测 | 回归线 | 结果 |",
         "| --- | --- | --- | --- |",
     ]
     for k, c in summary["checks"].items():

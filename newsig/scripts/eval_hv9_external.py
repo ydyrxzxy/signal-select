@@ -52,6 +52,7 @@ from typing import Any, Callable
 import numpy as np
 
 from newsig import config, pipeline
+from newsig.eval import contract_audit
 from newsig.eval.protocol import wilson_ci
 from newsig.hv9 import metrics as hv9_metrics
 from newsig.hv9 import rules as hv9_rules
@@ -72,7 +73,7 @@ ROLE_DESCRIPTIONS: dict[str, str] = {
 }
 ROLE_DECLARATIONS: dict[str, str] = {
     "validation": "验证集：可用于调参/重标参考（如 calibrate_hv9 --role validation），但调参后的数字必须在新数据上复验；本脚本只做评测，不做拟合。",
-    "test": "测试集（锁定）：只评不调。禁止用 test 集做温度/阈值拟合、模型选择或反复试错；本报告数字可作为验收依据（仍需结合样本量与 Wilson CI 解读）。",
+    "test": "测试集（锁定）只评不调。开发回归结果与合同筛选证据分别报告。",
     "development": "开发集：仅用于开发调试与回归排查，允许反复迭代；不代表泛化性能，禁止用于对外验收/认证结论。",
 }
 ROLE_WARNINGS: dict[str, str | None] = {
@@ -302,6 +303,7 @@ def _collect_csv(path: Path, roots: list[Path]) -> list[dict]:
                     "fc_hz": _opt_float(get(row, ("fc_hz",)), "fc_hz", where),
                     "fs_hz": _opt_float(get(row, ("fs_hz",)), "fs_hz", where),
                     "source": "csv",
+                    "business_type": contract_audit.business(get(row, ("business_type", "businessType", "purpose"))),
                     "src": str(path.resolve()),
                 }
                 ident_raw = get(row, ("identifiable",))
@@ -359,6 +361,7 @@ def _collect_dataset_json(dataset_dir: Path, roots: list[Path]) -> list[dict]:
             "fc_hz": _opt_float(r.get("fc_hz"), "fc_hz", where),
             "fs_hz": _opt_float(r.get("fs_hz"), "fs_hz", where),
             "source": "dataset.json",
+            "business_type": contract_audit.business(r.get("business_type") or r.get("businessType") or r.get("purpose")),
             "src": str(dj.resolve()),
         }
         if r.get("identifiable") is not None:
@@ -474,6 +477,8 @@ def evaluate(
         row: dict[str, Any] = {
             "file": file_path,
             "truth": rec["truth"],
+            "business_type": rec.get("business_type", ""),
+            "decision_present": isinstance(res.get("is_high_value"), (bool, np.bool_)),
             "family": res.get("family"),  # 预测族（metrics 约定）
             "pred_class": res.get("pred_class"),
             "label": rec.get("label"),
@@ -582,6 +587,7 @@ def _build_md(result: dict, name: str) -> str:
         header.append(f"> **{role_warning}**")
     header.append("")
 
+    header.extend(contract_audit.render(result["contract_audit"]))
     body_lines = body.splitlines()
     if body_lines and body_lines[0].startswith("# "):
         md_lines = [body_lines[0], *header, *body_lines[1:]]
@@ -629,8 +635,7 @@ def _build_md(result: dict, name: str) -> str:
     n_pass = sum(1 for c in summary["checks"].values() if c["pass"])
     n_ck = len(summary["checks"])
     md_lines.append(
-        f"验收项通过 {n_pass}/{n_ck}（total_pass={summary['total_pass']}）；"
-        + ("全部通过。" if summary["total_pass"] else "存在未通过项，详见上方验收指标表。")
+        f"合同筛选证据为{result['contract_audit']['status']}。开发回归项通过 {n_pass}/{n_ck}。"
         + f" 角色=`{role}`"
         + ("；**开发集数字不得作认证结论**。" if role == "development" else "。")
     )
@@ -738,7 +743,7 @@ def run(
         if not c.get("pass")
     ]
     if failed_checks:
-        warnings.append("验收项未全部通过：" + "；".join(failed_checks))
+        warnings.append("开发回归项未全部通过：" + "；".join(failed_checks))
 
     generated_at = _iso_now()
     result: dict[str, Any] = {
@@ -765,6 +770,7 @@ def run(
             "warning": mismatch_warning,
         },
         "summary": summary,
+        "contract_audit": contract_audit.audit(rows, role, mismatch=bool(mismatch_n)),
         "ci95": ci,
         "records": records,
         "warnings": warnings,
@@ -826,7 +832,7 @@ def main(argv: list[str] | None = None, *, analyze_fn: Callable[..., dict] | Non
     n_ck = len(summary["checks"])
     print(
         f"[eval_hv9_external] 角色={result['role']}；profile={result['profile']}；样本 {result['n_evaluated']}；"
-        f"验收项 {n_pass}/{n_ck}（total_pass={summary['total_pass']}）"
+        f"开发回归项 {n_pass}/{n_ck}，合同筛选证据为{result['contract_audit']['status']}"
     )
     print("[eval_hv9_external] " + " ".join(f"{k}={v * 100:.1f}%" for k, v in measured.items()))
     print(f"[eval_hv9_external] 报告：{result['json_path']} / {result['md_path']}")
