@@ -1,11 +1,11 @@
-newsig 交付工作台（桌面版 v0.5.0）使用说明
+newsig 交付工作台（桌面版 v0.6.0）使用说明
 ============================================
 
 一、启动（请只运行本文件夹里的 exe）
   双击本目录（dist\newsig交付工作台\）下的「newsig交付工作台.exe」即可，
   会在独立窗口中打开，不打开浏览器、不访问外网、不需要安装 Python。
   · 也可以双击项目根目录的「启动桌面版.bat」一键启动。
-  · 也可以把发布包 newsig交付工作台-v0.5.0-win64.zip 解压到任意目录，双击其中的 exe。
+  · 也可以把发布包 newsig交付工作台-v0.6.0-win64.zip 解压到任意目录，双击其中的 exe。
   · 注意：不要运行项目 build\ 目录里的 exe——那是 PyInstaller 的中间产物，缺少 _internal 会报
     「Failed to load Python DLL ... python312.dll」。现在打包已改为把中间文件放系统临时目录，
     项目里不会再生成 build\；若你见过旧 build\ 目录，直接删除即可。
@@ -46,7 +46,11 @@ newsig 交付工作台（桌面版 v0.5.0）使用说明
       D:\MenSAD\_work\ds_preview          （9 族高价值预览集：96 条，9 高价值族 × 8 + 3 普通类 × 8）
     按 MenSAD 路径/索引约定可自动推断真值族/SNR，仅用于本次运行的命中/漏检/误报/拒识统计，不参与识别；
     9 族口径下真值族/标签优先从 dataset.json 索引推断，SNR 取索引或 mat 的 params.snr_db（缺失时显示「未提供 SNR」）。
-    无法推断时按「未标注」统计（不计算命中与误报率）。   · 桌面版仅打包主路径资产（hv9：hv9_family.pkl / hv9_policy.json；协议仿真：hv9_family_proto.pkl / hv9_policy_proto.json；
+    无法推断时按「未标注」统计（不计算命中与误报率）。
+  · 第四轮 IQ 数据清洗仿真实验数据（120 MAT / 3000 块）在 data\iq4\raw\三项清洗工作台\...\第四轮IQ数据清洗仿真实验\输入数据\批次{1,2,3}\原始IQ；
+    官方「三项清洗工作台」在 data\iq4\official\三项清洗工作台\（双击 启动清洗工作台.exe；其统计对照在同目录 第四轮IQ数据清洗仿真实验\统计\）；
+    newsig 对该数据的评测报告见 reports\iq4_external.md（零样本）与 reports\iq4_adapt.md（域自适应）；这两份报告的数据按块（25 块/MAT）评测，
+    工作台「自选数据」按整 MAT 作为一条信号，不做该切分。   · 桌面版仅打包主路径资产（hv9：hv9_family.pkl / hv9_policy.json；协议仿真：hv9_family_proto.pkl / hv9_policy_proto.json；
      真实数据重标 sidecar：hv9_policy_recal.json / hv9_temperature.json（存在时）；实验版 hv9_clean.pkl / hv9_fusion.pkl（存在时）；
      family_specs.json；civil：family_v1.pkl / policy_v2.json / openset_v1.npz），不含 torch 与学习式检测器；
     多信号模式下学习式检测器不可用时按设计自动回退能量分割。
@@ -62,7 +66,7 @@ newsig 交付工作台（桌面版 v0.5.0）使用说明
 六、重新打包（开发/维护）
   双击项目根目录「打包桌面版.bat」（等价：在项目目录执行
   python -m PyInstaller --clean --noconfirm --workpath "%TEMP%\newsig_build" packaging\newsig_workbench.spec
-  后执行 python packaging\make_release.py）。中间文件放系统临时目录，不会在项目内生成 build\；   产物：dist\newsig交付工作台\newsig交付工作台.exe 与 dist\newsig交付工作台-v0.5.0-win64.zip。
+  后执行 python packaging\make_release.py）。中间文件放系统临时目录，不会在项目内生成 build\；   产物：dist\newsig交付工作台\newsig交付工作台.exe 与 dist\newsig交付工作台-v0.6.0-win64.zip。
 
 七、常见问题
   · 报「Failed to load Python DLL ... python312.dll」：运行了 build\ 里的中间 exe（已清理）；请运行
